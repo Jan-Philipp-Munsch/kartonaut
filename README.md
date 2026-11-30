@@ -84,6 +84,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   board, not yet on the real one.
 - **Soldering and measurement guide** for rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf),
   German) and a build guide for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
+- **[Bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)** (German) for the soldered board:
+  power-up order, supply points, main switch, Werkbank. The test firmware treats INA239 and LoRa as
+  fitted. Plus a drawing of the switch panel, new test rings for the spigot and an
+  [exploded view](docs/img/bauanleitung/explosion.png) of the rocket ([PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14)).
 - **Build manual** with drawings and 1:1 drilling templates; launch stand, TVC test rig and the radio
   bridge of the ground station designed in parametric CAD.
 - CI on GitHub Actions for firmware (58 native tests), simulation, Werkbank and pin check against the
@@ -91,10 +95,6 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
-- [PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14): [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)
-  (German) for the soldered board (power-up order, supply points, main switch, Werkbank), test firmware now
-  treats INA239 and LoRa as fitted, drawing of the switch panel, new test rings for the spigot and an
-  [exploded view](docs/img/bauanleitung/explosion.png) of the rocket.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 

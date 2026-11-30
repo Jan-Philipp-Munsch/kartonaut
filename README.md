@@ -91,7 +91,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
-- [Branch `claude/inbetriebnahme`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/inbetriebnahme): [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)
+- [PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14): [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)
   (German) for the soldered board (power-up order, supply points, main switch, Werkbank), test firmware now
   treats INA239 and LoRa as fitted, drawing of the switch panel, new test rings for the spigot and an
   [exploded view](docs/img/bauanleitung/explosion.png) of the rocket.

@@ -95,7 +95,7 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
-- [Branch `claude/inbetriebnahme`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/inbetriebnahme): [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)
+- [PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14): [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)
   für die fertig gelötete Platine (Einschaltreihenfolge, Einspeisung, Hauptschalter, Werkbank), Testfirmware
   kennt jetzt INA239 und LoRa als bestückt, Zeichnung des Schalterbretts, neue Proberinge für den Zapfen und eine
   [Explosionszeichnung](docs/img/bauanleitung/explosion.png) der Rakete.

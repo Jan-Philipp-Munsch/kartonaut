@@ -152,7 +152,15 @@ neben den Akkus. Schlitten 53,0 → 46,6 cm³, im Slicer-Modell 64 → 58 g. Die
 Druckschott für den CO₂-Ausstoß. Start weiter rund 705 g (704 g), weil das GPS 6 g schwerer ist als angenommen.
 Passmaße nach Jans Messung (Rohr innen 72,5 statt 72,6): **Zapfen Ø 72,1** (0,2 mm Spiel je Seite), **Schraubring
 Ø 69,8** (Kuppler noch nicht gemessen, Nennmaß 70,2; 0,2 mm Klebespalt), untere Scheibe Ø 69,6 wie bisher. Vor dem
-Schlitten lohnt ein Probering aus dem Zapfen.
+Schlitten lohnt ein Probering aus dem Zapfen. **Stand 30.11.2026:** Die ersten drei Proberinge waren im Rohr alle
+zu klein. Neue Reihe Ø 72,4 / 72,6 / 72,8 mit eingeprägtem Maß: `python cad/proberinge.py` →
+`cad/export/proberinge/`. Den Ring, der mit leichtem Druck sitzt und nicht wackelt, als `SPIGOT_OD` in
+`cad/modular_params.py` eintragen und `cad/modular.py` neu laufen lassen, erst dann den Schlitten drucken.
+
+![Explosionszeichnung](img/bauanleitung/explosion.png)
+
+*Explosionszeichnung aus dem CAD (`python cad/explode.py`): unten die Rohre, darüber die Einbauten aus ihrem Rohr
+gezogen. Der Kardan ist als Hüllkörper gezeichnet.*
 
 <hr class="pb">
 
@@ -218,7 +226,8 @@ den USA), Balancer-Verlängerung (JST-XH 3 hast du), Crimpzange, JST-Sortiment, 
 
 | ✓ | Teil | Datei | Material |
 |---|---|---|---|
-| ☐ | Schlitten mit Spant | `Schlitten_mit_Spant.stl` | PETG |
+| ☐ | Proberinge Ø 72,4 / 72,6 / 72,8 (zuerst) | `cad/export/proberinge/*.stl` | PETG, 8 mm hoch |
+| ☐ | Schlitten mit Spant (erst nach dem passenden Probering) | `Schlitten_mit_Spant.stl` | PETG |
 | ☐ | Untere Scheibe | `Untere_Scheibe.stl` | PETG |
 | ☐ | Schalterbrett | `Schalterbrett.stl` | PETG (erst wenn Schalter und USB-C-Platine da sind) |
 | ☐ | Schraubring J1 | `Schraubring_J1.stl` | PETG |

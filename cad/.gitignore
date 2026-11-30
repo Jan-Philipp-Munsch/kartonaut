@@ -15,3 +15,5 @@ export/modular/*.step
 # gedruckter Kardan als Netz aus den Blender-Dateien vom 12.06.2025
 !export/asbuilt/
 __pycache__/
+# Proberinge für die Zapfenpassung (cad/proberinge.py)
+!export/proberinge/

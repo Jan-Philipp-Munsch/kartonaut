@@ -88,6 +88,10 @@ neueren Chips:
   simulierte Platine getestet, an der echten noch nicht.
 - **Löt- und Messanleitung** für rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf)) und
   Bauanleitung der [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
+- **[Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)** für die fertig gelötete
+  Platine: Einschaltreihenfolge, Einspeisepunkte, Hauptschalter, Werkbank. Die Testfirmware kennt INA239
+  und LoRa als bestückt. Dazu eine Zeichnung des Schalterbretts, neue Proberinge für den Zapfen und eine
+  [Explosionszeichnung](docs/img/bauanleitung/explosion.png) der Rakete ([PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14)).
 - **Bauanleitung** mit Zeichnungen und 1:1-Bohrschablonen; Startrampe, TVC-Prüfstand und die
   Funkbrücke der Bodenstation in parametrischem CAD.
 - CI auf GitHub Actions für Firmware (58 native Tests), Simulation, Werkbank und Pin-Abgleich mit der
@@ -95,10 +99,6 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
-- [PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14): [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)
-  für die fertig gelötete Platine (Einschaltreihenfolge, Einspeisung, Hauptschalter, Werkbank), Testfirmware
-  kennt jetzt INA239 und LoRa als bestückt, Zeichnung des Schalterbretts, neue Proberinge für den Zapfen und eine
-  [Explosionszeichnung](docs/img/bauanleitung/explosion.png) der Rakete.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 

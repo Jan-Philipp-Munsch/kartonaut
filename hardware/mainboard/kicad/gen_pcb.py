@@ -206,8 +206,17 @@ def fp_dir(lib):
 
 # The KiCad library names a 3D model for these footprints but does not ship it; build_lib.py makes one.
 # Models() only hands out copies, so the path is replaced in the saved file (fix_model_paths).
-OWN_MODELS = {"${KICAD10_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30PW-M_1x02_P2.50mm_Horizontal.step":
-              "${KIPRJMOD}/lib/mainboard.3dshapes/XT30PW-M.step"}
+# The other three have no model in the KiCad 10 library at all: the WS2812B-2020 model comes from LCSC
+# (easyeda2kicad --3d --lcsc_id C965555), polyfuse and DRV8833 get the standard body of the same size.
+K3D = "${KICAD10_3DMODEL_DIR}"
+OWN_MODELS = {f"{K3D}/Connector_AMASS.3dshapes/AMASS_XT30PW-M_1x02_P2.50mm_Horizontal.step":
+              "${KIPRJMOD}/lib/mainboard.3dshapes/XT30PW-M.step",
+              f"{K3D}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step":
+              "${KIPRJMOD}/lib/lcsc.3dshapes/LED-SMD_4P-L2.0-W2.0-H0.8-TL_WS2812B-2020.step",
+              f"{K3D}/Fuse.3dshapes/Fuse_1812_4532Metric.step":
+              f"{K3D}/Resistor_SMD.3dshapes/R_1812_4532Metric.step",
+              f"{K3D}/Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm.step":
+              f"{K3D}/Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step"}
 
 
 def fix_model_paths():

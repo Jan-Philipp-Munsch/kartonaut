@@ -88,81 +88,124 @@ def esc(s):
 
 # ----------------------------------------------------------------------------------------------
 def system_blocks():
-    g = SVG(940, 560)
-    g.text(20, 26, "Mainboard rev B1: Blockschaltbild", 15, bold=True)
-    g.text(20, 44, "Alles auf einer Platine 54 × 120 mm; extern nur Akkus, Schalterbrett, Servos, Motor, E-Matches, GPS und Antenne.", 10, fill="#555")
+    """Block diagram with the real supply paths (redrawn 2026-11-16).
 
-    # Teensy in the centre
-    tx, ty, tw, th = 360, 190, 220, 180
-    g.box(tx, ty, tw, th, "Teensy 4.1", ["i.MX RT1062, 600 MHz", "microSD (SDIO), USB", "W25Q128 Flash (LittleFS)",
-                                          "100-Hz-Flugschleife", "Watchdog, Zustandsspeicher"], fill=C_MCU, title_size=14)
+    Jan, 16.11.: the two AP2112K hung in the air, the supply of the radio was not
+    shown and it was unclear where the switches sit. Now both battery chains are
+    drawn through, as in kicad/circuit.py: battery -> protection -> load switch ->
+    converter or shunt -> rail -> load. Supply lines are coloured, data lines grey.
+    """
+    C1, C2 = "#c77d0a", "#b03a2e"      # 1S / 5 V and 2S supply lines
+    g = SVG(1200, 670)
+    g.raw("<defs>" + "".join(
+        f'<marker id="{i}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'
+        f'<path d="M0,0 L8,4 L0,8 z" fill="{c}"/></marker>' for i, c in (("a1", C1), ("a2", C2))) + "</defs>")
 
-    # left column: power
-    g.box(30, 80, 150, 70, "1S LiPo", ["3,0–4,2 V, 450–600 mAh", "JST-PH; Lader MCP73831"], fill=C_PWR1)
-    g.box(30, 170, 150, 70, "2S LiPo", ["6,0–8,4 V, 450–850 mAh", "XT30; Ladebuchse J_CHG2"], fill=C_PWR2)
-    g.box(30, 270, 150, 60, "Hauptschalter", ["schaltet FET-Gates, J_SW", "JP1/JP2 am Tisch"], fill="#eee")
-    g.box(30, 350, 150, 60, "Arming", ["Schlüsselschalter J_ARM", "ARM_SENSE → Mux"], fill=C_PWR2)
+    def pw(pts, colour, arrow=True, dash=None):
+        d = "M" + " L".join(f"{x},{y}" for x, y in pts)
+        m = f' marker-end="url(#{"a1" if colour == C1 else "a2"})"' if arrow else ""
+        ds = f' stroke-dasharray="{dash}"' if dash else ""
+        g.raw(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="2.2"{m}{ds}/>')
 
-    g.box(210, 80, 120, 70, "TPS63070", ["Buck-Boost 5 V / 2 A", "5V_SYS"], fill=C_PWR1)
-    g.box(210, 170, 120, 70, "INA239 + 20 mΩ", ["Strom, Spannung 2S", "SPI1, CS Y3"], fill=C_PWR2)
-    g.box(210, 260, 120, 60, "74HC138 / 4051", ["CS-Decoder, Analogmux", "SEL0..2, CS_EN"], fill="#eee")
-    g.box(210, 340, 120, 60, "2× AP2112K", ["LDO 3,3 V / 0,6 A", "3V3_RF, 3V3_EXP"], fill=C_PWR1)
+    def data(pts):
+        g.line(pts, arrow=True, grey=True, stroke=C_GREY, width=1.2)
 
-    # power arrows
-    g.line([(180, 115), (210, 115)], arrow=True)
-    g.line([(180, 205), (210, 205)], arrow=True)
-    g.line([(330, 115), (360, 115), (360, 190)], arrow=True)          # 5V_SYS -> VIN
-    g.label(345, 108, "5V_SYS → D1 → VIN", anchor="start")
-    g.line([(330, 205), (348, 205), (348, 470), (380, 470)], arrow=True)   # VSERVO -> actuators
-    g.label(300, 332, "VSERVO (Akku direkt)", anchor="start", size=8)
-    g.line([(270, 150), (195, 150), (195, 370), (210, 370)], arrow=True, grey=True, stroke=C_GREY)
-    g.line([(330, 290), (360, 290)], arrow=True, grey=True, stroke=C_GREY)
+    g.text(20, 26, "Mainboard rev B1: Blockschaltbild mit Strompfaden", 15, bold=True)
+    g.text(20, 44, "Zwei Akkus, zwei getrennte Pfade. Der Hauptschalter schaltet beide Lastschalter, der Schlüsselschalter "
+                   "gibt nur die Zündspannung frei.", 10, fill="#555")
 
-    # right column: sensors and radio
-    g.box(640, 80, 150, 70, "LSM6DSV16X", ["IMU auf der Rollachse", "SPI1, CS Y0, INT Pin 4"], fill=C_SENS)
-    g.box(640, 170, 150, 60, "BMP390 (+1 DNP)", ["Barometer, SPI1, CS Y1/Y2", "unter Schaum, 3V3_SENS"], fill=C_SENS)
-    g.box(640, 250, 150, 60, "I²C: LIS3MDL, SHT40", ["ADXL375 (DNP), J_QWIIC", "J_STACK 2×10 (SPI0, I²C, UART)"], fill=C_SENS)
-    g.line([(580, 115), (640, 115)], arrow=True)
-    g.label(610, 108, "SPI1", size=8)
-    g.line([(580, 200), (640, 200)], arrow=True)
-    g.label(610, 193, "SPI1", size=8)
-    g.line([(610, 200), (610, 280), (640, 280)], arrow=True)
-    g.label(626, 262, "I²C0", size=8, anchor="end")
+    # ---- 1S path: electronics
+    g.text(30, 70, "1S-Pfad: Elektronik", 11, bold=True, fill=C1)
+    g.box(30, 78, 130, 60, "1S LiPo", ["3,0–4,2 V, 450–600 mAh", "JST-PH"], fill=C_PWR1, size=9)
+    g.box(185, 78, 140, 60, "Schutz und Laden", ["Q2 Verpolschutz, F2 2 A", "Lader MCP73831 (USB)"], fill=C_PWR1, size=9)
+    g.box(350, 78, 120, 60, "Lastschalter Q7", ["P-FET AO3401A", "Gate über J_SW"], fill=C_PWR1, size=9)
+    g.box(500, 78, 130, 60, "TPS63070", ["Buck-Boost", "5 V, 2 A"], fill=C_PWR1, size=9)
+    for x0, x1 in ((160, 185), (325, 350), (470, 500)):
+        pw([(x0, 108), (x1, 108)], C1)
 
-    g.box(640, 395, 150, 70, "LoRa E22-400T22S", ["SX1268, 433 MHz, 22 dBm", "Serial8, M0/M1/AUX/NRST, 3V3_RF", "IPEX → Antenne in der Spitze"], fill=C_RF)
-    g.box(820, 395, 100, 70, "GPS-Modul", ["u-blox M9/M10, 3V3_RF", "in der Spitze", "Serial1, J_GPS"], fill=C_RF)
-    g.line([(560, 370), (560, 430), (640, 430)], arrow=True)
-    g.label(600, 423, "UART8", size=8)
-    g.line([(560, 430), (560, 500), (870, 500), (870, 465)], arrow=True)
-    g.label(715, 494, "UART1 über J_GPS", size=8)
+    # 5V_SYS bus and what hangs on it
+    pw([(630, 108), (770, 108), (770, 241)], C1, arrow=False)
+    g.label(700, 101, "5V_SYS", fill=C1)
+    g.box(790, 83, 150, 50, "AP2112K (U3)", ["LDO 3,3 V → 3V3_RF"], fill=C_PWR1, size=9)
+    g.box(790, 150, 150, 50, "AP2112K (U14)", ["LDO → 3V3_EXP, J_STACK"], fill=C_PWR1, size=9)
+    g.box(790, 217, 150, 48, "Anzeige, Kamera", ["WS2812B, Summer, J_CAM, J_LED"], fill=C_SIG, size=9)
+    for y in (108, 175, 241):
+        pw([(770, y), (790, y)], C1)
+    pw([(565, 138), (565, 250)], C1)
+    g.label(573, 198, "5V_SYS → D1 → VIN", anchor="start", fill=C1)
 
-    # bottom: actuators and pyro
-    g.box(380, 440, 110, 60, "4× Servo", ["TVC Yaw/Pitch, Fallschirm,", "Beine; an VSERVO (8,4 V)"], fill=C_PWR2)
-    g.box(500, 440, 110, 60, "DRV8833", ["Rollmotor, Brücken parallel", "an VSERVO, PWM begrenzt"], fill=C_PWR2)
-    g.line([(420, 370), (420, 440)], arrow=True)
-    g.label(432, 410, "PWM 28/29/9/10", size=8, anchor="start")
-    g.line([(540, 370), (540, 440)], arrow=True)
-    g.label(548, 410, "PWM 2/3, nSLEEP 40", size=8, anchor="start")
+    # radio and GPS on 3V3_RF
+    g.box(990, 78, 170, 58, "LoRa E22-400T22S", ["433 MHz, 22 dBm, Serial8", "Antenne in der Spitze"], fill=C_RF, size=9)
+    g.box(990, 146, 170, 54, "GPS u-blox M9/M10", ["in der Spitze, J_GPS", "Serial1"], fill=C_RF, size=9)
+    pw([(940, 108), (990, 108)], C1)
+    pw([(965, 108), (965, 173), (990, 173)], C1)
+    g.label(965, 101, "3V3_RF", fill=C1)
 
-    g.box(640, 320, 150, 60, "4× Pyro-Kanal (3/4 DNP)", ["AO3400A low-side, SMAJ12CA", "Durchgang → Mux-Kanal 0..3"], fill=C_PWR2)
-    g.line([(580, 340), (640, 340)], arrow=True)
-    g.label(610, 333, "23 / 22 / 41 / 14", size=8)
-    g.line([(180, 380), (195, 380), (195, 520), (715, 520), (715, 380)], arrow=True, stroke="#b03a2e")
-    g.label(455, 514, "VBAT_ARMED nur mit Arming-Schalter", size=8, fill="#b03a2e")
+    # ---- Teensy and what it talks to
+    g.box(500, 250, 220, 170, "Teensy 4.1", ["i.MX RT1062, 600 MHz", "microSD (SDIO), USB", "W25Q128 Flash (LittleFS)",
+                                             "Flugschleife, Watchdog", "eigener 3,3-V-Regler (3V3)"], fill=C_MCU, title_size=14)
+    data([(720, 277), (1180, 277), (1180, 107), (1160, 107)])
+    data([(1180, 173), (1160, 173)])
+    g.label(1060, 272, "UART8, UART1", fill=C_GREY)
 
-    # indicators
-    g.box(820, 80, 100, 70, "Signale", ["2× WS2812B (Kette)", "Summer Pin 37", "(Program-Taster", "am Teensy)"], fill=C_SIG)
-    g.line([(470, 190), (470, 60), (870, 60), (870, 80)], arrow=True, grey=True, stroke=C_GREY)
-    g.label(680, 54, "Pins 5, 37", size=8, fill=C_GREY)
-    g.box(820, 250, 100, 60, "J_CAM, J_LED", ["Kamera-Auslöser Pin 7", "externe LED-Kette"], fill=C_SIG)
+    g.box(790, 286, 170, 46, "LSM6DSV16X", ["IMU, SPI1, an 3V3_SENS"], fill=C_SENS, size=9)
+    g.box(790, 340, 170, 46, "BMP390", ["Barometer, SPI1, an 3V3_SENS"], fill=C_SENS, size=9)
+    g.box(790, 394, 170, 46, "LIS3MDL, SHT40", ["Magnetometer, Feuchte, I²C"], fill=C_SENS, size=9)
+    for y in (309, 363, 417):
+        data([(720, y), (790, y)])
+    g.text(975, 352, "Sensoren hängen am 3,3-V-Regler", 9, fill="#555")
+    g.text(975, 366, "des Teensy, IMU und Barometer", 9, fill="#555")
+    g.text(975, 380, "hinter einem Ferrit (3V3_SENS).", 9, fill="#555")
+
+    # ---- switches
+    g.box(340, 250, 140, 78, "Hauptschalter", ["J_SW am Schalterbrett", "schaltet beide Gates", "JP1/JP2: Brücke am Tisch"],
+          fill="#eee", size=9)
+    g.line([(410, 250), (410, 138)], arrow=True, dash="5,4")
+    g.line([(340, 289), (325, 289), (325, 462), (410, 462), (410, 480)], arrow=True, dash="5,4")
+    g.box(340, 350, 140, 60, "74HC138 / 74HC4051", ["CS-Decoder, Analogmux:", "Akkus, ARM, Pyro-Durchgang"], fill="#eee", size=9)
+    data([(480, 380), (500, 380)])
+
+    # ---- 2S path: actuators and pyro
+    g.text(30, 472, "2S-Pfad: Aktoren und Pyro", 11, bold=True, fill=C2)
+    g.box(30, 480, 130, 60, "2S LiPo", ["6,0–8,4 V, 450–850 mAh", "XT30, Ladebuchse J_CHG2"], fill=C_PWR2, size=9)
+    g.box(185, 480, 140, 60, "Schutz", ["Q1 Verpolschutz", "F1 Polyfuse 3 A"], fill=C_PWR2, size=9)
+    g.box(350, 480, 120, 60, "Lastschalter Q6", ["P-FET AO3401A", "Gate über J_SW"], fill=C_PWR2, size=9)
+    g.box(500, 480, 120, 60, "Shunt 20 mΩ", ["INA239 an SPI1", "Strom, Spannung 2S"], fill=C_PWR2, size=9)
+    for x0, x1 in ((160, 185), (325, 350), (470, 500)):
+        pw([(x0, 510), (x1, 510)], C2)
+    g.box(660, 480, 140, 60, "4× Servo", ["TVC Gier und Nick,", "Fallschirm, Beine"], fill=C_PWR2, size=9)
+    g.box(820, 480, 140, 60, "DRV8833", ["Rollmotor,", "PWM begrenzt"], fill=C_PWR2, size=9)
+    pw([(620, 510), (660, 510)], C2)
+    pw([(640, 510), (640, 556), (890, 556), (890, 540)], C2)
+    g.label(760, 569, "VSERVO: Akkuspannung direkt, hinter dem Shunt", fill=C2)
+
+    # arming branch
+    pw([(485, 510), (485, 615), (500, 615)], C2)
+    g.circle(485, 510, 3.5, fill=C2, stroke=C2)
+    g.label(478, 566, "VBAT_PROT", anchor="end", fill=C2)
+    g.box(500, 590, 120, 50, "Schlüsselschalter", ["Arming, J_ARM"], fill=C_PWR2, size=9)
+    pw([(620, 615), (720, 615)], C2)
+    g.label(670, 608, "VBAT_ARMED", fill=C2)
+    g.box(720, 590, 170, 50, "4× Pyro-Kanal", ["low-side FET, Pins 23/22/41/14"], fill=C_PWR2, size=9)
+    g.text(905, 611, "Der Zündstrom läuft nicht", 9, fill="#555")
+    g.text(905, 625, "durch den Shunt.", 9, fill="#555")
+
+    # control of the actuators
+    data([(680, 420), (680, 480)])
+    g.label(686, 452, "PWM", anchor="start", fill=C_GREY)
+    data([(710, 420), (710, 462), (890, 462), (890, 480)])
+    g.label(800, 457, "PWM, nSLEEP", fill=C_GREY)
 
     # legend
-    lx, ly = 30, 440
-    g.text(lx, ly - 8, "Farben", 10, bold=True)
-    for i, (c, t) in enumerate([(C_PWR1, "1S-Pfad: Elektronik"), (C_PWR2, "2S-Pfad: Aktoren, Pyro"), (C_SENS, "Sensorik"),
-                                (C_RF, "Funk, GPS"), (C_SIG, "Anzeige, Erweiterung")]):
-        g.rect(lx, ly + i * 18, 14, 12, fill=c, stroke="#777")
-        g.text(lx + 20, ly + 10 + i * 18, t, 9)
+    lx, ly = 30, 585
+    g.text(lx, ly, "Linien", 10, bold=True)
+    for i, (c, dash, w, t) in enumerate([(C1, None, 2.2, "Versorgung aus dem 1S-Akku (5 V, 3,3 V)"),
+                                         (C2, None, 2.2, "Versorgung aus dem 2S-Akku"),
+                                         (C_LINE, "5,4", 1.4, "Schaltsignal an die Gates"),
+                                         (C_GREY, None, 1.2, "Daten und Steuersignale")]):
+        y = ly + 16 + i * 16
+        g.line([(lx, y), (lx + 34, y)], stroke=c, width=w, dash=dash)
+        g.text(lx + 42, y + 3, t, 9)
     g.save("system_blocks.svg")
 
 

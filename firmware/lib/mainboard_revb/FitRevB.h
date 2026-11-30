@@ -5,9 +5,9 @@
 // revb_test meldet "TEST <name> NICHT_ERKANNT nicht bestückt ...", revb_bringup "[ -- ]".
 // Ein Teil, das "an" steht und nicht antwortet, ist FEHL. Kein Teil bricht den Lauf ab.
 //
-// Standard (Stand 05.11.2026, Platine von JLCPCB): IMU LSM6DSV16X, BMP388, LIS3MDL, SHT40
-// bestückt; INA239 (U6) nachbestellt, kommt ca. 11.11.; LoRa E22 (U10) noch nicht da; GPS an
-// J11 nicht gesteckt; Baro 2 (U15) und ADXL375 (U17) DNP.
+// Standard (Stand 30.11.2026, Platine fertig gelötet): IMU LSM6DSV16X, BMP388, LIS3MDL, SHT40,
+// INA239 (U6) und LoRa E22 (U10) bestückt; GPS an J11 nicht gesteckt; Baro 2 (U15) und
+// ADXL375 (U17) DNP. LoRa "an" sendet nur bei "lora" bzw. "all full": Antenne vorher anschließen.
 //
 // Ändern:
 //   - zur Laufzeit in revb_test:  fit ina on | fit lora off | fit | fit default  (nur RAM)
@@ -26,7 +26,7 @@
 #define REVB_FIT_BARO2 0         // U15 DNP (BoardRevB.h: BARO2_FITTED)
 #endif
 #ifndef REVB_FIT_INA239
-#define REVB_FIT_INA239 0        // U6 nachbestellt
+#define REVB_FIT_INA239 1        // U6, eingelötet (Foto 30.11.2026)
 #endif
 #ifndef REVB_FIT_MAG
 #define REVB_FIT_MAG 1           // U16 LIS3MDL
@@ -38,7 +38,7 @@
 #define REVB_FIT_ADXL 0          // U17 DNP (BoardRevB.h: ADXL375_FITTED)
 #endif
 #ifndef REVB_FIT_LORA
-#define REVB_FIT_LORA 0          // U10 E22-400T22S noch nicht da
+#define REVB_FIT_LORA 1          // U10 E22-400T22S, eingelötet (Foto 21.11.2026)
 #endif
 #ifndef REVB_FIT_GPS
 #define REVB_FIT_GPS 0           // Modul an J11 noch nicht gesteckt

@@ -171,7 +171,7 @@ def client(tmp_path):
 def test_connect_reads_status_and_starts_stream(client):
     st = client.link.state()
     assert st["connected"] and st["sim"] and st["imu_driver"] == "LSM6DSV16X"
-    assert st["fit"]["imu"] and not st["fit"]["ina"] and st["parts"]["baro"]
+    assert st["fit"]["imu"] and st["fit"]["ina"] and not st["fit"]["gps"] and st["parts"]["baro"]
     assert st["supply"]["v1"] == pytest.approx(3.98, abs=0.05)
     ev = client.wait(lambda e: e["type"] == "data")
     row = ev["rows"][0]
@@ -187,7 +187,7 @@ def test_command_interrupts_stream_and_collects_tests(client):
     names = [t["name"] for t in client.link.session.tests]
     assert names == ["imu_whoami", "imu_config", "imu_rate", "imu_rest", "imu_selftest_gyro", "imu_selftest_acc"]
     client.wait(lambda e: e["type"] == "data")                             # der Strom läuft danach wieder
-    assert client.run("ina") == "NICHT_ERKANNT"
+    assert client.run("gps") == "NICHT_ERKANNT"                             # GPS steht ab Werk auf "aus"
     assert client.run("gibtsnicht") == "FEHL"
     assert "stream" not in [t["name"] for t in client.link.session.tests]  # Rahmenzeilen des Stroms nicht im Bericht
 

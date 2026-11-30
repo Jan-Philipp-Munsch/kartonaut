@@ -12,18 +12,19 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 21 Nov 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 30 Nov 2026*
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg" alt="Mainboard rev B1 on 21 Nov 2026, partly hand-soldered; green marks what is fitted, red what is missing"></td>
+<td width="50%"><img src="docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg" alt="Mainboard rev B1 on 30 Nov 2026, soldered except for the XT30; green marks what was added since 21 Nov, red what is missing"></td>
 <td width="50%"><img src="hardware/mainboard/kicad/img/render_iso.png" alt="Mainboard rev B1, KiCad render with Teensy and modules"><br><br>
-<b>Flight computer rev B1 is being soldered.</b> Left: the board on 21 Nov 2026. JLCPCB placed 106 parts
-by machine; 19 of the 42 hand-soldered parts are on (green): E22 LoRa module, buzzer, stacking header,
-almost all connectors and both 3.3 V regulators. Red marks what is still missing, among it the Teensy
-sockets and the parts that set the 5 V converter. Above: the same board as rendered from the KiCad
+<b>Flight computer rev B1 is soldered.</b> Left: the board on 30 Nov 2026. JLCPCB placed 106 parts by
+machine; 41 of the 42 hand-soldered parts are on; green marks what was added since 21 Nov (5 V converter
+parts, logic, Teensy sockets, 2S path, LEDs, charger, power monitor, GPS socket). Only the XT30 connector
+for the 2S battery is missing (red). Next is
+<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">bring-up</a> (German). Above: the same board as rendered from the KiCad
 project, which is generated entirely from a Python description of the circuit. Then comes the bench test
-with the <a href="#werkbank-the-board-on-your-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-21_mainboard_revB1_teilweise_geloetet.jpg">Photo without markings</a></td>
+with the <a href="#werkbank-the-board-on-your-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-30_mainboard_revB1_loetstand.jpg">Photo without markings</a></td>
 </tr>
 </table>
 
@@ -68,8 +69,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - **Gimbal** with both servos built; tubes A and B of the airframe built.
 - **Mainboard rev B1** designed as code (Python → KiCad, four layers, DRC clean), reviewed, ordered
-  from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Hand-soldering is under way: as of 21 Nov, 19 of
-  the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg),
+  from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Soldered except for the XT30: as of 30 Nov, 41 of
+  the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
   list in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **6DOF simulation** in Python: thrust curve, identified servo dynamics, sensor noise, Monte Carlo;
   it cut the rocket from 981 g to 704 g and found gains that keep the gimbal off its stop.
@@ -90,18 +91,25 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14): [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)
+  (German) for the soldered board (power-up order, supply points, main switch, Werkbank), test firmware now
+  treats INA239 and LoRa as fitted, drawing of the switch panel, new test rings for the spigot and an
+  [exploded view](docs/img/bauanleitung/explosion.png) of the rocket.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
 **Next**
 
-1. Finish hand-soldering the board, following the
-   [soldering and measurement guide](hardware/mainboard/LOETANLEITUNG_revB1.pdf): first complete stage 1
-   (L2, R14, R15, R17 set the 5 V converter; the board does not run without them), then logic and Teensy
-   sockets, the 2S path, LEDs and charger; power monitor U6 and GPS socket J11 follow with the second
-   DigiKey shipment. Then bench-test and calibrate with `revb_test` and the Werkbank; get two IPEX pigtails
-   for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
-2. Print and weigh the parts, assemble the rocket, balance the centre of gravity.
+1. Bring up the board, following the
+   [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
+   against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
+   and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
+   Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
+   GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
+2. Print the test rings Ø 72.4 / 72.6 / 72.8 (the first three were too small, `cad/proberinge.py`), enter
+   the fitting size in the CAD, then print and weigh the four parts (sled with bulkhead, lower disc, switch
+   panel, screw ring), assemble the rocket following the
+   [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.
 3. Firmware: verify the fixes from the 14 Nov code review on the board (CO₂ release, pyro pulse, flight
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller
    items in finding 29.
@@ -113,6 +121,9 @@ Details and changelog in [PROJECT.md](PROJECT.md), build log in [docs/BUILD.md](
 ## Gallery
 
 <table>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/bauanleitung/explosion.png" width="100%" alt="Explosionszeichnung Kartonaut 1"><br><sub>Exploded view: tubes below, internals above (sled with board and batteries, switch panel, CO₂ ejection, parachute)</sub></td>
+</tr>
 <tr>
 <td align="center" width="33%"><img src="docs/img/cad/rocket_erstflug_section.png" height="320" alt="Section through Kartonaut 1"><br><sub>Section through <i>Kartonaut 1</i>: gimbal, avionics, CO₂ and parachute</sub></td>
 <td align="center" width="33%"><img src="docs/img/bauanleitung/kardan_servos_seite.png" height="320" alt="Gimbal with two servos"><br><sub>Push-rod gimbal with two servos, built</sub></td>

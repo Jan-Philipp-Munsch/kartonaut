@@ -107,6 +107,21 @@ elif view == "pad_section":
     # Schnitt y = 0 durch die Stütze bei 180°, Blick aus -y
     aim((0.0, -1.0, 0.15), ctr, max(ext.x * 1.08, ext.z * 1.6), 1400, 1000)
 
+elif view == "explode":
+    # cad/explode.py: Rakete liegt entlang x, Blick aus −y (Luke B) leicht von oben; Bildlage je Teil für die Beschriftung
+    aim((0.0, -1.0, 0.18), ctr, ext.x * 1.04, 2600, int(2600 * max(ext.z * 1.25, 120) / (ext.x * 1.04)))
+
+if view == "explode":
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    pos = {}
+    for o in objs:
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        c = sum(bb, Vector()) / 8
+        p = world_to_camera_view(scene, cam, c)
+        pos[o.name] = (p.x, p.y)
+    Path(out_png + ".pos.json").write_text(json.dumps(pos, ensure_ascii=False), encoding="utf-8")
+
 scene.render.filepath = out_png
 scene.render.image_settings.file_format = "PNG"
 bpy.ops.render.render(write_still=True)

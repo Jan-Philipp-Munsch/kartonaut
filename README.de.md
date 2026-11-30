@@ -12,20 +12,47 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 21.11.2026*
+*English version: [README.md](README.md) · Stand: 01.12.2026*
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg" alt="Mainboard rev B1 am 21.11.2026, teilweise von Hand gelötet; grün markiert, was drauf ist, rot, was fehlt"></td>
+<td width="50%"><img src="docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg" alt="Mainboard rev B1 am 30.11.2026, fertig gelötet bis auf den XT30; grün markiert, was seit dem 21.11. dazugekommen ist, rot, was fehlt"></td>
 <td width="50%"><img src="hardware/mainboard/kicad/img/render_iso.png" alt="Mainboard rev B1, KiCad-Rendering mit Teensy und Modulen"><br><br>
-<b>Der Flugcomputer rev B1 wird gelötet.</b> Links: die Platine am 21.11.2026. JLCPCB hat 106 Teile
-maschinell bestückt, von den 42 Handlötteilen sind 19 drauf (grün): LoRa-Modul E22, Summer, Stapelleiste,
-fast alle Stecker und die beiden 3,3-V-Regler. Rot ist, was noch fehlt, darunter die Teensy-Sockel und die
-Teile, die den 5-V-Wandler einstellen. Oben: dieselbe Platine als Rendering aus dem KiCad-Projekt, das
+<b>Der Flugcomputer rev B1 ist gelötet.</b> Links: die Platine am 30.11.2026. JLCPCB hat 106 Teile
+maschinell bestückt, von den 42 Handlötteilen sind 41 drauf; grün ist, was seit dem 21.11. dazugekommen ist
+(5-V-Wandler-Teile, Logik, Teensy-Sockel, 2S-Pfad, LEDs, Lader, Leistungsmessung, GPS-Buchse). Es fehlt
+nur der XT30-Stecker für den 2S-Akku (rot). Jetzt folgt die
+<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">Inbetriebnahme</a>. Oben: dieselbe Platine als Rendering aus dem KiCad-Projekt, das
 vollständig aus einer Python-Beschreibung der Schaltung erzeugt wird. Danach kommt der Tischtest mit der
-<a href="#werkbank-die-platine-am-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-21_mainboard_revB1_teilweise_geloetet.jpg">Foto ohne Markierungen</a></td>
+<a href="#werkbank-die-platine-am-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-30_mainboard_revB1_loetstand.jpg">Foto ohne Markierungen</a></td>
 </tr>
 </table>
+
+## Vom Breakout-Aufbau zur Platine
+
+<img src="docs/img/foto/flugcomputer_breakout.jpg" width="230" align="left" alt="Früherer Flugcomputer: Teensy und Breakout-Boards auf einem gedruckten Ring-Stack mit Steckkabeln">
+
+**Vorher:** Der erste Flugcomputer war ein Teensy 4.1 mit Breakout-Boards auf einem gedruckten
+Ring-Stack, zusammengehalten von Gewindestangen und Steckkabeln. Damit wurden die Kernfunktionen am
+Tisch erprobt: IMU und Gyro-Offsets, Barometer mit Kalman-Höhe, Strommessung, SD-Log mit CSV-Export,
+Funktelemetrie zum Boden, Servoansteuerung und ein Pyrokanal, der einen Testausstoß gezündet hat.
+
+**Jetzt:** Das Mainboard rev B1 trägt dieselben Funktionen auf einer Platine von 54 × 120 mm, mit
+neueren Chips:
+
+- **Keine losen Kabel.** Steckkabel waren das größte Ausfallrisiko im Flug; jetzt ist alles gelötet
+  oder auf verriegelnden JST-Steckern.
+- **IMU genau auf der Rollachse**, alle Flugsensoren auf einem schnellen SPI-Bus statt auf einem
+  gemeinsamen I²C-Bus.
+- **Sichere Versorgung:** mechanischer Hauptschalter mit FET-Lastschaltern, eine Polyfuse je Akku,
+  Leistungsmessung mit Kelvin-Shunt, Laden in der Rakete.
+- **LoRa statt HC-12** für mehr Reichweite, dazu Magnetometer, GPS-Buchse und microSD auf der Platine.
+- **Platz für spätere Flüge:** vier Pyrokanäle, ein vierter Servo, Footprint für einen High-g-Sensor
+  und ein Stapelstecker.
+- **Leichter und kleiner:** Ein gedruckter Schlitten ersetzt den Ring-Stack, das hat die Rakete mit
+  auf 704 g gebracht.
+
+<br clear="left">
 
 ## Auf einen Blick
 
@@ -45,49 +72,53 @@ vollständig aus einer Python-Beschreibung der Schaltung erzeugt wird. Danach ko
 
 - **Kardan** mit beiden Servos gebaut; Rohr A und B des Rumpfs gebaut.
 - **Mainboard rev B1** als Code entworfen (Python → KiCad, vier Lagen, DRC fehlerfrei), begutachtet,
-  am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Handlöten läuft: Stand 21.11. sind 19 von
-  42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg),
+  am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Bis auf den XT30 fertig gelötet: Stand 30.11. sind
+  41 von 42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
   Liste in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **6DOF-Simulation** in Python: Schubkurve, gemessene Servodynamik, Sensorrauschen, Monte Carlo; sie
   hat die Rakete von 981 g auf 704 g gebracht und Verstärkungen gefunden, bei denen der Kardan nicht am
   Anschlag hängt.
-- **Flug-Firmware** (Zustandsautomat, Lage, Kalman-Höhe, Pyro, Telemetrie, Watchdog) und eine
-  Testkonsole für die Platine, per Software-in-the-Loop gegen die Simulation getestet.
+- **Flug-Firmware** (Zustandsautomat, Lage, Kalman-Höhe, Pyro, Telemetrie, Watchdog) mit 250 Hz, Log im
+  PSRAM und Flugschreiber im Flash, per Software-in-the-Loop gegen die Simulation getestet. Seit der
+  Code-Durchsicht vom 14.11. öffnet der Fallschirm-Servo im Gipfelpunkt (bisher blieb er zu), der
+  Pyro-Puls läuft die volle Länge, und das Log behält an der Rampe nur 10 s Vorlauf
+  ([PROJECT.md](PROJECT.md) §5, Befunde 24–28); an der Platine ist das noch nicht geprüft.
+- **Testkonsole** `revb_test` für die Platine, dazu die **[Werkbank](#werkbank-die-platine-am-pc)**:
+  eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Gegen eine
+  simulierte Platine getestet, an der echten noch nicht.
+- **Löt- und Messanleitung** für rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf)) und
+  Bauanleitung der [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
+- **[Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)** für die fertig gelötete
+  Platine: Einschaltreihenfolge, Einspeisepunkte, Hauptschalter, Werkbank. Die Testfirmware kennt INA239
+  und LoRa als bestückt. Dazu eine Zeichnung des Schalterbretts, neue Proberinge für den Zapfen und eine
+  [Explosionszeichnung](docs/img/bauanleitung/explosion.png) der Rakete ([PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14)).
 - **Bauanleitung** mit Zeichnungen und 1:1-Bohrschablonen; Startrampe, TVC-Prüfstand und die
   Funkbrücke der Bodenstation in parametrischem CAD.
-- CI auf GitHub Actions für Firmware, Simulation und Pin-Abgleich mit der Platine.
+- CI auf GitHub Actions für Firmware (58 native Tests), Simulation, Werkbank und Pin-Abgleich mit der
+  Platine.
 
 **Wartet auf Review und Merge**
 
-- [PR #9](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/9): Löt- und Messanleitung für rev B1,
-  Testfirmware für die bestückte IMU, Flug-Firmware mit 250 Hz, PSRAM-Log und Flugschreiber im Flash,
-  Bauanleitung der LoRa-Antenne.
-- **[Werkbank](#werkbank-die-platine-am-pc)** (PR #9): Oberfläche im Browser für die Platine am USB mit
-  Live-Verläufen, Prüfungen und geführter Kalibrierung; gegen eine simulierte Platine getestet, an der
-  echten noch nicht.
-- **Testkonsole** `revb_test` (PR #9): `stream` liefert die Rohwerte aller Sensoren fortlaufend,
-  `cal set` nimmt Kalibrierwerte vom PC an.
-- **Flug-Firmware nach der Code-Durchsicht vom 14.11.** (PR #9): der Fallschirm-Servo öffnet im
-  Gipfelpunkt (bisher blieb er zu), der Pyro-Puls läuft die volle Länge, das Log behält an der Rampe nur
-  10 s Vorlauf und lässt den Rest des Puffers für den Flug, die Pins der rev B1 kommen aus einer einzigen
-  Datei, und nach einem Watchdog-Neustart kehrt kein alter Startbereit-Zustand zurück
-  ([PROJECT.md](PROJECT.md) §5, Befunde 24–28). 58 native Tests laufen in der CI durch; an der Platine
-  ist noch nichts davon geprüft.
-- **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)** (15.11., PR #9):
-  Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
-  Anforderungen an Drossel, Regelung und Sensorik abgeleitet. Nur Simulation, nichts davon in der Firmware.
+- [Branch `claude/loetanleitung`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/loetanleitung): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
+  (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
+  Anforderungen an Drossel, Regelung und Sensorik abgeleitet, nur Simulation. Dazu
+  **[Motorwechsel, Schubdrossel und Hüpfer](#motorwechsel-schubdrossel-und-der-hüpfer)** mit der Schlitzscheibe
+  als CAD und das neu gesetzte Blockschaltbild der Platine mit vollständigen 3D-Modellen im Rendering.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
 **Als Nächstes**
 
-1. Platine von Hand fertig löten, nach der
-   [Löt- und Messanleitung](hardware/mainboard/LOETANLEITUNG_revB1.pdf): zuerst Stufe 1 fertig machen
-   (L2, R14, R15, R17 stellen den 5-V-Wandler ein, ohne sie läuft die Platine nicht), dann Logik und
-   Teensy-Sockel, 2S-Pfad, LEDs und Lader; Leistungsmessung U6 und GPS-Buchse J11 kommen mit der zweiten
-   DigiKey-Sendung. Danach mit `revb_test` und der Werkbank prüfen und kalibrieren; zwei IPEX-Pigtails für
-   die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md) besorgen.
-2. Teile drucken und wiegen, Rakete zusammenbauen, Schwerpunkt austarieren.
+1. Platine in Betrieb nehmen, nach der
+   [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
+   ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Kabel:
+   keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
+   zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
+2. Proberinge Ø 72,4 / 72,6 / 72,8 drucken (die ersten drei waren zu klein, `cad/proberinge.py`), passendes
+   Maß ins CAD, dann die vier Druckteile (Schlitten mit Spant, untere Scheibe, Schalterbrett, Schraubring)
+   drucken und wiegen, Rakete nach der [Explosionszeichnung](docs/img/bauanleitung/explosion.png)
+   zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
@@ -107,6 +138,9 @@ Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUI
 ## Bilder
 
 <table>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/bauanleitung/explosion.png" width="100%" alt="Explosionszeichnung Kartonaut 1"><br><sub>Explosionszeichnung: unten die Rohre, darüber die Einbauten (Schlitten mit Platine und Akkus, Schalterbrett, CO₂-Ausstoß, Fallschirm)</sub></td>
+</tr>
 <tr>
 <td align="center" width="33%"><img src="docs/img/cad/rocket_erstflug_section.png" height="320" alt="Schnitt durch Kartonaut 1"><br><sub>Schnitt durch <i>Kartonaut 1</i>: Kardan, Avionik, CO₂ und Fallschirm</sub></td>
 <td align="center" width="33%"><img src="docs/img/bauanleitung/kardan_servos_seite.png" height="320" alt="Kardan mit zwei Servos"><br><sub>Schubstangen-Kardan mit zwei Servos, gebaut</sub></td>

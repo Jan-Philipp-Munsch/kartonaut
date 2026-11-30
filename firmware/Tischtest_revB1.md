@@ -119,11 +119,11 @@ Kein Teil bricht den Lauf ab; `all` läuft immer bis `timing` durch.
 | IMU LSM6DSV16X (U4) | `imu` | an | `imu`, `cal gyro/acc/axes` |
 | Barometer BMP388 (U5) | `baro` | an | `baro` (`baro1`), `cal baro` |
 | Barometer 2 (U15, DNP) | `baro2` | aus | `baro` (`baro2`) |
-| INA239 (U6, nachbestellt) | `ina` | aus | `ina`, `ina load`, `cal ina` |
+| INA239 (U6, seit 30.11. eingelötet) | `ina` | an | `ina`, `ina load`, `cal ina` |
 | LIS3MDL (U16) | `mag` | an | `mag`, `cal mag` |
 | SHT40 (U18) | `sht` | an | `sht` |
 | ADXL375 (U17, DNP) | `adxl` | aus | `adxl` |
-| LoRa E22 (U10) | `lora` | aus | `lora`; M0/M1/AUX bleiben im Ruhezustand, Serial8 aus |
+| LoRa E22 (U10, seit 21.11. eingelötet) | `lora` | an | `lora` (sendet einen PING: Antenne vorher dran); auf „aus“ bleiben M0/M1/AUX im Ruhezustand, Serial8 aus |
 | GPS an J11 | `gps` | aus | `gps` (ohne 10 s Wartezeit) |
 
 Umschalten in der Konsole (gilt bis zum Neustart):
@@ -143,7 +143,7 @@ der Befehlsfolge. Dauerhaft (auch für `revb_bringup`, das keine Konsole hat) be
 `revb_bringup` zeigt nicht bestückte Teile als `[ -- ] … nicht bestückt oder keine Antwort (REVB_FIT_…=0)`
 und zählt sie nicht zum Ergebnis.
 
-Erwartete Ausgabe von `all` mit den Standardwerten (INA239, LoRa, GPS fehlen; nur 1S):
+Erwartete Ausgabe von `all` mit der Werksliste vom 05.11. (INA239, LoRa, GPS aus; nur 1S). Seit 30.11. steht `ina_id` auf OK:
 
 ```
 TEST imu_whoami OK 0x70 soll 0x70 (LSM6DSV16X)

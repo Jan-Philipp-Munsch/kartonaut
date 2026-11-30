@@ -77,7 +77,7 @@ class SimBoard:
         self.rng = random.Random(seed)
         self._in, self._out = queue.Queue(), queue.Queue()
         self._rx = b""
-        self.fit = {n: n in ("imu", "baro", "mag", "sht") for n in FIT_NAMES}
+        self.fit = {n: n in ("imu", "baro", "mag", "sht", "ina", "lora") for n in FIT_NAMES}  # wie FitRevB.h
         self.cal = cm.default_cal()
         self.eeprom = None
         self.saved_count = 0
@@ -341,7 +341,7 @@ class SimBoard:
 
     def _c_fit(self, a):
         if a and a[0] == "default":
-            self.fit = {n: n in ("imu", "baro", "mag", "sht") for n in FIT_NAMES}
+            self.fit = {n: n in ("imu", "baro", "mag", "sht", "ina", "lora") for n in FIT_NAMES}  # wie FitRevB.h
         elif a:
             on = len(a) > 1 and a[1] in ("on", "an", "1")
             off = len(a) > 1 and a[1] in ("off", "aus", "0")

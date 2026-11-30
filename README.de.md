@@ -107,8 +107,9 @@ neueren Chips:
 1. Platine in Betrieb nehmen, nach der
    [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
    ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Zwei
-   IPEX-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md) besorgen.
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Kabel:
+   keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
+   zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 2. Proberinge Ø 72,4 / 72,6 / 72,8 drucken (die ersten drei waren zu klein, `cad/proberinge.py`), passendes
    Maß ins CAD, dann die vier Druckteile (Schlitten mit Spant, untere Scheibe, Schalterbrett, Schraubring)
    drucken und wiegen, Rakete nach der [Explosionszeichnung](docs/img/bauanleitung/explosion.png)

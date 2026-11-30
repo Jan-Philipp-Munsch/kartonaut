@@ -104,7 +104,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
    against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
    and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
-   Get two IPEX pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
+   Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
+   GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Print the test rings Ø 72.4 / 72.6 / 72.8 (the first three were too small, `cad/proberinge.py`), enter
    the fitting size in the CAD, then print and weigh the four parts (sled with bulkhead, lower disc, switch
    panel, screw ring), assemble the rocket following the

@@ -95,7 +95,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
-- [Branch `claude/loetanleitung`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/loetanleitung): **[navigation and pinpoint landing](#sensor-fusion-state-estimation-and-navigation)**
+- [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[navigation and pinpoint landing](#sensor-fusion-state-estimation-and-navigation)**
   (15 Nov): simulation of the whole flight with wind, aerodynamics, GPS, magnetometer, camera and navigation
   filter; requirements for throttle, control and sensors derived, simulation only. Plus
   **[motor swap, throttle and the hop](#motor-swap-throttle-and-the-hop)** with the slotted-plate throttle in

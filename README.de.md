@@ -99,7 +99,7 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
-- [Branch `claude/loetanleitung`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/loetanleitung): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
+- [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
   (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
   Anforderungen an Drossel, Regelung und Sensorik abgeleitet, nur Simulation. Dazu
   **[Motorwechsel, Schubdrossel und Hüpfer](#motorwechsel-schubdrossel-und-der-hüpfer)** mit der Schlitzscheibe

@@ -84,8 +84,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   pulse runs its full length, and the log keeps only 10 s of pre-roll on the pad
   ([PROJECT.md](PROJECT.md) §5, findings 24–28); this has not been checked on the board yet.
 - **Bench console** `revb_test` for the board, plus the **[Werkbank](#werkbank-the-board-on-your-pc)**:
-  a browser front end with live plots, checks and guided calibration. Tested against a simulated
-  board, not yet on the real one.
+  a browser front end with live plots, checks and guided calibration. In use on the real board since
+  4 Dec 2026: gyro, accelerometer (six positions), barometer and servos 1 and 2 are calibrated and saved
+  to EEPROM (values in [docs/BUILD.md](docs/BUILD.md) §3a, German).
 - **Soldering and measurement guide** for rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf),
   German) and a build guide for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)** (German) for the soldered board:
@@ -101,6 +102,22 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): gimbal rechecked, pivot at 41.5 mm,
   lever arm 218 mm, stops compared with the K-9 Gen 2 with pictures (this state).
+- [PR #17](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/17): **trim the servos on the gimbal with a current guard.**
+  In the Werkbank you step yaw and pitch by 1 to 50 µs. The INA239 stops the servo and backs it off by
+  30 µs as soon as it pushes against an end stop. The trimmed window then applies to every servo command.
+  Yaw and pitch never get a pulse outside 1000–2000 µs, and the frame rate is capped at 333 Hz (FrSky
+  W5652H). The gimbal experiment [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md) (German) is
+  updated to match (battery instead of a bench supply, trim first) and now also takes an MPU-6050 as the
+  IMU on the motor tube. Also: the Werkbank recovers after the USB cable drops out; before, the Teensy
+  kept sending its old data stream and clicks such as "Sechs Lagen starten" were left waiting.
+  Yaw trimmed on the board (1359–1740 µs), pitch needs to be trimmed again (centre equals min).
+  The magnetometer fit (Werkbank and `cal mag`) failed whenever the hard-iron offset was larger than the
+  earth's field ("kein Ellipsoid" despite 100 % coverage); fixed, see
+  [screenshot](docs/img/werkbank_mag_fit_versatz.jpg).
+  Where the board has to be held in a given orientation (`cal acc`, `cal axes`, `cal mag`), the
+  Werkbank now shows a sketch of the board in that orientation, and the texts name edges you can
+  recognise (radio module, buzzer, Spitze with the Teensy USB). The old text put the Teensy USB on a
+  long edge, but it sits on the short edge; see [the six orientations](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -110,6 +127,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
    against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
    and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
+   Trim the yaw and pitch windows on the gimbal (Werkbank → Kalibrierung → Servos) before anything else
+   moves the servos far; the values in `Config.h` are still SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Print the test rings Ø 72.4 / 72.6 / 72.8 (the first three were too small, `cad/proberinge.py`), enter
@@ -166,7 +185,7 @@ Its labels are in German.
 | **Live** | acceleration, angular rate, magnetic field and altitude as plots, attitude in 3D, batteries, ARM, pyro continuity; raw or calibrated, recording to CSV |
 | **Prüfungen** (checks) | one button per check of the bench console, result table, report as Markdown and JSON |
 | **Kalibrierung** (calibration) | guided per sensor: accelerometer from six or any number of rest positions, magnetometer by ellipsoid fit with a coverage plot, axis mapping, gyro, voltage and current measurement, servos |
-| **Aktoren** (actuators) | servos, roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
+| **Aktoren** (actuators) | servos (trimming with current guard), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
 | **Konsole** (console) | every line of the bench console and a command line |
 
 ```bash
@@ -181,8 +200,18 @@ python firmware/tools/werkbank.py --sim    # no hardware: simulated board with k
 python firmware/tools/werkbank.py          # looks for the Teensy running the revb_test console
 ```
 
-First version: tested against the simulated board (18 tests in CI), it has not run on the real board
-yet. Methods, structure and limits are in
+<img src="docs/img/werkbank_servo_trimmen.jpg" width="560" alt="Trimming a servo in the Werkbank: the current guard stopped at the simulated end stop and backed off by 30 µs">
+
+*Trimming a servo in the simulator: at 1792 µs the servo pushes against the end stop, the current guard
+stops it and backs off to 1762 µs.*
+
+<img src="docs/img/werkbank_lagen_cal_acc.jpg" width="560" alt="The six board orientations of the accelerometer calibration as sketches in the Werkbank">
+
+*The six orientations of `cal acc` as the Werkbank shows them: flat, upside down, both long edges,
+Spitze down, Spitze up.*
+
+Tested against the simulated board (25 tests in CI) and in use on the real board since 4 Dec 2026
+(calibration of gyro, accelerometer, barometer and servos). Methods, structure and limits are in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md) (German).
 
 ## What is inside

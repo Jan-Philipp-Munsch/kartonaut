@@ -17,7 +17,7 @@ import pytest
 from bench_gui import calmath as cm
 from bench_gui.link import FIELDS, BoardLink, Hub
 from bench_gui.server import App, serve
-from bench_gui.sim import HDR, SIM_TRUTH, SimBoard
+from bench_gui.sim import HDR, SIM_STOPS, SIM_TRUTH, SimBoard
 
 
 # ---------------------------------------------------------------- Rechenteil
@@ -37,6 +37,25 @@ def test_fit_ellipsoid_recovers_hard_and_soft_iron():
     # die Korrektur macht aus den rohen Punkten wieder eine Kugel mit dem Feldbetrag
     corr = (raw - np.array(r["offset"])) @ np.array(r["soft_iron"]).reshape(3, 3).T
     assert np.allclose(np.linalg.norm(corr, axis=1), r["field"], rtol=0.01)
+
+
+def test_fit_ellipsoid_with_hard_iron_larger_than_the_field():
+    # Nullpunkt außerhalb des Ellipsoids: früher kippte das Vorzeichen und der Fit meldete
+    # "kein Ellipsoid", obwohl die Abdeckung 100 % zeigte
+    soft = np.array(SIM_TRUTH["mag_soft_iron"]).reshape(3, 3)
+    for offset in ([1.0, -0.6, 0.4], [3.0, -1.5, 2.0]):
+        raw = (0.48 * _random_dirs(800, seed=4)) @ np.linalg.inv(soft).T + offset
+        r = cm.fit_ellipsoid(raw + np.random.default_rng(5).normal(scale=0.004, size=raw.shape))
+        assert r["ok"], r.get("reason")
+        assert np.allclose(r["offset"], offset, atol=0.005)
+
+
+def test_fit_ellipsoid_drops_outliers():
+    raw = 0.48 * _random_dirs(800, seed=6) + [0.9, -0.6, 0.4]
+    raw[::40] += np.random.default_rng(7).normal(scale=0.5, size=raw[::40].shape)     # 20 grobe Ausreißer
+    r = cm.fit_ellipsoid(raw)
+    assert r["ok"] and r["residual_pct"] < 2.0 and 15 <= r["dropped"] <= 40
+    assert np.allclose(r["offset"], [0.9, -0.6, 0.4], atol=0.01)
 
 
 def test_fit_ellipsoid_rejects_flat_data():
@@ -213,6 +232,31 @@ def test_guided_calibration_and_save(client):
     assert client.link.write_report().endswith(".md")
 
 
+def test_servo_trim_current_guard_stops_at_the_gimbal(client):
+    """Trimmen: Schritte von Hand, der Stromwächter hält am simulierten Anschlag an und fährt zurück."""
+    lo_stop, hi_stop = SIM_STOPS[0]
+    answers = ["c", "1700", "+50", "+50", "b", "1300", "-50", "a", "+1", "ok"]
+    assert client.run("cal servo 1 300", answers=answers) == "OK"
+    infos = [e["text"] for e in client.events if e["type"] == "line" and e.get("kind") == "info"]
+    trips = [t for t in infos if t.startswith("INFO STROMWAECHTER")]
+    assert len(trips) == 2                                                 # einmal je Anschlag
+    tripped_at = [int(t.split(" bei ")[1].split()[0]) for t in trips]
+    assert hi_stop < tripped_at[0] <= hi_stop + 15 and lo_stop - 15 <= tripped_at[1] < lo_stop
+    client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
+    c, mn, mx = client.link.cal["servo_us"][0]
+    assert c == 1500 and lo_stop < mn < lo_stop + 40 and hi_stop - 40 < mx < hi_stop
+    # danach gilt das getrimmte Fenster auch für "servo 1 us"
+    assert client.run("servo 1 us 1900", answers=[""]) == "OK"
+    assert any(f"geklemmt auf {mn}..{mx}" in e["detail"] for e in client.events if e["type"] == "test")
+
+
+def test_servo_trim_keeps_hard_limit(client):
+    assert client.run("cal servo 2", answers=["2400", "b", "ok"]) == "OK"   # Pitch: Anschlag des Sims bei 1744
+    client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
+    assert client.link.cal["servo_us"][1][2] <= 2000                       # nie über der harten Grenze
+    assert client.run("cal set servo_us 1 1500 900 2100") == "FEHL"
+
+
 def test_cal_set_validates(client):
     assert client.run("cal set gyro_bias_dps 0.1 -0.2 0.05") == "OK"
     assert client.run("cal set gyro_bias_dps 50 0 0") == "FEHL"            # außerhalb der Grenze
@@ -279,6 +323,45 @@ def test_old_firmware_without_stream_does_not_loop(tmp_path):
     c.link.disconnect()
 
 
+def _attach(c, board):
+    """BoardLink an eine Platine hängen, die schon läuft (wie nach abgerissenem Kabel oder Neustart der Werkbank)."""
+    import threading
+    c.link._reset()
+    c.link.port, c.link.port_name = board, "sim"
+    c.link.queue.extend(["status", "cal show"])
+    c.link._stop = threading.Event()
+    c.link._thread = threading.Thread(target=c.link._run, args=(c.link.port, c.link._stop), daemon=True)
+    c.link._thread.start()
+
+
+def _board_busy_with(cmd, expect):
+    """Simulierte Platine, auf der cmd noch läuft; alles, was sie bis zur Zeile expect ausgegeben hat, ist weg."""
+    board = SimBoard()
+    board.write((cmd + "\n").encode())
+    t0 = time.time()
+    while time.time() - t0 < 5:
+        raw = board.readline()
+        if raw and raw.decode().startswith(expect):
+            return board
+    raise AssertionError(f"{cmd}: keine Zeile {expect}")
+
+
+@pytest.mark.parametrize("cmd, expect", [("stream 50", "D "), ("cal acc", "WAIT Lage 1/6")])
+def test_reconnect_ends_command_left_running(tmp_path, cmd, expect):
+    # Früher schickte die Werkbank nur eine leere Zeile: ein laufender Strom endete nie, READY kam nicht,
+    # jeder Klick (z. B. "Sechs Lagen starten") blieb in der Warteschlange. Eine offene Rückfrage hätte
+    # die leere Zeile als "ja" genommen.
+    board = _board_busy_with(cmd, expect)
+    c = Client(tmp_path)
+    _attach(c, board)
+    c.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show", timeout=10)
+    assert board.cal["valid"] & cm.VALID_BITS["acc"] == 0              # cal acc wurde abgebrochen, nicht weitergeführt
+    assert not [e for e in c.events if e["type"] == "line" and e["kind"] == "error"]
+    assert c.run("cal acc") == "OK"                                    # danach läuft die Kalibrierung normal
+    assert board.cal["valid"] & cm.VALID_BITS["acc"]
+    c.link.disconnect()
+
+
 # ---------------------------------------------------------------- Webserver
 def _post(url, action, token, body=None, host=None):
     req = urllib.request.Request(url + "api/" + action, data=json.dumps(body or {}).encode(), method="POST",
@@ -311,3 +394,19 @@ def test_server_needs_token_and_local_host(tmp_path):
     finally:
         app.link.disconnect()
         httpd.shutdown()
+
+
+def test_acc_pose_texts_match_firmware_sim_and_sketches():
+    """cal acc: Lagen in Calib.cpp, im Simulator und die Skizzen der Werkbank in derselben Reihenfolge."""
+    import re
+    from pathlib import Path
+    here = Path(__file__).resolve().parent
+    fw = (here.parent / "examples" / "revb_test" / "Calib.cpp").read_text(encoding="utf-8")
+    pos_fw = re.findall(r'"([^"]+)"', re.search(r"POS\[6\] = \{(.*?)\};", fw, re.S).group(1))
+    sim = (here / "bench_gui" / "sim.py").read_text(encoding="utf-8")
+    pos_sim = re.findall(r'"([^"]+)"', re.search(r"pos = \[(.*?)\]\n", sim, re.S).group(1))
+    assert pos_fw == pos_sim and len(pos_fw) == 6
+    js = (here / "bench_gui" / "static" / "poses.js").read_text(encoding="utf-8")
+    names = re.findall(r"^  \['(\w+)', '", re.search(r"const ACC_POSES = \[(.*?)\n\];", js, re.S).group(1), re.M)
+    assert names == ["oben", "unten", "funk", "summer", "spitzeab", "spitzeauf"]
+    assert "Funkmodul" in pos_fw[2] and "Summer" in pos_fw[3] and "nach unten" in pos_fw[4] and "nach oben" in pos_fw[5]

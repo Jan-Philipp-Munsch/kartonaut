@@ -223,8 +223,9 @@ Erst auf der Platine prüfbar:
 ## 7. Offene Fragen an Jan (nichts davon selbst „repariert“)
 
 1. **Körperachse +x**: `cal axes` fragt „die Seite, die Körper +x sein soll, nach oben“. Welche Seite
-   der Rakete ist +x (z. B. Richtung J_SERVO1/Yaw)? Die Lagen in `cal acc` sind nur grob beschrieben
-   („lange Kante mit dem Teensy-USB“); mit der fertigen Platine passe ich die Texte an.
+   der Rakete ist +x (z. B. Richtung J_SERVO1/Yaw)? Die Lagen in `cal acc` sind seit 04.12.2026 nach
+   der fertigen Platine beschrieben (Funkmodul-Kante, Summer-Kante, Spitze unten/oben) und in der
+   Werkbank als Bild gezeigt; offen bleibt nur +x.
 2. **Bodenstation**: Der LoRa-Ping sendet `KARTONAUT PING <n>\n` und erwartet eine Zeile mit `PONG`.
    Gibt es in `kartonaut-ground` schon ein Protokoll, dem ich folgen soll?
 3. **RSSI**: Soll `revb_test` das RSSI-Byte (REG3 Bit 7) im Modul dauerhaft einschalten? Heute wird nur

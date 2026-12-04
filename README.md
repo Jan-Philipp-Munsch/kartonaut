@@ -99,6 +99,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): gimbal rechecked, pivot at 41.5 mm,
+  lever arm 218 mm, stops compared with the K-9 Gen 2 with pictures (this state).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 

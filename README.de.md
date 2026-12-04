@@ -102,6 +102,8 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): Kardan nachgerechnet, Kardanpunkt 41,5 mm,
+  Hebelarm 218 mm, Anschläge gegen K-9 Gen 2 mit Bildern (dieser Stand).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 

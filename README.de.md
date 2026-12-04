@@ -131,6 +131,9 @@ neueren Chips:
   (Knöpfe bis ±250 µs) und im ganzen Bereich 500–2500 µs statt 1000–2000 µs. FrSky nennt für die W5652H keine
   Pulsgrenzen, nur den einstellbaren Weg 90°/120°/180°; das echte Ende zeigt der Hebel. Der Stromwächter (INA239)
   bleibt dabei, die Flug-Firmware bleibt bei 1000–2000 µs, bis das gemessene Fenster in `Config.h` steht.
+  Neu dazu der Testmodus **„Platine steuert Servos“** (`follow`): Kippst du die Platine, folgen Yaw und Pitch
+  im getrimmten Fenster, um zu sehen, welche Kippachse welchen Servo bewegt. Getrimmt (Jan, 04.12.):
+  Yaw Mitte 1760, 1480–2160 µs; Pitch Mitte 1509, 1243–1659 µs.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -208,7 +211,7 @@ Kalibrierwerte zurück; bedient wird im Browser auf dem eigenen Rechner, ohne Ne
 | **Live** | Beschleunigung, Drehrate, Magnetfeld und Höhe als Verlauf, Lage in 3D, Akkus, ARM, Pyro-Durchgang; roh oder kalibriert, Aufzeichnung als CSV |
 | **Prüfungen** | ein Knopf je Prüfung der Testkonsole, Ergebnistabelle, Bericht als Markdown und JSON |
 | **Kalibrierung** | geführt je Sensor: Beschleunigung aus sechs oder beliebig vielen Ruhelagen, Magnetometer per Ellipsoid-Fit mit Bild der Abdeckung, Achszuordnung, Gyro, Spannungs- und Strommessung, Servos |
-| **Aktoren** | Servos (Trimmen mit Stromwächter), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
+| **Aktoren** | Servos (Trimmen mit Stromwächter, Testmodus „Platine steuert Servos“), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
 | **Konsole** | alle Zeilen der Testkonsole und eine Befehlszeile |
 
 ```bash

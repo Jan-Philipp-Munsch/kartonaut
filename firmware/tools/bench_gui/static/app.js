@@ -285,6 +285,12 @@ function buildAct() {
           <button class="small" data-us="${i + 1}">µs anfahren</button><button class="small" data-trim="${i + 1}">Trimmen …</button></div></div>`).join('')}
         <div class="row"><label for="tripma">Stromwächter beim Trimmen</label><input type="number" id="tripma" value="300" min="50" max="1500" step="10"> mA über dem Ruhestrom</div>
       </div>
+      <div class="card"><h2>Platine steuert Servos</h2><p class="note">Testmodus, kein Regler: Kippst du die Platine, folgen Yaw und Pitch. Die Lage beim Start ist Null, also beim Start ruhig halten. Yaw folgt dem Kippen um x, Pitch um y (Körperachsen, sonst Chip-Achsen); „tauschen“ dreht das um, negative Verstärkung kehrt die Richtung um. Die Servos bleiben im getrimmten Fenster, einen Stromwächter gibt es hier nicht. Braucht den 2S-Zweig.</p>
+        <div class="row"><label for="followk">Verstärkung</label><input type="number" id="followk" value="10" min="-100" max="100" step="1"> µs pro Grad
+          <label><input type="checkbox" id="followswap"> x und y tauschen</label></div>
+        <div class="row"><button class="primary" data-follow="1">Starten</button><button data-followstop="1">Stoppen</button></div>
+        <dl class="kv" id="followstate"><dt>Kippen</dt><dd>–</dd><dt>Servos</dt><dd>–</dd></dl>
+      </div>
       <div class="grid">
         <div class="card"><h2>Rollmotor</h2><p class="note">Zwei Pulse von 300 ms mit 30 % in beide Richtungen, nFAULT wird überwacht.</p><button data-cmd="motor">Motor prüfen</button></div>
         <div class="card"><h2>Pyrokanäle</h2>
@@ -301,6 +307,8 @@ function buildAct() {
     if (b.dataset.trim) cmd(`cal servo ${b.dataset.trim} ${Math.round(+$('#tripma').value) || 300}`);
     if (b.dataset.us) cmd(`servo ${b.dataset.us} us ${Math.round(+$('#us' + b.dataset.us).value) || 1500}`);
     if (b.dataset.pyro) cmd(`pyro ${b.dataset.pyro} ${Math.round(+$('#pyroms').value) || 500}`);
+    if (b.dataset.follow) cmd(`follow ${Math.round(+$('#followk').value) || 10}${$('#followswap').checked ? ' swap' : ''}`);
+    if (b.dataset.followstop) api('abort').catch(() => {});
   });
 }
 
@@ -678,6 +686,13 @@ $('#prompt').addEventListener('keydown', (e) => {
 });
 
 // ---- Konsole
+// Testmodus "follow": letzte Zeile in der Karte unter Aktoren zeigen
+const FOLLOW_RE = /^INFO follow x (-?[\d.]+) y (-?[\d.]+) Grad -> yaw (\d+) pitch (\d+) us/;
+function followLine(text) {
+  const m = FOLLOW_RE.exec(text || ''), el = $('#followstate');
+  if (!m || !el) return;
+  el.innerHTML = `<dt>Kippen</dt><dd>x ${m[1]}°, y ${m[2]}°</dd><dt>Servos</dt><dd>Yaw ${m[3]} µs, Pitch ${m[4]} µs</dd>`;
+}
 function logLine(ev) {
   const log = $('#log'), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
   const d = document.createElement('div');
@@ -704,7 +719,7 @@ function onEvent(ev) {
   switch (ev.type) {
     case 'state': onState(ev.state); break;
     case 'data': for (const row of ev.rows) charts.forEach((c) => c.push(row)); last = ev.last; break;
-    case 'line': logLine(ev); break;
+    case 'line': logLine(ev); followLine(ev.text); break;
     case 'test': tests.delete(ev.name); tests.set(ev.name, { cmd: ev.cmd, result: ev.result, detail: ev.detail, time: new Date().toLocaleTimeString('de-DE') }); renderTests(); break;
     case 'done': if (ev.result === 'FEHL') toast(`${ev.cmd}: Fehler, Details unter Prüfungen und Konsole`, true); break;
     case 'capture':

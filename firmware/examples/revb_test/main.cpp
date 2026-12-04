@@ -30,6 +30,7 @@
 #include "Watchdog.h"
 #include "Tvc.h"
 #include "Stream.h"
+#include "Follow.h"
 
 using namespace board;
 
@@ -50,6 +51,7 @@ static void help() {
   proto::comment("  cal set <name> <werte>   Feld im RAM setzen (Werte vom PC, z. B. cal set gyro_bias_dps 0.1 -0.2 0.05)");
   proto::comment("  stream [hz]    Live-Messwerte als D-Zeilen bis q (Format: Stream.h, Oberflaeche: tools/bench_gui)");
   proto::comment("  tvc ...        Versuch E02 Servo -> Kardan (tvc help)");
+  proto::comment("  follow [us_pro_grad] [swap]   Testmodus bis q: Kippen der Platine bewegt Yaw/Pitch (Lage beim Start = Null)");
   proto::comment("  fit            Bestückungsliste zeigen; nicht bestückte Teile melden NICHT_ERKANNT statt FEHL");
   proto::comment("  fit <teil> on|off | fit all on|off | fit default   (teil: imu baro baro2 ina mag sht adxl lora gps)");
   proto::comment("  status | help");
@@ -162,6 +164,7 @@ static void execute(char* line) {
   else if (!strcmp(a0, "mem"))     r = testMem();
   else if (!strcmp(a0, "watchdog")) r = testWatchdog(a1 && !strcmp(a1, "fire"));
   else if (!strcmp(a0, "stream"))  r = streamRun(argFloat(a1, 50.0f));
+  else if (!strcmp(a0, "follow"))  r = followRun(argFloat(a1, 10.0f), (a1 && !strcmp(a1, "swap")) || (a2 && !strcmp(a2, "swap")));
   else if (!strcmp(a0, "tvc")) {
     // Rest der Zeile hinter dem Unterbefehl, aus der unzerlegten Kopie (center/window/note brauchen mehrere Wörter)
     const char* rest = cmdcopy + 3;

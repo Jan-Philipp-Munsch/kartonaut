@@ -320,6 +320,7 @@ class SimBoard:
         elif cmd == "mem": res = self._t_mem()
         elif cmd == "watchdog": res = self._t_watchdog()
         elif cmd == "stream": res = self._c_stream(float(a[1]) if len(a) > 1 else 50.0)
+        elif cmd == "follow": res = self._c_follow(a[1:])
         elif cmd == "cal": res = self._c_cal(a[1:])
         else:
             self._info(f"unbekannter Befehl: {cmd} (help)")
@@ -613,6 +614,48 @@ class SimBoard:
             self._p("D " + " ".join(str(v) if isinstance(v, int) else f"{v:.5f}" for v in vals))
             lines += 1
         self._test("stream", "OK", f"{lines} Zeilen")
+        return "OK"
+
+    def _c_follow(self, a):
+        """wie Follow.cpp: Kippen der Platine (Lage beim Start = Null) stellt Yaw und Pitch"""
+        if not self.fit["imu"]:
+            self._test("follow", "FEHL", "IMU nicht bereit")
+            return "FEHL"
+        if not self.with_2s:
+            self._test("follow", "SKIP", "2S nicht versorgt, VSERVO fehlt")
+            return "SKIP"
+        try:
+            k = float(a[0]) if a and a[0] != "swap" else 10.0
+        except ValueError:
+            k = 10.0
+        k = min(max(k if k else 10.0, -100.0), 100.0)
+        swap = "swap" in a
+        lim = [self._servo_limits(i) for i in (0, 1)]
+        c = [min(max(self.cal["servo_us"][i][0], lim[i][0]), lim[i][1]) for i in (0, 1)]
+        self._info(f"follow: Platine ruhig halten, Lage wird Null. Yaw {lim[0][0]}..{lim[0][1]} (Mitte {c[0]}), "
+                   f"Pitch {lim[1][0]}..{lim[1][1]} (Mitte {c[1]}) us, {k:.1f} us/Grad, "
+                   f"{'Yaw <- y, Pitch <- x' if swap else 'Yaw <- x, Pitch <- y'}. q beendet")
+        dt = 0.02
+        acc, _, _ = self._sensors(self._advance(0.0))
+        ref = np.array(acc) / np.linalg.norm(acc)
+        th = np.zeros(2)
+        out, loops, t_rep = list(c), 0, time.time()
+        while not self._abort():
+            time.sleep(dt)
+            acc, gyro, _ = self._sensors(self._advance(dt))
+            th += np.array(gyro[:2]) * dt
+            n = np.array(acc) / np.linalg.norm(acc)
+            r = np.cross(n, ref)
+            th += dt / 0.5 * (np.degrees(np.arcsin(np.clip(r[:2], -1, 1))) - th)
+            src = (th[1], th[0]) if swap else (th[0], th[1])
+            out = [int(min(max(round(c[i] + k * src[i]), lim[i][0]), lim[i][1])) for i in (0, 1)]
+            self.servo_us[0], self.servo_us[1] = out
+            loops += 1
+            if time.time() - t_rep >= 0.2:
+                t_rep = time.time()
+                self._info(f"follow x {th[0]:.1f} y {th[1]:.1f} Grad -> yaw {out[0]} pitch {out[1]} us")
+        self.servo_us[0], self.servo_us[1] = c
+        self._test("follow", "OK", f"{loops} Schritte, zurück auf die Mitte")
         return "OK"
 
     # ------------------------------------------------------------ Kalibrierung

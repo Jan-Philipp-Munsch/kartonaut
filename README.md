@@ -128,7 +128,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   ±250 µs) across the whole 500–2500 µs range instead of 1000–2000 µs. FrSky gives no pulse limits for the
   W5652H, only the selectable travel of 90°/120°/180°; the horn shows where the servo really ends. The
   current guard (INA239) stays in place, and the flight firmware keeps 1000–2000 µs until the measured window
-  is in `Config.h`.
+  is in `Config.h`. Also new: a test mode **"Platine steuert Servos"** (`follow`): tilt the board and yaw
+  and pitch follow within the trimmed window, to see which tilt axis moves which servo. Trimmed (Jan, 4 Dec):
+  yaw centre 1760, 1480–2160 µs; pitch centre 1509, 1243–1659 µs.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -208,7 +210,7 @@ Its labels are in German.
 | **Live** | acceleration, angular rate, magnetic field and altitude as plots, attitude in 3D, batteries, ARM, pyro continuity; raw or calibrated, recording to CSV |
 | **Prüfungen** (checks) | one button per check of the bench console, result table, report as Markdown and JSON |
 | **Kalibrierung** (calibration) | guided per sensor: accelerometer from six or any number of rest positions, magnetometer by ellipsoid fit with a coverage plot, axis mapping, gyro, voltage and current measurement, servos |
-| **Aktoren** (actuators) | servos (trimming with current guard), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
+| **Aktoren** (actuators) | servos (trimming with current guard, test mode where tilting the board drives the servos), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
 | **Konsole** (console) | every line of the bench console and a command line |
 
 ```bash

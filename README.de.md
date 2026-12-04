@@ -101,6 +101,8 @@ neueren Chips:
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
+  Klammern fürs CO₂-Modul am Spant, Drucklage des Schlittens (mit Stützen vom Bett), Vorschlag Schalterbrett.
 
 **Als Nächstes**
 

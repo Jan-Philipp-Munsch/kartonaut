@@ -97,6 +97,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): test rings for spigot and coupler, clips for
+  the CO₂ module on the bulkhead, print orientation of the sled (supports from the build plate), switch panel proposal.
 
 **Next**
 

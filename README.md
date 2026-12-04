@@ -152,8 +152,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
    against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
    and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
-   Yaw and pitch are trimmed on the gimbal (4 Dec, PR #22); the measured window goes into `Config.h` together
-   with the E02 figures, which still holds SG90 numbers.
+   Yaw and pitch are trimmed on the gimbal (4 Dec, PR #22); the measured window and the E02 figures go into
+   `Config.h`, which still holds SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Print and weigh the sled with bulkhead (spigots Ø 72.4, the test ring fits) and print the coupler test

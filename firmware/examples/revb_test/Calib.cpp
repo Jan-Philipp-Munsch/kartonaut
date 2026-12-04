@@ -77,11 +77,11 @@ Res calAcc() {
   static const char* POS[6] = {
     "Platine flach, Bestückseite (Teensy) nach oben",
     "Platine flach, Bestückseite nach unten",
-    "Platine hochkant auf die lange Kante mit dem Teensy-USB",
-    "Platine hochkant auf die gegenüberliegende lange Kante",
-    "Platine hochkant auf die kurze Kante mit der Spitze (GPS/J_STACK)",
-    "Platine hochkant auf die gegenüberliegende kurze Kante",
-  };
+    "Platine hochkant auf die lange Kante mit dem Funkmodul (E22)",
+    "Platine hochkant auf die lange Kante mit Summer und J_STACK",
+    "Platine senkrecht, Spitze (Teensy-USB, GPS) nach unten, Servostecker oben",
+    "Platine senkrecht, Spitze nach oben, Servostecker unten",
+  };   // Reihenfolge wie die Skizzen der Werkbank (bench_gui/static/poses.js, ACC_POSES)
   constexpr float G = 9.80665f;
   float amin[3] = {1e9, 1e9, 1e9}, amax[3] = {-1e9, -1e9, -1e9};
   for (int p = 0; p < 6; ++p) {

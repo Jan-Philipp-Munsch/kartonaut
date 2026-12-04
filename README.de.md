@@ -112,6 +112,10 @@ neueren Chips:
   Der Magnetometer-Fit (Werkbank und `cal mag`) scheiterte, sobald der Hard-Iron-Versatz größer als das
   Erdfeld war („kein Ellipsoid“ trotz 100 % Abdeckung); behoben, siehe
   [Bild](docs/img/werkbank_mag_fit_versatz.jpg).
+  Wo die Platine in eine bestimmte Lage muss (`cal acc`, `cal axes`, `cal mag`), zeigt die Werkbank
+  jetzt eine Skizze der Platine in dieser Lage, und die Texte nennen Kanten, die man erkennt (Funkmodul,
+  Summer, Spitze mit dem Teensy-USB). Der alte Text legte den Teensy-USB auf eine lange Kante; er sitzt
+  aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -192,7 +196,12 @@ python firmware/tools/werkbank.py          # sucht den Teensy mit der Testkonsol
 *Servo trimmen im Simulator: bei 1792 µs drückt der Servo gegen den Anschlag, der Stromwächter hält an und
 fährt auf 1762 µs zurück.*
 
-Gegen die simulierte Platine getestet (24 Tests in der CI), seit 4.12.2026 auch an der echten Platine
+<img src="docs/img/werkbank_lagen_cal_acc.jpg" width="560" alt="Die sechs Platinenlagen der Beschleunigungskalibrierung als Skizzen in der Werkbank">
+
+*Die sechs Lagen von `cal acc`, wie die Werkbank sie zeigt: flach, über Kopf, beide langen Kanten,
+Spitze unten, Spitze oben.*
+
+Gegen die simulierte Platine getestet (25 Tests in der CI), seit 4.12.2026 auch an der echten Platine
 im Einsatz (Kalibrierung von Gyro, Beschleunigung, Barometer und Servos). Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 

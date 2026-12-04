@@ -108,6 +108,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   The magnetometer fit (Werkbank and `cal mag`) failed whenever the hard-iron offset was larger than the
   earth's field ("kein Ellipsoid" despite 100 % coverage); fixed, see
   [screenshot](docs/img/werkbank_mag_fit_versatz.jpg).
+  Where the board has to be held in a given orientation (`cal acc`, `cal axes`, `cal mag`), the
+  Werkbank now shows a sketch of the board in that orientation, and the texts name edges you can
+  recognise (radio module, buzzer, Spitze with the Teensy USB). The old text put the Teensy USB on a
+  long edge, but it sits on the short edge; see [the six orientations](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -189,7 +193,12 @@ python firmware/tools/werkbank.py          # looks for the Teensy running the re
 *Trimming a servo in the simulator: at 1792 µs the servo pushes against the end stop, the current guard
 stops it and backs off to 1762 µs.*
 
-Tested against the simulated board (24 tests in CI) and in use on the real board since 4 Dec 2026
+<img src="docs/img/werkbank_lagen_cal_acc.jpg" width="560" alt="The six board orientations of the accelerometer calibration as sketches in the Werkbank">
+
+*The six orientations of `cal acc` as the Werkbank shows them: flat, upside down, both long edges,
+Spitze down, Spitze up.*
+
+Tested against the simulated board (25 tests in CI) and in use on the real board since 4 Dec 2026
 (calibration of gyro, accelerometer, barometer and servos). Methods, structure and limits are in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md) (German).
 

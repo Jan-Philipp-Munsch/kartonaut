@@ -197,10 +197,12 @@ Neustart bei > 3 °/s Spanne. `cal acc`: sechs Lagen je 1,5 s, Offset = (max + m
 | 4 | optional, Platine 10 min erwärmt (Handwärme, Lampe) | `--commands "cal gyro 20"` ohne save |
 | 5 | Kontrolle | `--commands "imu"`: `imu_rest` mit kalibrierten Werten plausibel |
 
-Lagen für Lauf 3, die Konsole sagt sie an: 1 flach, Bestückseite oben · 2 flach, Bestückseite unten ·
-3 hochkant auf der langen Kante mit dem Teensy-USB · 4 gegenüberliegende lange Kante · 5 hochkant
-auf der kurzen Kante mit der Spitze (GPS/J_STACK) · 6 gegenüberliegende kurze Kante. Jede Lage ruhig
-halten, dann Enter; „bewegt, noch einmal“ wiederholt die Lage.
+Lagen für Lauf 3, die Konsole sagt sie an (die Werkbank zeigt dazu je ein Bild): 1 flach, Bestückseite
+oben · 2 flach, Bestückseite unten · 3 hochkant auf der langen Kante mit dem Funkmodul (E22) · 4 hochkant
+auf der langen Kante mit Summer und J_STACK · 5 senkrecht, Spitze (Teensy-USB, GPS) unten · 6 senkrecht,
+Spitze oben, Servostecker unten. Jede Lage ruhig halten, dann Enter; „bewegt, noch einmal“ wiederholt
+die Lage. (Bis 04.12.2026 stand bei 3 „lange Kante mit dem Teensy-USB“; der USB-Stecker sitzt aber an
+der kurzen Kante zur Spitze.)
 
 **Auswertung**:
 

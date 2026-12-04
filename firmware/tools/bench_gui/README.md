@@ -8,7 +8,7 @@ an den Teensy. Die Bedienung läuft im Browser auf dem eigenen Rechner (kein Net
 ![Live-Ansicht der Werkbank](../../../docs/img/werkbank_live.jpg)
 
 Stand 04.12.2026: erste Version, dazu Servo-Trimmen mit Stromwächter. Gegen die simulierte Platine
-getestet (24 Tests, im Browser bedient), die Firmware baut. **Seit 04.12.2026 an der echten Platine:**
+getestet (25 Tests, im Browser bedient), die Firmware baut. **Seit 04.12.2026 an der echten Platine:**
 Gyro, Beschleunigung (sechs Lagen), Barometer und Servos kalibriert und gespeichert (`docs/BUILD.md` §3a).
 
 Beim Verbinden schickt die Werkbank `q` und wartet auf `READY`. So endet ein Befehl, der auf dem Teensy
@@ -78,6 +78,15 @@ nie selbst.
 
 Hintergrund der Verfahren:
 
+- **Lagen als Bild**: Wo die Platine ausgerichtet werden muss (`cal acc`, `cal axes`, `cal mag`),
+  zeigt die Rückfrage eine Skizze der Platine in der verlangten Lage, mit Teensy, USB-Stecker,
+  Funkmodul, Summer und Servosteckern zum Wiedererkennen (`static/poses.js`, Maße aus dem KiCad-Layout).
+  Die Texte der Firmware haben bis 04.12.2026 von der „langen Kante mit dem Teensy-USB“ gesprochen;
+  der USB-Stecker sitzt aber an der kurzen Kante zur Spitze. Jetzt: beide flach, beide langen Kanten
+  (Funkmodul, Summer/J_STACK), Spitze unten, Spitze oben. Für das Ergebnis ist die Reihenfolge egal,
+  jede Achse muss nur einmal nach oben und einmal nach unten zeigen.
+
+  ![Die sechs Lagen von cal acc in der Werkbank](../../../docs/img/werkbank_lagen_cal_acc.jpg)
 - **Beschleunigungssensor**: das 6-Lagen-Verfahren (ST Design Tip DT0053) bestimmt Offset und
   Verstärkung je Achse aus den Lagen ±1 g. Die freie Variante braucht keine genau ausgerichteten
   Lagen: sie löst Σ (s·(a − b))² = g² für alle Lagen gleichzeitig. Querempfindlichkeit wird nicht
@@ -118,7 +127,7 @@ Hintergrund der Verfahren:
 | `calmath.py` | Kalibrierung anwenden, Ellipsoid-Fit, Lagen-Fit, Ruheerkennung, Skalenprüfung, Lage (nur numpy) |
 | `sim.py` | simulierte Platine mit dem Zeilenprotokoll der Testkonsole |
 | `server.py` | Webserver aus der Standardbibliothek, nur auf 127.0.0.1, mit Sitzungs-Token |
-| `static/` | Seite, Stil, Skript (ohne fremde Bibliotheken) |
+| `static/` | Seite, Stil, Skript (ohne fremde Bibliotheken); `poses.js` zeichnet die Platinenlagen der Kalibrierung |
 | `../test_bench_gui.py` | Tests ohne Hardware: `python -m pytest firmware/tools/test_bench_gui.py` |
 
 Die Firmware-Seite steht in `examples/revb_test/`: `Stream.h` (Format der Live-Zeilen) und

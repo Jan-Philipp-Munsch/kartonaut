@@ -409,7 +409,7 @@ function calPanel(id) {
     case 'acc': return `<h2>Beschleunigung</h2>
       <p>Offset und Skalierung je Achse, so dass der Sensor in jeder Lage genau 1 g misst. Die Flug-Firmware benutzt diese Werte (Lage auf der Rampe, Starterkennung).</p>
       <h3 style="margin-top:14px">Geführt: sechs Lagen</h3>
-      <div class="how">Die Firmware sagt jede Lage an (flach, über Kopf, vier Kanten). Platine jeweils ruhig halten und bestätigen.</div>
+      <div class="how">Die Firmware sagt jede Lage an, die Werkbank zeigt dazu ein Bild der Platine (flach, über Kopf, beide langen Kanten, Spitze unten und oben). Platine jeweils ruhig halten und bestätigen.</div>
       ${run('Sechs Lagen starten', 'cal acc')}
       <h3 style="margin-top:18px">Frei: beliebige Lagen, Fit am PC</h3>
       <div class="how">Aufnahme starten und die Platine nacheinander in mindestens sechs verschiedene Lagen bringen, jede etwa zwei Sekunden ruhig halten. Jede Achse muss einmal nach oben und einmal nach unten zeigen; genau ausrichten muss man nicht. Der Fit sucht Offset und Skalierung, bei denen der Betrag in allen Lagen 1 g ist.</div>
@@ -643,7 +643,12 @@ function renderPrompt() {
   } else if (p.kind === 'WAIT') {
     const yesno = /n = nein/.test(p.text);
     const text = p.text.replace(/\s*\(Enter = ja[^)]*\)\s*$/, '').replace(/[,.]?\s*(dann )?Enter( zum Start)?\s*$/, '');
-    inner = `<div class="kind">Die Platine wartet</div><div class="q">${esc(text)}</div>${ctx}
+    const fig = poseFigure(p.text);                // Lage der Platine als Skizze (poses.js)
+    inner = fig
+      ? `<div class="kind">${esc(fig.kind)}</div><div class="pose-wrap">${fig.svg}</div><div class="q">${esc(fig.q)}</div><p class="note">${esc(fig.note)}</p>
+        <details class="fwtext"><summary>Text der Firmware</summary>${esc(text)}</details>${ctx}`
+      : `<div class="kind">Die Platine wartet</div><div class="q">${esc(text)}</div>${ctx}`;
+    inner += `
       <div class="row"><span class="spacer"></span><button data-ans="q">Abbrechen</button>${yesno ? '<button data-ans="n">Nein</button>' : ''}<button class="primary" data-ans="" id="pdef">${yesno ? 'Ja' : 'Weiter'}</button></div>`;
   } else if (p.kind === 'ASK') {
     inner = `<div class="kind">Messwert eingeben</div><div class="q">${esc(p.text)}</div>${ctx}

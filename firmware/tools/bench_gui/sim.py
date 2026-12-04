@@ -670,9 +670,9 @@ class SimBoard:
 
     def _cal_acc(self):
         pos = ["Platine flach, Bestückseite (Teensy) nach oben", "Platine flach, Bestückseite nach unten",
-               "Platine hochkant auf die lange Kante mit dem Teensy-USB", "Platine hochkant auf die gegenüberliegende lange Kante",
-               "Platine hochkant auf die kurze Kante mit der Spitze (GPS/J_STACK)", "Platine hochkant auf die gegenüberliegende kurze Kante"]
-        faces = [(2, 1), (2, -1), (1, 1), (1, -1), (0, 1), (0, -1)]
+               "Platine hochkant auf die lange Kante mit dem Funkmodul (E22)", "Platine hochkant auf die lange Kante mit Summer und J_STACK",
+               "Platine senkrecht, Spitze (Teensy-USB, GPS) nach unten, Servostecker oben", "Platine senkrecht, Spitze nach oben, Servostecker unten"]
+        faces = [(2, 1), (2, -1), (0, 1), (0, -1), (1, -1), (1, 1)]   # Chip-Achse nach oben, Achsen wie im Bestückungsdruck
         amin, amax = np.full(3, 1e9), np.full(3, -1e9)
         for k in range(6):
             if self._wait(f"Lage {k + 1}/6: {pos[k]}. Ruhig halten, dann Enter") != 1:

@@ -394,3 +394,19 @@ def test_server_needs_token_and_local_host(tmp_path):
     finally:
         app.link.disconnect()
         httpd.shutdown()
+
+
+def test_acc_pose_texts_match_firmware_sim_and_sketches():
+    """cal acc: Lagen in Calib.cpp, im Simulator und die Skizzen der Werkbank in derselben Reihenfolge."""
+    import re
+    from pathlib import Path
+    here = Path(__file__).resolve().parent
+    fw = (here.parent / "examples" / "revb_test" / "Calib.cpp").read_text(encoding="utf-8")
+    pos_fw = re.findall(r'"([^"]+)"', re.search(r"POS\[6\] = \{(.*?)\};", fw, re.S).group(1))
+    sim = (here / "bench_gui" / "sim.py").read_text(encoding="utf-8")
+    pos_sim = re.findall(r'"([^"]+)"', re.search(r"pos = \[(.*?)\]\n", sim, re.S).group(1))
+    assert pos_fw == pos_sim and len(pos_fw) == 6
+    js = (here / "bench_gui" / "static" / "poses.js").read_text(encoding="utf-8")
+    names = re.findall(r"^  \['(\w+)', '", re.search(r"const ACC_POSES = \[(.*?)\n\];", js, re.S).group(1), re.M)
+    assert names == ["oben", "unten", "funk", "summer", "spitzeab", "spitzeauf"]
+    assert "Funkmodul" in pos_fw[2] and "Summer" in pos_fw[3] and "nach unten" in pos_fw[4] and "nach oben" in pos_fw[5]

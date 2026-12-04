@@ -238,3 +238,14 @@ button.chip.on { border-color: var(--good); background: var(--surface); color: v
 .trim-steps button { min-width: 44px; font-variant-numeric: tabular-nums; }
 .overlay:has(.dialog.trim) { align-items: flex-start; padding-top: 8vh; }   /* oben verankert: die Knöpfe springen nicht */
 .dialog.trim.busy button, .dialog.trim.busy input { opacity: .55; cursor: progress; }
+
+/* Skizze der Platinenlage in den Rückfragen (poses.js) */
+.pose-wrap { background: var(--surface-2); border-radius: 9px; margin: 6px 0 12px; padding: 6px; }
+svg.pose { display: block; width: 100%; height: 260px; }
+svg.pose .floor { fill: var(--grid); stroke: var(--border); stroke-width: 1; }
+svg.pose .lbl { font: 600 8px system-ui, sans-serif; fill: var(--text-2); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+svg.pose .up path { stroke: var(--text-3); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+svg.pose .up text { font: 9px system-ui, sans-serif; fill: var(--text-3); }
+.dialog details.fwtext { font-size: 12px; color: var(--text-3); margin: 2px 0 8px; }
+.dialog details.fwtext summary { cursor: pointer; }
+svg.pose .back { font: italic 8px system-ui, sans-serif; fill: rgba(255,255,255,.75); }

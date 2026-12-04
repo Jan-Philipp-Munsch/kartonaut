@@ -351,8 +351,8 @@ static void handleLine(char* line) {
     case 'A': amplitude_deg = atof(rest); Serial.printf("# amplitude_deg: %.2f\n", amplitude_deg); break;
     case 'F': {
       long f = atol(rest);
-      if (f >= 40 && f <= 400) { frame_hz = f; servosSetup(); Serial.printf("# frame_hz: %lu\n", (unsigned long)frame_hz); }
-      else Serial.println("# F: 40..400 Hz");
+      if (f >= 40 && f <= long(SERVO_FRAME_HZ_MAX)) { frame_hz = f; servosSetup(); Serial.printf("# frame_hz: %lu\n", (unsigned long)frame_hz); }
+      else Serial.printf("# F: 40..%lu Hz (W5652H)\n", (unsigned long)SERVO_FRAME_HZ_MAX);
       break;
     }
     case 'V': servo_volt = atof(rest); Serial.printf("# servo_volt: %.2f\n", servo_volt); break;

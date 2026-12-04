@@ -95,13 +95,20 @@ constexpr int PIN_PYRO2       = -1;   // nicht vorhanden
 constexpr float SERVO_DEG_CENTER   = 90.0f;
 constexpr int   SERVO_PULSE_MIN_US = 760;    // SG90, gemessen. W5652H: nach E01 eintragen.
 constexpr int   SERVO_PULSE_MAX_US = 2300;
+// Harte Pulsgrenze der TVC-Servos (FrSky W5652H, digital, Mitte 1500 us): ±500 us. Keine Stelle der
+// Firmware gibt einen TVC-Puls außerhalb aus, auch nicht beim Trimmen in revb_test. Das Arbeitsfenster
+// (SERVO_*_MIN/MAX_DEG unten) ist enger und muss am Kardan gemessen werden (revb_test: cal servo 1/2).
+constexpr int   SERVO_TVC_HARD_MIN_US = 1000;
+constexpr int   SERVO_TVC_HARD_MAX_US = 2000;
 // Pulsrate der TVC-Servos. SG90 (analog): 50 Hz. FrSky W5652H (digital): bis 333 Hz,
 // Ziel 250 Hz (Jan, 22.10.2026); vorher mit E01 bei 50 und 250 Hz vermessen.
+constexpr uint32_t SERVO_FRAME_HZ_MAX = 333;
 #ifdef BOARD_REVB
 constexpr uint32_t SERVO_FRAME_HZ  = 250;
 #else
 constexpr uint32_t SERVO_FRAME_HZ  = 50;
 #endif
+static_assert(SERVO_FRAME_HZ <= SERVO_FRAME_HZ_MAX, "W5652H: hoechstens 333 Hz");
 // Linearisierte Umsetzung TVC-Winkel -> Servowinkel (aus der Gimbal-Geometrie):
 //   servo_deg = tvc_deg * GAIN + OFFSET
 // TODO Befund 13: 23 (hier) gegen 6 (Identifikation 2025). Experiment E01 entscheidet,

@@ -96,34 +96,66 @@ def sphere_coverage(dirs, bands=4, sectors=8):
     return len(set(zip(band.tolist(), sector.tolist()))) / (bands * sectors)
 
 
+def _ellipsoid_once(p):
+    """Ein algebraischer Fit; liefert (offset, soft_iron 3×3, field) oder den Grund des Fehlschlags.
+
+    Die Form "... = 1" beschreibt nur Ellipsoide, die den Nullpunkt umschließen. Ist der Hard-Iron-Versatz
+    größer als das Feld (Magnet des Summers, Teensy, Akku in der Nähe), liegt der Nullpunkt außerhalb, das
+    Vorzeichen kippt und das Ergebnis sieht aus wie ein Hyperboloid. Deshalb zuerst auf den Schwerpunkt
+    schieben und auf Radius etwa 1 normieren, dann fitten und zurückrechnen.
+    """
+    m = p.mean(axis=0)
+    s = float(np.sqrt(np.mean(np.sum((p - m) ** 2, axis=1))))
+    if not s > 0:
+        return "alle Punkte gleich (keine Drehung)"
+    q = (p - m) / s
+    x, y, z = q[:, 0], q[:, 1], q[:, 2]
+    d = np.column_stack([x * x, y * y, z * z, 2 * x * y, 2 * x * z, 2 * y * z, 2 * x, 2 * y, 2 * z])
+    v, *_ = np.linalg.lstsq(d, np.ones(len(q)), rcond=None)
+    a = np.array([[v[0], v[3], v[4]], [v[3], v[1], v[5]], [v[4], v[5], v[2]]])
+    try:
+        cq = -np.linalg.solve(a, v[6:9])
+    except np.linalg.LinAlgError:
+        return "Fit nicht lösbar (zu wenig Drehung)"
+    k = 1.0 + cq @ a @ cq
+    if k <= 0:
+        return "kein Ellipsoid (zu wenig Drehung)"
+    w, vecs = np.linalg.eigh(a / k / (s * s))          # zurück in gauss
+    if np.any(w <= 0):
+        return "kein Ellipsoid (zu wenig Drehung)"
+    field = float(np.cbrt(np.prod(1.0 / np.sqrt(w))))
+    soft = vecs @ np.diag(np.sqrt(w) * field) @ vecs.T
+    return m + s * cq, soft, field
+
+
 def fit_ellipsoid(points):
     """Ellipsoid a x² + b y² + c z² + 2h xy + 2g xz + 2f yz + 2p x + 2q y + 2r z = 1 durch die Punkte.
 
     Liefert dict(ok, offset[3], soft_iron[9], field, residual_pct, axis_ratio, n, octants, coverage)
     mit korrigiert = soft_iron · (roh - offset); ok = False mit "reason", wenn der Fit nicht trägt.
     """
-    p = np.asarray(points, float)
-    n = len(p)
+    p_all = np.asarray(points, float)
+    n = len(p_all)
     if n < 50:
         return {"ok": False, "reason": f"nur {n} Punkte (mindestens 50)", "n": n}
-    x, y, z = p[:, 0], p[:, 1], p[:, 2]
-    d = np.column_stack([x * x, y * y, z * z, 2 * x * y, 2 * x * z, 2 * y * z, 2 * x, 2 * y, 2 * z])
-    v, *_ = np.linalg.lstsq(d, np.ones(n), rcond=None)
-    a = np.array([[v[0], v[3], v[4]], [v[3], v[1], v[5]], [v[4], v[5], v[2]]])
-    b = v[6:9]
-    try:
-        c = -np.linalg.solve(a, b)
-    except np.linalg.LinAlgError:
-        return {"ok": False, "reason": "Fit nicht lösbar (zu wenig Drehung)", "n": n}
-    k = 1.0 + c @ a @ c
-    if k <= 0:
-        return {"ok": False, "reason": "kein Ellipsoid (zu wenig Drehung)", "n": n}
-    w, vecs = np.linalg.eigh(a / k)
-    if np.any(w <= 0):
-        return {"ok": False, "reason": "kein Ellipsoid (zu wenig Drehung)", "n": n}
-    radius = 1.0 / np.sqrt(w)
-    field = float(np.cbrt(np.prod(radius)))
-    soft = vecs @ np.diag(np.sqrt(w) * field) @ vecs.T
+    fit = _ellipsoid_once(p_all)
+    if isinstance(fit, str):
+        return {"ok": False, "reason": fit, "n": n}
+    # Ausreißer (Störung durch Werkzeug, Kabel, einzelne Fehlmessungen) verwerfen und neu fitten,
+    # höchstens dreimal und nie mehr als 20 % der Punkte
+    c, soft, field = fit
+    p = p_all
+    for _ in range(3):
+        dev = np.abs(np.linalg.norm((p_all - c) @ soft.T, axis=1) - field)
+        keep = dev < max(4.0 * 1.4826 * float(np.median(dev)), 0.02 * field)
+        if np.count_nonzero(keep) == len(p) or np.count_nonzero(~keep) > 0.2 * n or np.count_nonzero(keep) < 50:
+            break
+        refit = _ellipsoid_once(p_all[keep])
+        if isinstance(refit, str):
+            break
+        (c, soft, field), p = refit, p_all[keep]
+    w, _ = np.linalg.eigh(soft.T @ soft)
+    radius = field / np.sqrt(w)
     corr = (p - c) @ soft.T
     rad = np.linalg.norm(corr, axis=1)
     residual = float(np.sqrt(np.mean((rad - field) ** 2)) / field * 100.0)
@@ -134,7 +166,7 @@ def fit_ellipsoid(points):
     # dieselben Annahmegrenzen wie "cal mag" in der Firmware (Calib.cpp)
     ok = octants == 8 and residual < 10.0 and 0.15 < field < 1.2 and ratio < 2.0
     out = {"ok": bool(ok), "offset": c.tolist(), "soft_iron": soft.reshape(9).tolist(), "field": field,
-           "residual_pct": residual, "axis_ratio": ratio, "n": n, "octants": octants, "coverage": coverage}
+           "residual_pct": residual, "axis_ratio": ratio, "n": n, "dropped": n - len(p), "octants": octants, "coverage": coverage}
     if not ok:
         out["reason"] = "Abdeckung, Residuum oder Feldbetrag außerhalb der Grenzen (alle 8 Oktanten, Residuum < 10 %, 0,15..1,2 gauss, Achsverhältnis < 2)"
     return out

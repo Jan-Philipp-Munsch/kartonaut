@@ -106,7 +106,8 @@ Je Achse etwa 77 s, Kommando in Servo-Grad relativ zur Mitte, A = Amplitude:
 
 Die andere Achse steht währenddessen auf ihrer Mitte. Aufgezeichnet wird mit 500 Hz je Zeile:
 Zeit, Segment, Achse, Servo-Soll absolut und relativ, Pulsbreite, drei Drehraten und drei
-Beschleunigungen der externen IMU (±500 °/s, ±4 g, Tiefpass 152 Hz); dazu je Zeile eine
+Beschleunigungen der externen IMU (±2000 °/s, ±16 g, Tiefpass 152 Hz beim ICM-20948, 188 Hz beim MPU;
+bis 2026-12-04 ±500 °/s und ±4 g, beides hat der W5652H übersteuert); dazu je Zeile eine
 `#body,`-Zeile mit Drehrate und Beschleunigung der Platinen-IMU (Rumpf). Die Servos werden als
 16-Bit-PWM mit der Grad-zu-Puls-Abbildung aus `Config.h` angesteuert (feiner als die
 Servo-Bibliothek). Die Pulsrate ist 50 Hz, einstellbar mit `tvc frame` bis 333 Hz (Grenze der
@@ -140,8 +141,70 @@ Vor jedem Lauf die Servospannung am Multimeter an J_SERVO1 Pin 2 gegen Pin 3 mes
 | 5 | wie 3 | 2S-Akku | 100 Hz, dann 250 Hz (`--frame-hz`; 250 Hz fliegt die Flug-Firmware) | lohnt eine höhere Pulsrate, und wie verhält sich der Servo bei der Flugpulsrate? |
 | 6 | wie 3, Amplitude 10° | 2S-Akku | 50 Hz | Kleinsignal, Linearität |
 
-Jeder Lauf auf beiden Achsen. Zwischen den Läufen die Servos 1 min ruhen lassen (Erwärmung),
-nach Lauf 3 die Befestigung der IMU prüfen (nachgeben = Hysterese im Ergebnis).
+Jeder Lauf auf beiden Achsen. Zwischen den Läufen die Servos ruhen lassen, bis sie wieder handwarm
+sind (etwa 10 min, mit Lüfter weniger; siehe Wärmebudget unten), nach Lauf 3 die Befestigung der IMU
+prüfen (nachgeben = Hysterese im Ergebnis).
+
+**Stromwächter** (seit 2026-12-04): `tvc move` und `tvc run` lesen alle 20 ms den INA239 (2S-Zweig, beide
+Servos). Liegt der Strom in einem Halte-Stück nach 250 ms Einschwingen 300 ms lang über 0,6 A, oder der
+gleitende Mittelwert (2 s) über 1,5 A, fahren beide Servos auf Mitte, der Puls geht aus und der Lauf endet
+mit `# END ... reason=current` und `TEST tvc_run_Y FEHL Stromwächter: ...`. Ohne INA239 sind beide Befehle
+gesperrt. Grenzen ändern: `tvc guard 0.6 1.5` bzw. `capture_tvc.py --guard 0.6 1.5`. `tvc move` meldet
+jetzt den Haltestrom und fährt danach auf Mitte; an jeder Fenstergrenze soll er deutlich unter der Grenze
+liegen (freier Servo: einige 10 mA). Die CSV bekommt alle 20 ms eine Zeile `#pwr,t_us,i_a,vservo_v,i_avg_a`,
+die Auswertung überliest sie.
+
+Anlass: Beim ersten Lauf (2026-12-04) lag ein Servo in einer Endlage am Anschlag. Beide Servos wurden etwa
+70 °C warm, die PLA-Halterung wurde weich und ein Servo hat sich gelockert. Lauf abgebrochen nach 50 s,
+Daten nur zur Diagnose (`E02_daten/E02_L1_w5652h_ohneDummy_50Hz_yaw.csv`). Halterung wird in PETG neu gedruckt.
+
+**Wiederholung von Lauf 1 (2026-12-04, `E02_L1b_*`)**, Fenster nach Haltestrom enger (Y 88,9..163,6, P 56,5..102,6;
+an Y 84,9 und P 104,6 hielten die Servos mit 189 bzw. 111 mA gegen einen Widerstand, frei sind es ~50 mA):
+
+| | Yaw | Pitch |
+|---|---|---|
+| Strom Mittel / Max | 84 / 345 mA | 72 / 273 mA |
+| Energie, mittlere Leistung (2S-Zweig) | 48 J, 0,62 W | 42 J, 0,54 W |
+| Haltestrom Mitte am Anfang / am Ende | 49 / 152 mA | 50 / 110 mA |
+| Zeilen | 36 326 von 38 500 (Aufnahme zu langsam, behoben) | 38 500, 8 mit `nan` (I²C) |
+
+Ein Lauf ohne Anschlag erwärmt die Servos kaum (wenige K); die 70 °C des ersten Laufs kamen vom Drücken in
+der Endlage. Die Kennwerte sind **nicht verwertbar**: Der Kardanwinkel aus dem Gyro driftet bis ±40°, weil
+die externe IMU in beiden Läufen bei ±4 g und bei Pitch auch bei ±500 °/s übersteuerte (seitdem ±16 g und
+±2000 °/s). Das scheinbare Spiel an Yaw (Treppe K+ 0,05 gegen K− 0,32, Hysterese bis 7,4°) war eine Folge
+davon: Von Hand hat Yaw kaum Spiel, und Lauf 1c zeigt es nicht mehr.
+
+**Lauf 1c (2026-12-04, `E02_L1c_*`)**: gleicher Aufbau, externe IMU jetzt ±2000 °/s und ±16 g; Haltestrom an
+allen vier Endlagen der engeren Fenster 55–74 mA (frei). Beide Läufe vollständig: 38 500 Zeilen, keine `nan`,
+Gyro bis 430 °/s, Beschleunigung bis 10,9 g (die ±4 g von vorher waren also weit übersteuert).
+
+| Kennwert | Yaw (A = 27 Servo-Grad) | Pitch (A = 15 Servo-Grad) |
+|---|---|---|
+| K statisch, Kardan-Grad je Servo-Grad | **0,323** (1/3,09), K+ 0,329 / K− 0,308 | **0,306** (1/3,27), K+ 0,274 / K− 0,314 |
+| Nullpunktfehler | 0,00° | −0,21° |
+| Linearität RMS / Hysterese Mittel (max) | 0,17° / 0,17° (0,28°) | 0,34° / 0,57° (0,69°) |
+| Kardanweg bei ±A | etwa ±8,7° | etwa ±4,6° |
+| Totzeit / Anstieg 10–90 % (Median) | 36 ms / 20 ms | 34 ms / 14 ms |
+| Überschwingen max / Maximalrate am Kardan | 10 % / 429 °/s | 7 % / 420 °/s |
+| PT2 + Totzeit (Fit an Sprünge) | K 0,313, ωn 76 rad/s (12,1 Hz), ζ 0,82, τ 31 ms, RMS 0,35° | K 0,290, ωn 119 rad/s (19,0 Hz), ζ 0,74, τ 29 ms, RMS 0,45° |
+| Frequenzgang | Betrag bis 12 Hz ohne −3 dB, Phase −45° bei 3,3–3,5 Hz, −90° bei 7,0–7,3 Hz | −45° bei 2,3–3,0 Hz, −90° bei 6,3–7,0 Hz |
+| Strom, Energie | 84 mA Mittel, 47 J | 72 mA Mittel, 42 J |
+
+Befunde:
+- **Umrechnung**: etwa 3,1–3,3 Servo-Grad je Kardan-Grad, nicht 23 wie in `Config.h` und nicht 6 wie beim SG90
+  2025. Was nach `Config.h` kommt, nach Lauf 2 (mit Motor-Dummy) entscheiden.
+- **Bandbreite** ist durch die Totzeit (≈ 30 ms, davon bis zu 20 ms aus der 50-Hz-Pulsrate) begrenzt, nicht
+  durch den Betrag: Lauf 5 (100/250 Hz) sollte die Phase deutlich verbessern.
+- **Pitch-Weg**: mit dem engeren Fenster nur etwa ±4,6° am Kardan; prüfen, ob das für den Regler reicht.
+- Nach dem großen Chirp halten beide Servos die Mitte mit mehr Strom als am Anfang (Yaw 154 statt 49 mA,
+  Pitch 110 statt 50 mA), reproduzierbar in 1b und 1c. Ursache offen (Mitte nach schneller Bewegung leicht
+  versetzt und verspannt?); unkritisch für die Wärme, aber im Flug ein Dauerstrom.
+
+Auswertung: `python simulation/scripts/ident_servo.py docs/experiments/E02_daten/E02_L1c_..._yaw.csv`,
+Diagramme in `simulation/out/`.
+
+Die Auswertung (`simulation/tvcsim/ident.py`) interpoliert seitdem über Zeilen mit `nan`; `capture_tvc.py`
+liest blockweise (Serial.readline() holte Byte für Byte, der Teensy verwarf, was der PC nicht abholte).
 
 Während des Laufs: Aufbau nicht berühren, Tisch nicht anstoßen, nicht am Kabel ziehen. Hört sich
 ein Servo an der Fenstergrenze an wie blockiert: `S`, Fenster enger, Lauf wiederholen.

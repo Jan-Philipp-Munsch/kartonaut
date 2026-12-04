@@ -134,6 +134,13 @@ neueren Chips:
   Neu dazu der Testmodus **„Platine steuert Servos“** (`follow`): Kippst du die Platine, folgen Yaw und Pitch
   im getrimmten Fenster, um zu sehen, welche Kippachse welchen Servo bewegt. Getrimmt (Jan, 04.12.):
   Yaw Mitte 1760, 1480–2160 µs; Pitch Mitte 1509, 1243–1659 µs.
+  **Kardan-Versuch [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md), Lauf 1 gemessen (04.12.,
+  ohne Motor-Dummy, 50 Hz):** 3,1 (Yaw) bzw. 3,3 (Pitch) Servo-Grad je Kardan-Grad statt 23 in `Config.h`,
+  Totzeit 34–36 ms, Anstieg 14–20 ms, Überschwingen bis 10 %, bis 430 °/s am Kardan, Hysterese unter 0,7°.
+  Ein Servo, das in einer Endlage gegen den Anschlag drückte, wurde dabei etwa 70 °C warm und weichte die
+  PLA-Halterung auf. Seitdem haben `tvc move` und `tvc run` einen Stromwächter (bricht bei Blockieren ab),
+  die CSV enthält den 2S-Strom, und die Fenster sind dort, wo der Haltestrom stieg, 3–4° enger. Die externe IMU
+  misst jetzt ±2000 °/s und ±16 g (±4 g waren übersteuert).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -156,7 +163,8 @@ neueren Chips:
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
-4. Bodentests: Übersetzung Servo–Kardan, CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
+4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
+   250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
    Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
    Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
    am Außenrahmen freischneiden.

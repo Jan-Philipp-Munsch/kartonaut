@@ -79,8 +79,9 @@ PLATE_T = 3.5                     # Stand 2c: Spantplatte 3,5 mm oben im Band (D
 #   Platte Ø 68 bei 2,6 bar (Spitze klemmt, Obergrenze aus co2_pressure_bar): eingespannt 0,75·p·r²/t² = 21 MPa,
 #   frei aufliegend 1,24·p·r²/t² = 34 MPa; PETG in der Ebene ca. 45–50 MPa. Bei < 0,1 bar (Spitze geht ab) unter 2 MPa.
 SPIGOT_WALL = 2.0                 # Stand 2c: Zapfen nur zum Zentrieren, die Last tragen die Schraubenaugen (vorher 4,1 / 3,1 mm)
-TUBE_ID_MEASURED = 72.5          # [Jan 27.10.2026] Rohr innen gemessen (Klima nennt 72,6); Zapfen 0,4 mm darunter
-SPIGOT_OD = TUBE_ID_MEASURED - 0.4   # 72,1
+TUBE_ID_MEASURED = 72.5          # [Jan 27.10.2026] Rohr innen gemessen (Klima nennt 72,6)
+SPIGOT_OD = 72.4                 # [Jan 04.12.2026] Probering Ø 72,4 passt perfekt (72,6 zu stramm, 72,1 zu klein);
+                                 # konstruiertes Maß, das der Drucker so ausgibt, dass es sitzt
 SPIGOT_B = dict(z=(TUBE_B[1] - 18.0, TUBE_B[1]), od=SPIGOT_OD, id=SPIGOT_OD - 2 * SPIGOT_WALL)   # Zapfen nach unten in B
 SPIGOT_C = dict(z=(BAND_Z[1], BAND_Z[1] + 15.0), od=SPIGOT_OD, id=SPIGOT_OD - 2 * SPIGOT_WALL)   # Zapfen nach oben in C
 SPIGOT_B_SCREW_Z = TUBE_B[1] - 8.0    # 293

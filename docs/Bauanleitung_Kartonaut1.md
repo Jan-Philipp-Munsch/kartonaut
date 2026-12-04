@@ -131,13 +131,13 @@ Ganzes Stabmodell mit Schwerpunkt und Trägheit: `cad/mass_stand2b.md` (`python 
 | Motor E12 mit Treibstoff | 64 |
 | Kardan, zwei W5652H, Hebel, Adapter 29→24 | 88 |
 | Rohre A + B + C, zwei halbe Kuppler | 30 + 42 + 47 + 34 |
-| neue Druckteile Stand 2d (Schlitten mit Spant 58, Scheibe 7, Schalterbrett 3, Schraubring 6) | 73 |
+| neue Druckteile Stand 2e (Schlitten mit Spant 59, Scheibe 7, Schalterbrett 3, Schraubring 6) | 74 |
 | Platine, Akkus 2S 29 + 1S 14, GPS NEO-6M 12 [Annahme], LoRa-Wendel, Schalterbrett-Bauteile | 115 |
 | CO₂-Aufbau 10 + Kapsel 25 + Servo 9 [Annahme] | 44 |
 | Fallschirm mit Schnur | 50 |
 | Spitze mit Holzplatte | 83 |
 | Schrauben, Kabel, Kleber, Schaum | 34 |
-| **Start, ein E12** | **≈ 704** |
+| **Start, ein E12** | **≈ 705** |
 
 **Druckteile Stand 2c (Leichtbau, 23.10.2026):** Spantplatte 3,5 statt 5 mm mit 5-mm-Rand, Zapfen 2 statt 4,1/3,1 mm,
 U-Profil statt des vollen Klotzes zwischen Träger und Zapfen, Fenster im Trägerboden, Scheibe 2 statt 3 mm, Schraubring
@@ -150,7 +150,7 @@ Perimetern ohnehin voll. Die Slicer-Vorschau und die Waage entscheiden. Danach H
 hängen direkt am Band, die Zapfen zentrieren nur), Bodenfenster unter den Akkus 22 statt 18 mm breit und neue Fenster
 neben den Akkus. Schlitten 53,0 → 46,6 cm³, im Slicer-Modell 64 → 58 g. Die Spantplatte bleibt 3,5 mm: Sie ist das
 Druckschott für den CO₂-Ausstoß. Start weiter rund 705 g (704 g), weil das GPS 6 g schwerer ist als angenommen.
-Passmaße nach Jans Messung (Rohr innen 72,5 statt 72,6): **Zapfen Ø 72,1** (0,2 mm Spiel je Seite), **Schraubring
+Passmaße nach Jans Messung (Rohr innen 72,5 statt 72,6): Zapfen Ø 72,1 (0,2 mm Spiel je Seite), **Schraubring
 Ø 69,8** (Kuppler noch nicht gemessen, Nennmaß 70,2; 0,2 mm Klebespalt), untere Scheibe Ø 69,6 wie bisher. Vor dem
 Schlitten lohnt ein Probering aus dem Zapfen. **Stand 30.11.2026:** Die ersten drei Proberinge waren im Rohr alle
 zu klein. **Stand 04.12.2026:** je ein Ring nach bestem Tipp, jeweils mit eingeprägtem Maß (`python cad/proberinge.py` →
@@ -159,6 +159,12 @@ Scheibe; das Innenmaß des Kupplers ist nur das Nennmaß 70,2, gemessen hat es n
 klein, als Nächstes 72,8, geht er nicht hinein, 72,4 (`python cad/proberinge.py zapfen 72.8`). Den Ring, der mit leichtem
 Druck sitzt und nicht wackelt, in `cad/modular_params.py` eintragen (Zapfen: `SPIGOT_OD`; Kuppler: Schraubring 0,4 und
 Scheibe 0,6 darunter) und `cad/modular.py` neu laufen lassen, erst dann den Schlitten drucken.
+**Ergebnis 04.12.2026 (Jan): Zapfen Ø 72,4 passt perfekt** (72,6 zu stramm, 72,1 zu klein). Eingetragen als
+`SPIGOT_OD = 72.4`; das ist das konstruierte Maß, der Drucker gibt es so aus, dass es sitzt. `Schlitten_mit_Spant.stl`
+ist damit neu exportiert (Zapfen B und C Ø 72,4, Kollisionsprüfung frei) und **jetzt druckbar**. Das Kupplermaß
+braucht der Schlitten nicht; `COUPLER_ID` bleibt vorerst 70,2 (Jan hält 70,0 für richtig). Entschieden wird mit den
+Kuppler-Proberingen **K69.4, K69.6, K69.8** (`python cad/proberinge.py kuppler 69.4 69.6 69.8`; Schraubring = Maß
+− 0,4, Scheibe = Maß − 0,6).
 
 **Stand 2e (04.12.2026): CO₂-Modul in Klammern.** Das CO₂-Modul (außen Ø 13, einige Zentimeter lang, Jan) liegt quer
 direkt auf dem Spant im Zapfen C und rastet in zwei C-Klammern, die mit dem Schlitten gedruckt werden (bei x = ±16,
@@ -256,11 +262,12 @@ den USA), Balancer-Verlängerung (JST-XH 3 hast du), Crimpzange, JST-Sortiment, 
 
 | ✓ | Teil | Datei | Material |
 |---|---|---|---|
-| ☐ | Proberinge Zapfen Ø 72,6 und Kuppler Ø 70,3 (zuerst) | `cad/export/proberinge/*.stl` | PETG, 8 mm hoch |
-| ☐ | Schlitten mit Spant mit CO₂-Klammern (erst nach dem passenden Probering neu exportieren) | `Schlitten_mit_Spant.stl` | PETG, mit Stützen vom Bett (§4) |
+| ✓ | Proberinge Zapfen (72,1 / 72,4 / 72,6): **Ø 72,4 passt**, eingetragen (Jan 04.12.2026) | `cad/export/proberinge/` | PETG, 8 mm hoch |
+| ☐ | Kuppler-Proberinge K69.4, K69.6, K69.8 (vor Schraubring und Scheibe) | `cad/export/proberinge/Probering_Kuppler_D69-*.stl` | PETG, 8 mm hoch |
+| ☐ | Schlitten mit Spant mit CO₂-Klammern, **jetzt druckbar** (Zapfen Ø 72,4, exportiert 04.12.2026) | `Schlitten_mit_Spant.stl` | PETG, mit Stützen vom Bett (§4) |
 | ☐ | Untere Scheibe | `Untere_Scheibe.stl` | PETG |
 | ☐ | Schalterbrett | `Schalterbrett.stl` | PETG (erst wenn Schalter und USB-C-Platine da sind) |
-| ☐ | Schraubring J1 | `Schraubring_J1.stl` | PETG |
+| ☐ | Schraubring J1 (erst nach den Kuppler-Proberingen) | `Schraubring_J1.stl` | PETG |
 | ☐ | CO₂-Modul (deine Konstruktion, außen Ø 13) | – | PETG (PLA wird am kalten CO₂ spröde); hält in den Klammern am Spant |
 
 ### 3.4 Prüfen statt neu drucken

@@ -50,7 +50,7 @@ neueren Chips:
 - **Platz für spätere Flüge:** vier Pyrokanäle, ein vierter Servo, Footprint für einen High-g-Sensor
   und ein Stapelstecker.
 - **Leichter und kleiner:** Ein gedruckter Schlitten ersetzt den Ring-Stack, das hat die Rakete mit
-  auf 704 g gebracht.
+  auf 705 g gebracht.
 
 <br clear="left">
 
@@ -59,7 +59,7 @@ neueren Chips:
 | | *Kartonaut 1* (Erstflug) |
 |---|---|
 | Rumpf | Kartonrohr Ø 75 mm in drei verschraubten Modulen, 731 mm lang, Innenteile aus dem 3D-Drucker |
-| Masse | **704 g** Startmasse (Massenbudget, [`cad/mass_stand2b.md`](cad/mass_stand2b.md)), Schub-Gewicht 1,7 |
+| Masse | **705 g** Startmasse (Massenbudget, [`cad/mass_stand2b.md`](cad/mass_stand2b.md)), Schub-Gewicht 1,7 |
 | Motor | TSP E12 (24 mm, 39 Ns, 3,5 s Brenndauer) im Zwei-Achsen-Kardan mit 2 × FrSky W5652H |
 | Flugcomputer | Teensy 4.1 auf eigener 4-Lagen-Platine: IMU, Barometer, Magnetometer, Leistungsmessung, LoRa 433 MHz, SD, vier Pyrokanäle |
 | Regelung | Lage als Quaternion aus dem Gyro, PID auf Nicken und Gieren, Verstärkungen per Bayes-Optimierung in einer 6DOF-Simulation |
@@ -79,7 +79,7 @@ neueren Chips:
   41 von 42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
   Liste in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **6DOF-Simulation** in Python: Schubkurve, gemessene Servodynamik, Sensorrauschen, Monte Carlo; sie
-  hat die Rakete von 981 g auf 704 g gebracht und Verstärkungen gefunden, bei denen der Kardan nicht am
+  hat die Rakete von 981 g auf 705 g gebracht und Verstärkungen gefunden, bei denen der Kardan nicht am
   Anschlag hängt.
 - **Flug-Firmware** (Zustandsautomat, Lage, Kalman-Höhe, Pyro, Telemetrie, Watchdog) mit 250 Hz, Log im
   PSRAM und Flugschreiber im Flash, per Software-in-the-Loop gegen die Simulation getestet. Seit der
@@ -123,10 +123,12 @@ neueren Chips:
   aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
   Klammern fürs CO₂-Modul am Spant, Drucklage des Schlittens (mit Stützen vom Bett), Vorschlag Schalterbrett.
-
-**Wartet auf Review und Merge**
-
-- [Branch `claude/servo-trimmbereich`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmbereich):
+- [PR #21](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/21): **Zapfen-Probering Ø 72,4 passt perfekt ins Rohr** (72,6 zu stramm, 72,1 zu klein;
+  Jan, 04.12.2026). Als `SPIGOT_OD = 72.4` eingetragen, Schlitten neu exportiert (beide Zapfen im STL
+  Ø 72,4, Kollisionsprüfung frei): [`Schlitten_mit_Spant.stl`](cad/export/modular/Schlitten_mit_Spant.stl) ist
+  druckbar. Startmasse 705 g, Schwerpunkt 260 mm, Hebelarm 218 mm. Das Kuppler-Innenmaß bleibt vorerst
+  70,2; entschieden wird mit den Kuppler-Proberingen K69.4/69.6/69.8.
+- [PR #22](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/22):
   **mehr Spielraum beim Servo-Trimmen.** Die Werkbank fährt Yaw und Pitch jetzt in beliebig großen Schritten
   (Knöpfe bis ±250 µs) und im ganzen Bereich 500–2500 µs statt 1000–2000 µs. FrSky nennt für die W5652H keine
   Pulsgrenzen, nur den einstellbaren Weg 90°/120°/180°; das echte Ende zeigt der Hebel. Der Stromwächter (INA239)
@@ -141,6 +143,9 @@ neueren Chips:
   PLA-Halterung auf. Seitdem haben `tvc move` und `tvc run` einen Stromwächter (bricht bei Blockieren ab),
   die CSV enthält den 2S-Strom, und die Fenster sind dort, wo der Haltestrom stieg, 3–4° enger. Die externe IMU
   misst jetzt ±2000 °/s und ±16 g (±4 g waren übersteuert).
+
+**Wartet auf Review und Merge**
+
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -149,15 +154,15 @@ neueren Chips:
 1. Platine in Betrieb nehmen, nach der
    [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
    ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Die
-   Servofenster von Yaw und Pitch am Kardan trimmen (Werkbank → Kalibrierung → Servos), bevor irgendetwas
-   anderes die Servos weit bewegt; die Werte in `Config.h` sind noch SG90-Zahlen. Kabel:
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Yaw und
+   Pitch sind am Kardan getrimmt (04.12., PR #22); das gemessene Fenster kommt mit den E02-Kennwerten in
+   `Config.h`, dort stehen noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
-2. Zwei Proberinge nach bestem Tipp drucken, Zapfen Ø 72,6 und Kuppler Ø 70,3 (die ersten drei waren zu
-   klein, `cad/proberinge.py`), passende Maße ins CAD, dann die Druckteile drucken und wiegen: Schlitten mit
-   Spant (seit 04.12. mit Klammern fürs CO₂-Modul; Zapfen C aufs Bett, **Stützen nur vom Bett**,
-   [Bild](docs/img/cad/schlitten_drucklage.png)), untere Scheibe, Schraubring. Das Schalterbrett kommt als
+2. Schlitten mit Spant drucken und wiegen (Zapfen Ø 72,4, der Probering passt) und die Kuppler-Proberinge
+   K69.4, K69.6, K69.8 drucken (`python cad/proberinge.py kuppler 69.4 69.6 69.8`); passendes Kupplermaß
+   eintragen, dann untere Scheibe und Schraubring drucken. Schlitten (seit 04.12. mit Klammern fürs CO₂-Modul; Zapfen C aufs Bett, **Stützen nur vom Bett**,
+   [Bild](docs/img/cad/schlitten_drucklage.png)). Das Schalterbrett kommt als
    Lochraster mit stehenden Bauteilen in einen Rastrahmen, sobald die Teile gekauft und gemessen sind. Dann Rakete nach der
    [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
@@ -168,7 +173,6 @@ neueren Chips:
    Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
    Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
    am Außenrahmen freischneiden.
-5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm.**
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
    höchstens 3 m/s Wind.
 6. Danach die Landung, voraussichtlich zuerst als Hüpfer mit einem Motor (3 m hoch, ohne Fallschirm): Servos

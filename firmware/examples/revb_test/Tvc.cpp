@@ -36,6 +36,14 @@ struct Axis { const char* name; uint8_t pin; int cal_index; float center_deg, mi
 
 ICM_20948_I2C ext;                 // externe IMU auf dem Motorrohr (J_QWIIC)
 bool  ext_ok = false;
+// Welche externe IMU antwortet: ICM-20948 (SparkFun-Bibliothek) oder ein Chip der MPU-6050-Familie
+// (MPU-6050, -6500, -9250 und Clones, direkt über die Register). Beide liegen auf 0x68/0x69, also
+// immer nur eine an J_QWIIC stecken.
+enum ExtKind : uint8_t { EXT_NONE, EXT_ICM20948, EXT_MPU };
+ExtKind ext_kind = EXT_NONE;
+uint8_t mpu_addr = 0x68, mpu_whoami = 0;
+char    ext_name[24] = "FEHLT";
+float   ext_dlpf_hz = 0;
 float ext_bias[3] = {0, 0, 0};
 float body_bias[3] = {0, 0, 0};
 
@@ -101,14 +109,60 @@ void centersFromCal() {
   centers_from_cal = true;
 }
 
-// ----- externe IMU ICM-20948 an Wire (SparkFun-Bibliothek) -----
+// ----- externe IMU an Wire (J_QWIIC): ICM-20948 oder MPU-6050-Familie -----
+static bool mpuWrite(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(mpu_addr);
+  Wire.write(reg); Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+static bool mpuRead(uint8_t reg, uint8_t* buf, uint8_t n) {
+  Wire.beginTransmission(mpu_addr);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(mpu_addr, n) != n) return false;
+  for (uint8_t k = 0; k < n; ++k) buf[k] = Wire.read();
+  return true;
+}
+// WHO_AM_I (0x75) der MPU-Familie: 0x68 MPU-6050/6000, 0x70 MPU-6500, 0x71 MPU-9250, 0x73 MPU-9255;
+// Clones (oft als MPU-9250 verkauft) melden auch 0x72, 0x74, 0x75 oder 0x98.
+static bool mpuKnown(uint8_t w) {
+  return w == 0x68 || w == 0x70 || w == 0x71 || w == 0x72 || w == 0x73 || w == 0x74 || w == 0x75 || w == 0x98;
+}
+static bool mpuSetup() {
+  for (uint8_t addr : {uint8_t(0x68), uint8_t(0x69)}) {
+    mpu_addr = addr;
+    uint8_t w = 0;
+    if (!mpuRead(0x75, &w, 1) || !mpuKnown(w)) continue;
+    mpu_whoami = w;
+    mpuWrite(0x6B, 0x80); delay(100);      // PWR_MGMT_1: Reset
+    mpuWrite(0x6B, 0x01); delay(10);       // aufwecken, Takt vom Gyro-PLL
+    mpuWrite(0x19, 0x00);                  // SMPLRT_DIV: 1 kHz (mit Tiefpass)
+    mpuWrite(0x1A, 0x01);                  // CONFIG: DLPF 1 = Gyro 188 Hz (6050) bzw. 184 Hz (6500/9250)
+    mpuWrite(0x1B, 0x08);                  // GYRO_CONFIG: +-500 dps, 65,5 LSB/(°/s)
+    mpuWrite(0x1C, 0x08);                  // ACCEL_CONFIG: +-4 g, 8192 LSB/g
+    if (w != 0x68 && w != 0x98) mpuWrite(0x1D, 0x01);   // ACCEL_CONFIG2 nur bei 6500/9250: 184 Hz
+    uint8_t g = 0, a = 0;
+    if (!mpuRead(0x1B, &g, 1) || !mpuRead(0x1C, &a, 1) || g != 0x08 || a != 0x08) continue;
+    snprintf(ext_name, sizeof ext_name, "MPU WHO_AM_I 0x%02X", w);
+    ext_dlpf_hz = 188;
+    return true;
+  }
+  return false;
+}
 bool extSetup() {
+  ext_kind = EXT_NONE;
+  strcpy(ext_name, "FEHLT");
   bool found = false;
   for (int ad0 = 0; ad0 < 2 && !found; ++ad0) {
     ext.begin(Wire, ad0);
     found = ext.status == ICM_20948_Stat_Ok;
   }
-  if (!found) return false;
+  if (!found) {
+    if (!mpuSetup()) return false;
+    ext_kind = EXT_MPU;
+    delay(50);
+    return true;
+  }
   ext.swReset(); delay(250);
   ext.sleep(false);
   ext.lowPower(false);
@@ -122,9 +176,21 @@ bool extSetup() {
   ICM_20948_smplrt_t sr; sr.a = 0; sr.g = 0;
   ext.setSampleRate(ICM_20948_Internal_Acc | ICM_20948_Internal_Gyr, sr);
   delay(50);
-  return ext.status == ICM_20948_Stat_Ok;
+  if (ext.status != ICM_20948_Stat_Ok) return false;
+  ext_kind = EXT_ICM20948;
+  strcpy(ext_name, "ICM-20948");
+  ext_dlpf_hz = 152;
+  return true;
 }
 void readExt(float g[3], float a[3]) {
+  if (ext_kind == EXT_MPU) {
+    uint8_t b[14];
+    if (!mpuRead(0x3B, b, 14)) { for (int k = 0; k < 3; ++k) g[k] = a[k] = NAN; return; }
+    auto v = [&](int k) { return float(int16_t((b[k] << 8) | b[k + 1])); };
+    a[0] = v(0) / 8192.0f;  a[1] = v(2) / 8192.0f;  a[2] = v(4) / 8192.0f;
+    g[0] = v(8) / 65.5f - ext_bias[0]; g[1] = v(10) / 65.5f - ext_bias[1]; g[2] = v(12) / 65.5f - ext_bias[2];
+    return;
+  }
   ext.getAGMT();
   g[0] = ext.gyrX() - ext_bias[0]; g[1] = ext.gyrY() - ext_bias[1]; g[2] = ext.gyrZ() - ext_bias[2];
   a[0] = ext.accX() * 1e-3f; a[1] = ext.accY() * 1e-3f; a[2] = ext.accZ() * 1e-3f;
@@ -206,7 +272,7 @@ void printHeader(int ax, float A) {
   Serial.printf("# stair: levels=%d hold_s=%.2f\n", STAIR_LEVELS, STAIR_HOLD_S);
   Serial.printf("# step_hold_s: %.2f\n", STEP_HOLD_S);
   Serial.printf("# segments: %s\n", SEG_NAMES);
-  Serial.printf("# imu: %s gyro_fs_dps=500 acc_fs_g=4 gyro_dlpf_hz=152\n", ext_ok ? "ICM-20948" : "FEHLT");
+  Serial.printf("# imu: %s gyro_fs_dps=500 acc_fs_g=4 gyro_dlpf_hz=%.0f\n", ext_ok ? ext_name : "FEHLT", ext_dlpf_hz);
   Serial.printf("# gyro_bias_dps: %.4f %.4f %.4f\n", ext_bias[0], ext_bias[1], ext_bias[2]);
   Serial.printf("# body_imu: %s gyro_fs_dps=2000 acc_fs_g=16 rows=#body,t_us,gx_dps,gy_dps,gz_dps,ax_g,ay_g,az_g\n", st.imu ? imu.name() : "FEHLT");
   Serial.printf("# body_gyro_bias_dps: %.4f %.4f %.4f\n", body_bias[0], body_bias[1], body_bias[2]);
@@ -287,7 +353,7 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   static bool initialised = false;
   if (!initialised) { centersFromCal(); initialised = true; }
   if (!a1 || !strcmp(a1, "status")) {
-    proto::info("tvc: externe IMU %s, Platinen-IMU %s, Mitte %s", ext_ok ? "ICM-20948 ok" : "nicht gesucht/gefunden (tvc imu)",
+    proto::info("tvc: externe IMU %s, Platinen-IMU %s, Mitte %s", ext_ok ? ext_name : "nicht gesucht/gefunden (tvc imu)",
                 st.imu ? "ok" : "fehlt", centers_from_cal ? "aus der Kalibrierung" : "aus Config.h");
     for (int i = 0; i < 2; ++i)
       proto::info("Achse %s: Pin %d, Mitte %.2f Grad (%.0f us), Fenster %.1f..%.1f, Vorgabe-Amplitude %.1f", axes[i].name, axes[i].pin,
@@ -300,7 +366,9 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   }
   if (!strcmp(a1, "imu")) {
     ext_ok = extSetup();
-    proto::test("tvc_ext_imu", ext_ok, ext_ok ? "ICM-20948 an J_QWIIC (0x68/0x69), +-500 dps, +-4 g, DLPF 152 Hz" : "kein ICM-20948 an Wire (J_QWIIC: GND, 3V3, SDA, SCL)");
+    if (ext_ok) proto::test("tvc_ext_imu", true, "%s an J_QWIIC (0x%02X), +-500 dps, +-4 g, DLPF %.0f Hz", ext_name,
+                            ext_kind == EXT_MPU ? mpu_addr : 0x68, ext_dlpf_hz);
+    else proto::test("tvc_ext_imu", false, "weder ICM-20948 noch MPU-6050/9250 an Wire (J_QWIIC: GND, 3V3, SDA, SCL; 0x68/0x69)");
     return ext_ok ? Res::OK : Res::FEHL;
   }
   if (!strcmp(a1, "zero")) { zeroGyros(); return Res::OK; }

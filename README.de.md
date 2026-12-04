@@ -103,7 +103,9 @@ neueren Chips:
   In der Werkbank fährst du Yaw und Pitch in Schritten von 1 bis 50 µs. Der INA239 hält den Servo an und
   fährt 30 µs zurück, sobald er gegen einen Anschlag drückt. Das getrimmte Fenster gilt danach für alle
   Servobefehle. Yaw und Pitch bekommen nirgends einen Puls außerhalb 1000–2000 µs, die Pulsrate ist auf
-  333 Hz begrenzt (FrSky W5652H). Nur im Simulator getestet.
+  333 Hz begrenzt (FrSky W5652H). Der Kardan-Versuch [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md)
+  ist darauf angepasst (Akku statt Labornetzteil, zuerst trimmen) und nimmt als IMU am Motorrohr jetzt
+  auch einen MPU-6050. Nur im Simulator getestet.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 

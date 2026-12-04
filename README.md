@@ -99,7 +99,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   In the Werkbank you step yaw and pitch by 1 to 50 µs. The INA239 stops the servo and backs it off by
   30 µs as soon as it pushes against an end stop. The trimmed window then applies to every servo command.
   Yaw and pitch never get a pulse outside 1000–2000 µs, and the frame rate is capped at 333 Hz (FrSky
-  W5652H). Tested in the simulator only.
+  W5652H). The gimbal experiment [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md) (German) is
+  updated to match (battery instead of a bench supply, trim first) and now also takes an MPU-6050 as the
+  IMU on the motor tube. Tested in the simulator only.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 

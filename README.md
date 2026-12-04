@@ -47,7 +47,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 - **LoRa instead of HC-12** for range, plus magnetometer, GPS socket and microSD on board.
 - **Room for later flights:** four pyro channels, a fourth servo, a high-g accelerometer footprint and
   a stacking connector.
-- **Lighter and smaller:** a printed sled replaces the ring stack, which helped bring the rocket to 704 g.
+- **Lighter and smaller:** a printed sled replaces the ring stack, which helped bring the rocket to 705 g.
 
 <br clear="left">
 
@@ -56,7 +56,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 | | *Kartonaut 1* (first flight) |
 |---|---|
 | Airframe | cardboard tube Ø 75 mm in three screwed modules, 731 mm long, 3D-printed internals |
-| Mass | **704 g** lift-off (mass budget, [`cad/mass_stand2b.md`](cad/mass_stand2b.md)), thrust-to-weight 1.7 |
+| Mass | **705 g** lift-off (mass budget, [`cad/mass_stand2b.md`](cad/mass_stand2b.md)), thrust-to-weight 1.7 |
 | Motor | TSP E12 (24 mm, 39 Ns, 3.5 s burn) in a two-axis gimbal with 2 × FrSky W5652H servos |
 | Flight computer | Teensy 4.1 on a custom 4-layer board: IMU, barometer, magnetometer, power monitor, LoRa 433 MHz, SD, four pyro channels |
 | Control | gyro quaternion, PID on pitch and yaw, gains from Bayesian optimisation in a 6DOF simulation |
@@ -77,7 +77,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
   list in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **6DOF simulation** in Python: thrust curve, identified servo dynamics, sensor noise, Monte Carlo;
-  it cut the rocket from 981 g to 704 g and found gains that keep the gimbal off its stop.
+  it cut the rocket from 981 g to 705 g and found gains that keep the gimbal off its stop.
 - **Flight firmware** (state machine, attitude, Kalman altitude, pyro, telemetry, watchdog) at 250 Hz
   with a PSRAM log and a flash flight recorder, tested in software-in-the-loop against the simulation.
   Since the 14 Nov code review the parachute servo opens at apogee (it used to stay closed), the pyro
@@ -123,6 +123,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [PR #21](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/21): **spigot test ring Ø 72.4 fits the tube perfectly** (72.6 too tight, 72.1 too small;
+  Jan, 4 Dec 2026). Entered as `SPIGOT_OD = 72.4`, sled re-exported (both spigots Ø 72.4 in the STL,
+  collision check clear): [`Schlitten_mit_Spant.stl`](cad/export/modular/Schlitten_mit_Spant.stl) is ready to
+  print. Lift-off mass 705 g, centre of gravity 260 mm, lever arm 218 mm. The coupler bore stays at
+  70.2 for now; coupler test rings K69.4/69.6/69.8 decide it.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -136,10 +141,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    moves the servos far; the values in `Config.h` are still SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
-2. Print two test rings as best guesses, spigot Ø 72.6 and coupler Ø 70.3 (the first three were too small,
-   `cad/proberinge.py`), enter the fitting sizes in the CAD, then print and weigh the parts: sled with
-   bulkhead (since 4 Dec with clips for the CO₂ module; spigot C on the bed, **supports from the build plate
-   only**, [picture](docs/img/cad/schlitten_drucklage.png)), lower disc, screw ring. The switch panel becomes a
+2. Print and weigh the sled with bulkhead (spigots Ø 72.4, the test ring fits) and print the coupler test
+   rings K69.4, K69.6, K69.8 (`python cad/proberinge.py kuppler 69.4 69.6 69.8`); enter the fitting coupler
+   size, then print lower disc and screw ring. Sled with bulkhead (since 4 Dec with clips for the CO₂ module; spigot C on the bed, **supports from the build plate
+   only**, [picture](docs/img/cad/schlitten_drucklage.png)). The switch panel becomes a
    piece of perfboard with upright parts in a snap-in frame once the parts are bought and measured. Then
    assemble the rocket following the
    [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.

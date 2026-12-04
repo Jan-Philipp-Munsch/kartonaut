@@ -2,13 +2,19 @@
 
 Zapfen (Schlitten mit Spant, Zapfen B und C) im Rohr: konstruiert war Ø 72,1 (gemessenes Rohr innen 72,5 minus 0,4,
 `modular_params.SPIGOT_OD`). Die ersten drei Proberinge (Nov. 2026) waren im Rohr alle zu klein.
+Ergebnis [Jan 04.12.2026]: Zapfen Ø 72,4 passt perfekt (72,6 zu stramm, 72,1 zu klein); als SPIGOT_OD = 72.4
+eingetragen und der Schlitten damit neu exportiert. Das ist das konstruierte Maß, das der Drucker so ausgibt,
+dass es sitzt.
 
 Kuppler (Schraubring J1 Ø 69,8 und untere Scheibe Ø 69,6) im halben Klima-Kuppler: die Teile gehen vom Nennmaß innen
 70,2 aus, gemessen ist es nicht. Der Schraubring wird eingeklebt (0,2 mm Spalt gewollt), die Scheibe sitzt lose.
+Der Schlitten braucht das Kupplermaß nicht; COUPLER_ID bleibt vorerst 70,2. Jan hält 70,0 für richtig, entschieden
+wird mit den Kuppler-Proberingen K69.4, K69.6 und K69.8 (stehen noch aus).
 
 Jeder Ring trägt sein Maß als Prägung auf einer Lasche innen, Kupplerringe zusätzlich ein „K“.
 
-    python cad/proberinge.py                          # bester Tipp: Zapfen Ø 72,6 und Kuppler Ø 70,3 (04.12.2026)
+    python cad/proberinge.py                          # erster Tipp: Zapfen Ø 72,6 und Kuppler Ø 70,3 (04.12.2026)
+    python cad/proberinge.py kuppler 69.4 69.6 69.8   # Kuppler-Reihe, steht noch aus
     python cad/proberinge.py zapfen 72.4 72.6 72.8    # eigene Reihe
     python cad/proberinge.py kuppler 70.1 70.3
 

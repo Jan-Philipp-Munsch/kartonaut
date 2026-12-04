@@ -3,9 +3,9 @@
   {
    "teil": "Schlitten mit Spant",
    "datei": "cad/export/modular/Schlitten_mit_Spant.stl",
-   "cm3": 46.6,
-   "g_75": 44.4,
-   "g": 57.6
+   "cm3": 47.6,
+   "g_75": 45.3,
+   "g": 58.7
   },
   {
    "teil": "Untere Scheibe",
@@ -29,12 +29,12 @@
    "g": 5.5
   }
  ],
- "druckteile_g": 73.1,
+ "druckteile_g": 74.2,
  "rohre_g": {
   "A": 30.0,
   "B": 42.2,
   "C": 46.8
  },
- "start_g": 664.1,
+ "start_g": 665.2,
  "laenge_mm": 731.0
 }

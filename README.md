@@ -119,6 +119,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   long edge, but it sits on the short edge; see [the six orientations](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): test rings for spigot and coupler, clips for
+  the CO₂ module on the bulkhead, print orientation of the sled (supports from the build plate), switch panel proposal.
 
 **Next**
 
@@ -130,9 +132,12 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    moves the servos far; the values in `Config.h` are still SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
-2. Print the test rings Ø 72.4 / 72.6 / 72.8 (the first three were too small, `cad/proberinge.py`), enter
-   the fitting size in the CAD, then print and weigh the four parts (sled with bulkhead, lower disc, switch
-   panel, screw ring), assemble the rocket following the
+2. Print two test rings as best guesses, spigot Ø 72.6 and coupler Ø 70.3 (the first three were too small,
+   `cad/proberinge.py`), enter the fitting sizes in the CAD, then print and weigh the parts: sled with
+   bulkhead (since 4 Dec with clips for the CO₂ module; spigot C on the bed, **supports from the build plate
+   only**, [picture](docs/img/cad/schlitten_drucklage.png)), lower disc, screw ring. The switch panel becomes a
+   piece of perfboard with upright parts in a snap-in frame once the parts are bought and measured. Then
+   assemble the rocket following the
    [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.
 3. Firmware: verify the fixes from the 14 Nov code review on the board (CO₂ release, pyro pulse, flight
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller

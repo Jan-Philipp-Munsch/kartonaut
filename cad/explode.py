@@ -52,7 +52,7 @@ LAYOUT = [
     ("XT30 Laden", 110, 85, None, ""),
     ("XH-3", 110, 85, None, ""),
     ("Rohr C", 230, 0, "Rohr C 195 (Bergung), T2/T3 4 × M3", "u"),
-    ("CO₂-Modul", 230, 150, "CO2-Ausstoß (Kapsel quer, Servo)", "o"),
+    ("CO₂-Modul", 110, 150, "CO2-Modul Ø 13 (Klammern auf dem Spant)", "o"),
     ("Fallschirm", 230, 150, "Fallschirm 125 cm", "o"),
     ("Spitze Schulter", 330, 0, None, ""),
     ("Spitze Holzplatte", 330, 0, None, ""),
@@ -121,7 +121,7 @@ def annotate(png, pos_json, labels):
     canvas = Image.new("RGB", (W, H + pad_top + pad_bot), "white")
     canvas.paste(im, (0, pad_top))
     d = ImageDraw.Draw(canvas)
-    d.text((24, 18), "Kartonaut 1: Explosionszeichnung (Stand 2d)", fill=(0, 0, 0), font=title)
+    d.text((24, 18), "Kartonaut 1: Explosionszeichnung (Stand 2e)", fill=(0, 0, 0), font=title)
     d.text((24, 62), "Heck links, Spitze rechts. Unten die Rohre, darüber die Einbauten, aus ihrem Rohr gezogen; "
            "Blick auf die Seite von Luke B. Rote Punkte: Lage des Teils.", fill=(90, 90, 90), font=font)
     for side, (items, n) in placed.items():

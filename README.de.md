@@ -123,14 +123,29 @@ neueren Chips:
   aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
   Klammern fürs CO₂-Modul am Spant, Drucklage des Schlittens (mit Stützen vom Bett), Vorschlag Schalterbrett.
-
-**Wartet auf Review und Merge**
-
 - [PR #21](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/21): **Zapfen-Probering Ø 72,4 passt perfekt ins Rohr** (72,6 zu stramm, 72,1 zu klein;
   Jan, 04.12.2026). Als `SPIGOT_OD = 72.4` eingetragen, Schlitten neu exportiert (beide Zapfen im STL
   Ø 72,4, Kollisionsprüfung frei): [`Schlitten_mit_Spant.stl`](cad/export/modular/Schlitten_mit_Spant.stl) ist
   druckbar. Startmasse 705 g, Schwerpunkt 260 mm, Hebelarm 218 mm. Das Kuppler-Innenmaß bleibt vorerst
   70,2; entschieden wird mit den Kuppler-Proberingen K69.4/69.6/69.8.
+- [PR #22](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/22):
+  **mehr Spielraum beim Servo-Trimmen.** Die Werkbank fährt Yaw und Pitch jetzt in beliebig großen Schritten
+  (Knöpfe bis ±250 µs) und im ganzen Bereich 500–2500 µs statt 1000–2000 µs. FrSky nennt für die W5652H keine
+  Pulsgrenzen, nur den einstellbaren Weg 90°/120°/180°; das echte Ende zeigt der Hebel. Der Stromwächter (INA239)
+  bleibt dabei, die Flug-Firmware bleibt bei 1000–2000 µs, bis das gemessene Fenster in `Config.h` steht.
+  Neu dazu der Testmodus **„Platine steuert Servos“** (`follow`): Kippst du die Platine, folgen Yaw und Pitch
+  im getrimmten Fenster, um zu sehen, welche Kippachse welchen Servo bewegt. Getrimmt (Jan, 04.12.):
+  Yaw Mitte 1760, 1480–2160 µs; Pitch Mitte 1509, 1243–1659 µs.
+  **Kardan-Versuch [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md), Lauf 1 gemessen (04.12.,
+  ohne Motor-Dummy, 50 Hz):** 3,1 (Yaw) bzw. 3,3 (Pitch) Servo-Grad je Kardan-Grad statt 23 in `Config.h`,
+  Totzeit 34–36 ms, Anstieg 14–20 ms, Überschwingen bis 10 %, bis 430 °/s am Kardan, Hysterese unter 0,7°.
+  Ein Servo, das in einer Endlage gegen den Anschlag drückte, wurde dabei etwa 70 °C warm und weichte die
+  PLA-Halterung auf. Seitdem haben `tvc move` und `tvc run` einen Stromwächter (bricht bei Blockieren ab),
+  die CSV enthält den 2S-Strom, und die Fenster sind dort, wo der Haltestrom stieg, 3–4° enger. Die externe IMU
+  misst jetzt ±2000 °/s und ±16 g (±4 g waren übersteuert).
+
+**Wartet auf Review und Merge**
+
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -139,9 +154,9 @@ neueren Chips:
 1. Platine in Betrieb nehmen, nach der
    [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
    ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Die
-   Servofenster von Yaw und Pitch am Kardan trimmen (Werkbank → Kalibrierung → Servos), bevor irgendetwas
-   anderes die Servos weit bewegt; die Werte in `Config.h` sind noch SG90-Zahlen. Kabel:
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Yaw und
+   Pitch sind am Kardan getrimmt (04.12., PR #22); das gemessene Fenster kommt mit den E02-Kennwerten in
+   `Config.h`, dort stehen noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 2. Schlitten mit Spant drucken und wiegen (Zapfen Ø 72,4, der Probering passt) und die Kuppler-Proberinge
@@ -153,11 +168,11 @@ neueren Chips:
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
-4. Bodentests: Übersetzung Servo–Kardan, CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
+4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
+   250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
    Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
    Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
    am Außenrahmen freischneiden.
-5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm.**
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
    höchstens 3 m/s Wind.
 6. Danach die Landung, voraussichtlich zuerst als Hüpfer mit einem Motor (3 m hoch, ohne Fallschirm): Servos
@@ -208,7 +223,7 @@ Kalibrierwerte zurück; bedient wird im Browser auf dem eigenen Rechner, ohne Ne
 | **Live** | Beschleunigung, Drehrate, Magnetfeld und Höhe als Verlauf, Lage in 3D, Akkus, ARM, Pyro-Durchgang; roh oder kalibriert, Aufzeichnung als CSV |
 | **Prüfungen** | ein Knopf je Prüfung der Testkonsole, Ergebnistabelle, Bericht als Markdown und JSON |
 | **Kalibrierung** | geführt je Sensor: Beschleunigung aus sechs oder beliebig vielen Ruhelagen, Magnetometer per Ellipsoid-Fit mit Bild der Abdeckung, Achszuordnung, Gyro, Spannungs- und Strommessung, Servos |
-| **Aktoren** | Servos (Trimmen mit Stromwächter), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
+| **Aktoren** | Servos (Trimmen mit Stromwächter, Testmodus „Platine steuert Servos“), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
 | **Konsole** | alle Zeilen der Testkonsole und eine Befehlszeile |
 
 ```bash

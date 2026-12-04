@@ -33,7 +33,7 @@ SIM_TRUTH = {
 FIT_NAMES = ["imu", "baro", "baro2", "ina", "mag", "sht", "adxl", "lora", "gps"]
 SERVO_NAMES = ["yaw", "pitch", "chute", "legs"]
 SERVO_LIMITS = [(1359, 1744), (1273, 1658), (760, 2300), (760, 2300)]    # Fenster aus Config.h in µs
-SERVO_HARD = [(1000, 2000), (1000, 2000), (760, 2300), (760, 2300)]       # harte Grenze (Config.h SERVO_TVC_HARD_*)
+SERVO_HARD = [(500, 2500), (500, 2500), (760, 2300), (760, 2300)]         # harte Grenze der Testkonsole (Config.h SERVO_TVC_BENCH_*)
 SIM_STOPS = {0: (1262, 1781), 1: (1228, 1744)}       # mechanische Anschläge des simulierten Kardans in µs
 SIM_I_REST_A = 0.0124                                 # Ruhestrom des 2S-Zweigs
 SIM_I_PER_US_A = 0.03                                 # zusätzlicher Strom je µs hinter dem Anschlag
@@ -320,6 +320,7 @@ class SimBoard:
         elif cmd == "mem": res = self._t_mem()
         elif cmd == "watchdog": res = self._t_watchdog()
         elif cmd == "stream": res = self._c_stream(float(a[1]) if len(a) > 1 else 50.0)
+        elif cmd == "follow": res = self._c_follow(a[1:])
         elif cmd == "cal": res = self._c_cal(a[1:])
         else:
             self._info(f"unbekannter Befehl: {cmd} (help)")
@@ -615,6 +616,48 @@ class SimBoard:
         self._test("stream", "OK", f"{lines} Zeilen")
         return "OK"
 
+    def _c_follow(self, a):
+        """wie Follow.cpp: Kippen der Platine (Lage beim Start = Null) stellt Yaw und Pitch"""
+        if not self.fit["imu"]:
+            self._test("follow", "FEHL", "IMU nicht bereit")
+            return "FEHL"
+        if not self.with_2s:
+            self._test("follow", "SKIP", "2S nicht versorgt, VSERVO fehlt")
+            return "SKIP"
+        try:
+            k = float(a[0]) if a and a[0] != "swap" else 10.0
+        except ValueError:
+            k = 10.0
+        k = min(max(k if k else 10.0, -100.0), 100.0)
+        swap = "swap" in a
+        lim = [self._servo_limits(i) for i in (0, 1)]
+        c = [min(max(self.cal["servo_us"][i][0], lim[i][0]), lim[i][1]) for i in (0, 1)]
+        self._info(f"follow: Platine ruhig halten, Lage wird Null. Yaw {lim[0][0]}..{lim[0][1]} (Mitte {c[0]}), "
+                   f"Pitch {lim[1][0]}..{lim[1][1]} (Mitte {c[1]}) us, {k:.1f} us/Grad, "
+                   f"{'Yaw <- y, Pitch <- x' if swap else 'Yaw <- x, Pitch <- y'}. q beendet")
+        dt = 0.02
+        acc, _, _ = self._sensors(self._advance(0.0))
+        ref = np.array(acc) / np.linalg.norm(acc)
+        th = np.zeros(2)
+        out, loops, t_rep = list(c), 0, time.time()
+        while not self._abort():
+            time.sleep(dt)
+            acc, gyro, _ = self._sensors(self._advance(dt))
+            th += np.array(gyro[:2]) * dt
+            n = np.array(acc) / np.linalg.norm(acc)
+            r = np.cross(n, ref)
+            th += dt / 0.5 * (np.degrees(np.arcsin(np.clip(r[:2], -1, 1))) - th)
+            src = (th[1], th[0]) if swap else (th[0], th[1])
+            out = [int(min(max(round(c[i] + k * src[i]), lim[i][0]), lim[i][1])) for i in (0, 1)]
+            self.servo_us[0], self.servo_us[1] = out
+            loops += 1
+            if time.time() - t_rep >= 0.2:
+                t_rep = time.time()
+                self._info(f"follow x {th[0]:.1f} y {th[1]:.1f} Grad -> yaw {out[0]} pitch {out[1]} us")
+        self.servo_us[0], self.servo_us[1] = c
+        self._test("follow", "OK", f"{loops} Schritte, zurück auf die Mitte")
+        return "OK"
+
     # ------------------------------------------------------------ Kalibrierung
     def _c_cal(self, a):
         sub = a[0] if a else "show"
@@ -812,7 +855,7 @@ class SimBoard:
         other = 1 - i if i in (0, 1) else None
         if other is not None:
             self.servo_us[other] = self.cal["servo_us"][other][0]
-        self._info(f"Servo {i + 1} trimmen, harte Grenze {lo}..{hi} us, Rampe 100 us/s. Befehle: +N -N (1..50 us), + - (10), ++ -- (50), "
+        self._info(f"Servo {i + 1} trimmen, harte Grenze {lo}..{hi} us, Rampe 100 us/s. Befehle: +N -N (1..2000 us), + - (10), ++ -- (50), "
                    "<zahl> = anfahren, c = Mitte, a = min, b = max, r = Ruhestrom neu, i <mA> = Grenze, ok, q")
         if other is not None:
             self._info(f"Servo {other + 1} hält seine Mitte (Anschläge hängen von der anderen Achse ab)")
@@ -856,7 +899,7 @@ class SimBoard:
             elif line in ("+", "-"): target = us + (10 if line == "+" else -10)
             elif line[:1] in "+-":
                 try:
-                    d = min(max(abs(int(line[1:])), 1), 50)
+                    d = min(max(abs(int(line[1:])), 1), 2000)
                 except ValueError:
                     self._info(f"unbekannt: {line}")
                     continue
@@ -947,7 +990,7 @@ class SimBoard:
             ch = int(v[0]) - 1 if len(v) == 4 else -1
             lo, hi = SERVO_HARD[ch] if 0 <= ch <= 3 else (0, 0)
             if not 0 <= ch <= 3 or not all(lo <= x <= hi for x in v[1:]) or not v[2] <= v[1] <= v[3]:
-                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 1000..2000)"
+                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 500..2500, sonst 760..2300)"
             else:
                 c["servo_us"][ch] = [int(x) for x in v[1:]]
                 bit = 128

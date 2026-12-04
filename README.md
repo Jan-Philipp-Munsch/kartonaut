@@ -120,14 +120,29 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   long edge, but it sits on the short edge; see [the six orientations](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): test rings for spigot and coupler, clips for
   the CO₂ module on the bulkhead, print orientation of the sled (supports from the build plate), switch panel proposal.
-
-**In review**
-
 - [PR #21](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/21): **spigot test ring Ø 72.4 fits the tube perfectly** (72.6 too tight, 72.1 too small;
   Jan, 4 Dec 2026). Entered as `SPIGOT_OD = 72.4`, sled re-exported (both spigots Ø 72.4 in the STL,
   collision check clear): [`Schlitten_mit_Spant.stl`](cad/export/modular/Schlitten_mit_Spant.stl) is ready to
   print. Lift-off mass 705 g, centre of gravity 260 mm, lever arm 218 mm. The coupler bore stays at
   70.2 for now; coupler test rings K69.4/69.6/69.8 decide it.
+- [PR #22](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/22):
+  **more room when trimming the servos.** The Werkbank now steps yaw and pitch by any amount (buttons up to
+  ±250 µs) across the whole 500–2500 µs range instead of 1000–2000 µs. FrSky gives no pulse limits for the
+  W5652H, only the selectable travel of 90°/120°/180°; the horn shows where the servo really ends. The
+  current guard (INA239) stays in place, and the flight firmware keeps 1000–2000 µs until the measured window
+  is in `Config.h`. Also new: a test mode **"Platine steuert Servos"** (`follow`): tilt the board and yaw
+  and pitch follow within the trimmed window, to see which tilt axis moves which servo. Trimmed (Jan, 4 Dec):
+  yaw centre 1760, 1480–2160 µs; pitch centre 1509, 1243–1659 µs.
+  **Gimbal experiment [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md) (German), run 1 measured
+  (4 Dec, no motor dummy, 50 Hz):** 3.1 (yaw) and 3.3 (pitch) servo degrees per gimbal degree instead of 23 in
+  `Config.h`, dead time 34–36 ms, rise 14–20 ms, overshoot up to 10 %, up to 430 °/s at the gimbal, hysteresis
+  below 0.7°. A servo pushing against the stop at one end reached about 70 °C and softened its PLA mount.
+  Since then `tvc move` and `tvc run` have a current guard (aborts on a stall), the CSV carries the 2S current,
+  and the windows are 3–4° narrower where the holding current rose. The external IMU now reads ±2000 °/s and
+  ±16 g (±4 g saturated).
+
+**In review**
+
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -137,8 +152,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
    against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
    and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
-   Trim the yaw and pitch windows on the gimbal (Werkbank → Kalibrierung → Servos) before anything else
-   moves the servos far; the values in `Config.h` are still SG90 numbers.
+   Yaw and pitch are trimmed on the gimbal (4 Dec, PR #22); the measured window and the E02 figures go into
+   `Config.h`, which still holds SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Print and weigh the sled with bulkhead (spigots Ø 72.4, the test ring fits) and print the coupler test
@@ -151,11 +166,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 3. Firmware: verify the fixes from the 14 Nov code review on the board (CO₂ release, pyro pulse, flight
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller
    items in finding 29.
-4. Ground tests: servo-to-gimbal ratio, CO₂ ejection, TVC test rig with a propeller motor, radio range.
+4. Ground tests: continue E02 (run 2 with the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at
+   100 and 250 Hz), then enter the servo ratio in `Config.h` and `ServoParams`; CO₂ ejection, TVC test rig with a propeller motor, radio range.
    On the gimbal, measure the height of the pivot pins above the lower edge of tube A (expected 41–42 mm)
    and check the stops by hand (model: ±5.25° / ±8.25°); if more angle is needed, trim the one tight spot
    on the outer frame.
-5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery.**
 5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery**, in at most 3 m/s wind according
    to the simulation.
 6. After that the landing, probably first as a hop on one motor (3 m high, no parachute): characterise
@@ -207,7 +222,7 @@ Its labels are in German.
 | **Live** | acceleration, angular rate, magnetic field and altitude as plots, attitude in 3D, batteries, ARM, pyro continuity; raw or calibrated, recording to CSV |
 | **Prüfungen** (checks) | one button per check of the bench console, result table, report as Markdown and JSON |
 | **Kalibrierung** (calibration) | guided per sensor: accelerometer from six or any number of rest positions, magnetometer by ellipsoid fit with a coverage plot, axis mapping, gyro, voltage and current measurement, servos |
-| **Aktoren** (actuators) | servos (trimming with current guard), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
+| **Aktoren** (actuators) | servos (trimming with current guard, test mode where tilting the board drives the servos), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
 | **Konsole** (console) | every line of the bench console and a command line |
 
 ```bash

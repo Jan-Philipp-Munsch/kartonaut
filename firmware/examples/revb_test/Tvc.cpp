@@ -60,16 +60,42 @@ bool     centers_from_cal = false;
 Piece pieces[MAX_PIECES];
 int   n_pieces = 0;
 
+// ----- Stromwächter für tvc move / tvc run -----
+// Anlass E02 (2026-12-04): ein Servo lag in einer Endlage am Anschlag, die Servos wurden etwa 70 °C
+// warm, die PLA-Halterung weich. Der INA239 misst den ganzen 2S-Zweig (beide Servos). Zwei Kriterien:
+//  - Halten: in einem Halte-Stück (Stufe, Sprung, Mitte, tvc move) liegt der Strom nach GUARD_SETTLE_MS
+//    Einschwingen GUARD_HOLD_TRIP_MS lang über guard_hold_A. Ein freier Servo hält mit einigen 10 mA,
+//    gegen einen Anschlag zieht er Blockierstrom.
+//  - Mittel: gleitender Mittelwert (Zeitkonstante GUARD_AVG_TAU_S) über guard_avg_A, gilt auch in den
+//    Chirps, wo der Strom kurzzeitig hoch sein darf.
+// Löst einer aus, fahren beide Servos auf Mitte, der Puls wird abgeschaltet und der Lauf endet mit
+// reason=current. Die Grenzen sind Startwerte; die #pwr-Zeilen der ersten Läufe zeigen, wie viel Luft bleibt.
+constexpr uint32_t GUARD_CHECK_MS     = 20;     // INA239 mittelt über 50 ms
+constexpr uint32_t GUARD_SETTLE_MS    = 250;
+constexpr uint32_t GUARD_HOLD_TRIP_MS = 300;
+constexpr float    GUARD_AVG_TAU_S    = 2.0f;
+float guard_hold_A = 0.6f;
+float guard_avg_A  = 1.5f;
+
+struct Guard {
+  uint32_t t_check = 0, over_since = 0;
+  float last_A = 0, last_V = 0, avg_A = 0, peak_A = 0, hold_peak_A = 0;
+  bool started = false, fresh = false;
+  const char* why = nullptr;              // "hold" oder "avg", sobald ausgelöst
+};
+
 // ----- Servo als 16-Bit-PWM (feiner als die Servo-Bibliothek, wie in E01) -----
-float pulseForDeg(float deg) {
-  deg = constrain(deg, 0.0f, 180.0f);
-  return SERVO_PULSE_MIN_US + (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) * deg / 180.0f;
-}
+// Servo-Grad wie in Config.h (0..180 auf SERVO_PULSE_MIN/MAX_US), hier aber über 0..180 hinaus bis zur
+// harten Grenze der Testkonsole (SERVO_TVC_BENCH_*), damit ein am Kardan getrimmtes Fenster ganz gilt
 float degForPulse(float us) {
   return (us - SERVO_PULSE_MIN_US) * 180.0f / (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US);
 }
+float pulseForDeg(float deg) {
+  deg = constrain(deg, degForPulse(SERVO_TVC_BENCH_MIN_US), degForPulse(SERVO_TVC_BENCH_MAX_US));
+  return SERVO_PULSE_MIN_US + (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) * deg / 180.0f;
+}
 void writePulse(uint8_t pin, float us) {
-  us = constrain(us, float(SERVO_TVC_HARD_MIN_US), float(SERVO_TVC_HARD_MAX_US));   // nur TVC-Pins laufen hier
+  us = constrain(us, float(SERVO_TVC_BENCH_MIN_US), float(SERVO_TVC_BENCH_MAX_US));   // nur TVC-Pins laufen hier
   const float period_us = 1e6f / frame_hz;
   const uint32_t maxval = (1UL << PWM_BITS) - 1;
   uint32_t v = uint32_t(lroundf(us / period_us * maxval));
@@ -138,11 +164,11 @@ static bool mpuSetup() {
     mpuWrite(0x6B, 0x01); delay(10);       // aufwecken, Takt vom Gyro-PLL
     mpuWrite(0x19, 0x00);                  // SMPLRT_DIV: 1 kHz (mit Tiefpass)
     mpuWrite(0x1A, 0x01);                  // CONFIG: DLPF 1 = Gyro 188 Hz (6050) bzw. 184 Hz (6500/9250)
-    mpuWrite(0x1B, 0x08);                  // GYRO_CONFIG: +-500 dps, 65,5 LSB/(°/s)
-    mpuWrite(0x1C, 0x08);                  // ACCEL_CONFIG: +-4 g, 8192 LSB/g
+    mpuWrite(0x1B, 0x18);                  // GYRO_CONFIG: +-2000 dps, 16,4 LSB/(°/s) (E02: W5652H übersteuerte +-500)
+    mpuWrite(0x1C, 0x18);                  // ACCEL_CONFIG: +-16 g, 2048 LSB/g (E02: +-4 g übersteuert)
     if (w != 0x68 && w != 0x98) mpuWrite(0x1D, 0x01);   // ACCEL_CONFIG2 nur bei 6500/9250: 184 Hz
     uint8_t g = 0, a = 0;
-    if (!mpuRead(0x1B, &g, 1) || !mpuRead(0x1C, &a, 1) || g != 0x08 || a != 0x08) continue;
+    if (!mpuRead(0x1B, &g, 1) || !mpuRead(0x1C, &a, 1) || g != 0x18 || a != 0x18) continue;
     snprintf(ext_name, sizeof ext_name, "MPU WHO_AM_I 0x%02X", w);
     ext_dlpf_hz = 188;
     return true;
@@ -167,7 +193,7 @@ bool extSetup() {
   ext.sleep(false);
   ext.lowPower(false);
   ext.setSampleMode(ICM_20948_Internal_Acc | ICM_20948_Internal_Gyr, ICM_20948_Sample_Mode_Continuous);
-  ICM_20948_fss_t fss; fss.a = gpm4; fss.g = dps500;
+  ICM_20948_fss_t fss; fss.a = gpm16; fss.g = dps2000;
   ext.setFullScale(ICM_20948_Internal_Acc | ICM_20948_Internal_Gyr, fss);
   ICM_20948_dlpcfg_t dlp; dlp.a = acc_d111bw4_n136bw; dlp.g = gyr_d151bw8_n187bw6;
   ext.setDLPFcfg(ICM_20948_Internal_Acc | ICM_20948_Internal_Gyr, dlp);
@@ -187,8 +213,8 @@ void readExt(float g[3], float a[3]) {
     uint8_t b[14];
     if (!mpuRead(0x3B, b, 14)) { for (int k = 0; k < 3; ++k) g[k] = a[k] = NAN; return; }
     auto v = [&](int k) { return float(int16_t((b[k] << 8) | b[k + 1])); };
-    a[0] = v(0) / 8192.0f;  a[1] = v(2) / 8192.0f;  a[2] = v(4) / 8192.0f;
-    g[0] = v(8) / 65.5f - ext_bias[0]; g[1] = v(10) / 65.5f - ext_bias[1]; g[2] = v(12) / 65.5f - ext_bias[2];
+    a[0] = v(0) / 2048.0f;  a[1] = v(2) / 2048.0f;  a[2] = v(4) / 2048.0f;
+    g[0] = v(8) / 16.4f - ext_bias[0]; g[1] = v(10) / 16.4f - ext_bias[1]; g[2] = v(12) / 16.4f - ext_bias[2];
     return;
   }
   ext.getAGMT();
@@ -199,6 +225,40 @@ void readBody(float g[3], float a[3]) {
   ImuSample s;
   imu.read(s);
   for (int i = 0; i < 3; ++i) { g[i] = s.gyro_dps[i] - body_bias[i]; a[i] = s.acc_ms2[i] / 9.80665f; }
+}
+
+// alle GUARD_CHECK_MS den INA239 lesen; true, sobald ein Kriterium ausgelöst hat (g.why sagt welches).
+// holding = das laufende Stück ist ein Halte-Stück, ms_in_piece = Zeit seit seinem Beginn.
+bool guardCheck(Guard& g, bool holding, uint32_t ms_in_piece) {
+  const uint32_t now = millis();
+  if (g.started && now - g.t_check < GUARD_CHECK_MS) return false;
+  PowerSample s;
+  ina.read(s);
+  const float i = (s.current_A - calib.ina_offset_a) * calib.ina_gain;
+  g.last_A = i; g.last_V = s.bus_V; g.fresh = true;
+  if (!g.started) { g.avg_A = i; g.started = true; }
+  else g.avg_A += (i - g.avg_A) * ((now - g.t_check) * 1e-3f / GUARD_AVG_TAU_S);
+  g.t_check = now;
+  if (i > g.peak_A) g.peak_A = i;
+  if (g.avg_A > guard_avg_A) { g.why = "avg"; return true; }
+  if (holding && ms_in_piece >= GUARD_SETTLE_MS) {
+    if (i > g.hold_peak_A) g.hold_peak_A = i;
+    if (i > guard_hold_A) {
+      if (!g.over_since) g.over_since = now | 1;
+      if (now - g.over_since >= GUARD_HOLD_TRIP_MS) { g.why = "hold"; return true; }
+      return false;
+    }
+  }
+  g.over_since = 0;
+  return false;
+}
+
+void guardReport(const char* name, const Guard& g) {
+  if (g.why)
+    proto::test(name, Res::FEHL, "Stromwächter: %s, %.0f mA (Mittel %.0f, Grenze Halten %.0f / Mittel %.0f mA), "
+                "beide Servos auf Mitte und losgelassen. Anschlag? Fenster enger (tvc window) oder Mechanik prüfen",
+                !strcmp(g.why, "hold") ? "Servo drückt beim Halten" : "Mittelstrom zu hoch", g.last_A * 1000, g.avg_A * 1000,
+                guard_hold_A * 1000, guard_avg_A * 1000);
 }
 
 bool zeroGyros() {
@@ -272,12 +332,15 @@ void printHeader(int ax, float A) {
   Serial.printf("# stair: levels=%d hold_s=%.2f\n", STAIR_LEVELS, STAIR_HOLD_S);
   Serial.printf("# step_hold_s: %.2f\n", STEP_HOLD_S);
   Serial.printf("# segments: %s\n", SEG_NAMES);
-  Serial.printf("# imu: %s gyro_fs_dps=500 acc_fs_g=4 gyro_dlpf_hz=%.0f\n", ext_ok ? ext_name : "FEHLT", ext_dlpf_hz);
+  Serial.printf("# imu: %s gyro_fs_dps=2000 acc_fs_g=16 gyro_dlpf_hz=%.0f\n", ext_ok ? ext_name : "FEHLT", ext_dlpf_hz);
   Serial.printf("# gyro_bias_dps: %.4f %.4f %.4f\n", ext_bias[0], ext_bias[1], ext_bias[2]);
   Serial.printf("# body_imu: %s gyro_fs_dps=2000 acc_fs_g=16 rows=#body,t_us,gx_dps,gy_dps,gz_dps,ax_g,ay_g,az_g\n", st.imu ? imu.name() : "FEHLT");
   Serial.printf("# body_gyro_bias_dps: %.4f %.4f %.4f\n", body_bias[0], body_bias[1], body_bias[2]);
   Serial.printf("# servo_volt: %.2f\n", servo_volt);
   Serial.printf("# vservo_ina_v: %.2f\n", vbat2());
+  Serial.printf("# guard: hold_a=%.2f avg_a=%.2f settle_ms=%lu trip_ms=%lu tau_s=%.1f\n", guard_hold_A, guard_avg_A,
+                (unsigned long)GUARD_SETTLE_MS, (unsigned long)GUARD_HOLD_TRIP_MS, GUARD_AVG_TAU_S);
+  Serial.printf("# pwr_rows: #pwr,t_us,i_a,vservo_v,i_avg_a every %lu ms (INA239, 2S-Zweig)\n", (unsigned long)GUARD_CHECK_MS);
   Serial.printf("# note: %s\n", note);
   Serial.printf("# duration_s: %.1f\n", sequenceTotalS());
   Serial.println("t_us,seg,axis,servo_deg,cmd_rel_deg,pulse_us,gx_dps,gy_dps,gz_dps,ax_g,ay_g,az_g");
@@ -295,9 +358,19 @@ Res runAxis(int ax) {
   const uint32_t run_t0 = micros();
   uint32_t piece_t0 = run_t0, next_sample = run_t0;
   bool aborted = false;
+  Guard guard;
   while (piece_idx < n_pieces) {
     while (Serial.available()) { const int c = Serial.read(); if (c == 'S' || c == 's' || c == 'q' || c == 'Q') aborted = true; }
     if (aborted) break;
+    {
+      const uint32_t tg = micros();
+      const bool holding = piece_idx < n_pieces && pieces[piece_idx].kind == K_HOLD;
+      if (guardCheck(guard, holding, (tg - piece_t0) / 1000UL)) break;
+      if (guard.fresh) {
+        guard.fresh = false;
+        Serial.printf("#pwr,%lu,%.3f,%.2f,%.3f\n", (unsigned long)(tg - run_t0), guard.last_A, guard.last_V, guard.avg_A);
+      }
+    }
     const uint32_t now = micros();
     if (int32_t(now - next_sample) < 0) continue;
     next_sample += SAMPLE_US;
@@ -325,11 +398,13 @@ Res runAxis(int ax) {
   setServoDeg(1, axes[1].center_deg);
   delay(300);
   pwmRelease();
-  Serial.printf("# END rows=%lu reason=%s\n", (unsigned long)rows, aborted ? "abort" : "done");
+  Serial.printf("# END rows=%lu reason=%s\n", (unsigned long)rows, guard.why ? "current" : aborted ? "abort" : "done");
   char name[16];
   snprintf(name, sizeof name, "tvc_run_%s", axes[ax].name);
-  proto::test(name, !aborted, "%lu Zeilen, A %.1f Grad, %lu Hz Puls, Mitte %.2f, externe IMU %s", (unsigned long)rows, A,
-              (unsigned long)frame_hz, axes[ax].center_deg, ext_ok ? "ok" : "FEHLT");
+  if (guard.why) { guardReport(name, guard); return Res::FEHL; }
+  proto::test(name, !aborted, "%lu Zeilen, A %.1f Grad, %lu Hz Puls, Mitte %.2f, externe IMU %s, Strom Spitze %.0f mA, "
+              "Halten bis %.0f mA, Mittel zuletzt %.0f mA", (unsigned long)rows, A, (unsigned long)frame_hz, axes[ax].center_deg,
+              ext_ok ? "ok" : "FEHLT", guard.peak_A * 1000, guard.hold_peak_A * 1000, guard.avg_A * 1000);
   return aborted ? Res::SKIP : Res::OK;
 }
 
@@ -346,6 +421,7 @@ void tvcHelp() {
   proto::comment("  tvc run Y|P|B            Folge auf Yaw, Pitch oder beide fahren (S bricht ab)");
   proto::comment("  tvc amp <deg> | tvc frame <hz> | tvc center <y> <p> | tvc window Y|P <min> <max>");
   proto::comment("  tvc move Y|P <deg> | tvc volt <V> | tvc note <text>");
+  proto::comment("  tvc guard <halten_A> <mittel_A>   Stromwächter für move/run (Standard 0,6 / 1,5 A)");
 }
 
 // a1 = Unterbefehl, a2 = erstes Wort danach, rest = alles hinter dem Unterbefehl (a2 eingeschlossen)
@@ -362,16 +438,34 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
     proto::info("Amplitude %s%.1f, Pulsrate %lu Hz, Servospannung %.2f V, Dauer je Achse %.0f s, Notiz: %s",
                 amplitude_deg > 0 ? "" : "auto ", amplitude_deg > 0 ? amplitude_deg : defaultAmplitude(0), (unsigned long)frame_hz,
                 servo_volt, sequenceTotalS(), note);
+    if (st.ina) {
+      PowerSample s;
+      ina.read(s);
+      proto::info("Stromwächter: Halten %.0f mA, Mittel %.0f mA; jetzt %.0f mA bei %.2f V", guard_hold_A * 1000, guard_avg_A * 1000,
+                  (s.current_A - calib.ina_offset_a) * calib.ina_gain * 1000, s.bus_V);
+    } else {
+      proto::info("Stromwächter: INA239 nicht bereit, tvc move und tvc run sind gesperrt");
+    }
     return Res::OK;
   }
   if (!strcmp(a1, "imu")) {
     ext_ok = extSetup();
-    if (ext_ok) proto::test("tvc_ext_imu", true, "%s an J_QWIIC (0x%02X), +-500 dps, +-4 g, DLPF %.0f Hz", ext_name,
+    if (ext_ok) proto::test("tvc_ext_imu", true, "%s an J_QWIIC (0x%02X), +-2000 dps, +-16 g, DLPF %.0f Hz", ext_name,
                             ext_kind == EXT_MPU ? mpu_addr : 0x68, ext_dlpf_hz);
     else proto::test("tvc_ext_imu", false, "weder ICM-20948 noch MPU-6050/9250 an Wire (J_QWIIC: GND, 3V3, SDA, SCL; 0x68/0x69)");
     return ext_ok ? Res::OK : Res::FEHL;
   }
   if (!strcmp(a1, "zero")) { zeroGyros(); return Res::OK; }
+  if (!strcmp(a1, "guard")) {
+    float h = 0, m = 0;
+    if (!rest || sscanf(rest, "%f %f", &h, &m) != 2 || h < 0.1f || m < 0.1f || h > 5.0f || m > 5.0f) {
+      proto::info("guard <halten_A> <mittel_A>, je 0,1..5 A (jetzt %.2f / %.2f A)", guard_hold_A, guard_avg_A);
+      return Res::FEHL;
+    }
+    guard_hold_A = h; guard_avg_A = m;
+    proto::info("Stromwächter: Halten %.0f mA, Mittel %.0f mA (gilt bis zum Neustart)", h * 1000, m * 1000);
+    return Res::OK;
+  }
   if (!strcmp(a1, "amp"))  { amplitude_deg = a2 ? strtof(a2, nullptr) : 0; proto::info("amplitude_deg %.2f", amplitude_deg); return Res::OK; }
   if (!strcmp(a1, "volt")) { servo_volt = a2 ? strtof(a2, nullptr) : 0; proto::info("servo_volt %.2f", servo_volt); return Res::OK; }
   if (!strcmp(a1, "note")) { strncpy(note, rest ? rest : "", sizeof note - 1); note[sizeof note - 1] = 0; proto::info("note %s", note); return Res::OK; }
@@ -389,9 +483,9 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   if (!strcmp(a1, "window")) {
     const int ax = axisIndex(a2);
     float lo = 0, hi = 0;
-    const float hard_lo = degForPulse(SERVO_TVC_HARD_MIN_US), hard_hi = degForPulse(SERVO_TVC_HARD_MAX_US);
+    const float hard_lo = degForPulse(SERVO_TVC_BENCH_MIN_US), hard_hi = degForPulse(SERVO_TVC_BENCH_MAX_US);
     if (ax < 0 || !rest || sscanf(rest, " %*c %f %f", &lo, &hi) != 2 || lo >= hi || lo < hard_lo || hi > hard_hi) {
-      proto::info("window Y|P <min> <max>, innerhalb %.1f..%.1f (harte Grenze %d..%d us)", hard_lo, hard_hi, SERVO_TVC_HARD_MIN_US, SERVO_TVC_HARD_MAX_US);
+      proto::info("window Y|P <min> <max>, innerhalb %.1f..%.1f (harte Grenze %d..%d us)", hard_lo, hard_hi, SERVO_TVC_BENCH_MIN_US, SERVO_TVC_BENCH_MAX_US);
       return Res::FEHL;
     }
     axes[ax].min_deg = lo; axes[ax].max_deg = hi;
@@ -402,17 +496,29 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
     float deg = 0;
     if (ax < 0 || !rest || sscanf(rest, " %*c %f", &deg) != 1) { proto::info("move Y|P <deg>"); return Res::FEHL; }
     if (!have2S()) { proto::test("tvc_move", Res::SKIP, "2S nicht versorgt"); return Res::SKIP; }
+    if (!st.ina) { proto::test("tvc_move", Res::FEHL, "INA239 nicht bereit, ohne Stromwächter keine Bewegung (fit ina on, dann ina)"); return Res::FEHL; }
     pwmSetup();
     const float set = setServoDeg(ax, deg);
-    proto::info("%s auf %.2f Grad (%.0f us), 3 s halten", axes[ax].name, set, pulseForDeg(set));
-    delay(3000);
+    proto::info("%s auf %.2f Grad (%.0f us), 3 s halten, Stromwächter Halten %.0f mA", axes[ax].name, set, pulseForDeg(set),
+                guard_hold_A * 1000);
+    Guard g;
+    const uint32_t t0 = millis();
+    bool tripped = false;
+    while (millis() - t0 < 3000 && !(tripped = guardCheck(g, true, millis() - t0))) {}
+    setServoDeg(0, axes[0].center_deg);
+    setServoDeg(1, axes[1].center_deg);
+    delay(300);
     pwmRelease();
+    if (tripped) { guardReport("tvc_move", g); return Res::FEHL; }
+    proto::test("tvc_move", true, "%s %.2f Grad: Strom Spitze %.0f mA, Halten bis %.0f mA (Grenze %.0f), danach zurück auf Mitte",
+                axes[ax].name, set, g.peak_A * 1000, g.hold_peak_A * 1000, guard_hold_A * 1000);
     return Res::OK;
   }
   if (!strcmp(a1, "run")) {
     const char sel = a2 ? toupper(a2[0]) : 'Y';
     if (sel != 'Y' && sel != 'P' && sel != 'B') { proto::info("run Y|P|B"); return Res::FEHL; }
     if (!have2S()) { proto::test("tvc_run", Res::SKIP, "2S nicht versorgt, VSERVO fehlt"); return Res::SKIP; }
+    if (!st.ina) { proto::test("tvc_run", Res::FEHL, "INA239 nicht bereit, ohne Stromwächter kein Lauf (fit ina on, dann ina)"); return Res::FEHL; }
     if (!ext_ok) { ext_ok = extSetup(); if (!ext_ok) proto::info("WARNUNG: keine externe IMU, Lauf zeichnet nur Kommando und Rumpf auf"); }
     zeroGyros();
     Res r = Res::OK;

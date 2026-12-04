@@ -54,7 +54,7 @@ Die Platine braucht den 1S-Zweig (siehe `Tischtest_revB1.md` §2); Servos, Motor
 | **Live** | Beschleunigung, Drehrate, Magnetfeld und Höhe als Verlauf über 20 s (25, 50 oder 100 Hz), Akkus, ARM, Pyro-Durchgang, Strom, Druck, Temperatur, Feuchte, Lage als 3D-Ansicht. Umschaltbar zwischen „kalibriert, Körperachsen“ und „roh, Chip-Achsen“. „Aufzeichnen“ schreibt die Rohdaten als CSV. |
 | **Prüfungen** | Ein Knopf je Prüfung der Testkonsole, Ergebnistabelle (in Ordnung, Fehler, übersprungen, nicht bestückt), Bestückungsliste zum Umschalten, Bericht als Markdown und JSON wie `bench_test.py`. |
 | **Kalibrierung** | Je Sensor ein Schritt mit Erklärung, Start und aktuellen Werten; unten Speichern, Laden, Standardwerte, Löschen. |
-| **Aktoren** | Servos (Mitte, Grenzen, Durchlauf, µs, Trimmen), Rollmotor, Pyrokanäle. |
+| **Aktoren** | Servos (Mitte, Grenzen, Durchlauf, µs, Trimmen), Testmodus „Platine steuert Servos“ (`follow`), Rollmotor, Pyrokanäle. |
 | **Konsole** | Alle Zeilen der Testkonsole und eine Befehlszeile. |
 
 Rückfragen der Firmware (`WAIT`, `ASK`, `CONFIRM`) erscheinen als Dialog. Pyro zündet nur, wenn die
@@ -104,14 +104,24 @@ Hintergrund der Verfahren:
   ![Magnetometer-Fit mit 1,2 gauss Versatz im Simulator](../../../docs/img/werkbank_mag_fit_versatz.jpg)
 - **Gyro-Skala**: der Kalibrierblock speichert keinen Skalenfaktor. Die Prüfung zeigt, ob einer
   nötig wäre.
-- **Servos trimmen** (`cal servo n [mA]`, `Calib.cpp`): du fährst den Servo in Schritten von 1 bis
-  50 µs oder auf einen Wert; jede Bewegung läuft als Rampe mit 100 µs/s. Mitte, min und max setzt du
+- **Platine steuert Servos** (`follow [us_pro_grad] [swap]`, `Follow.cpp`): Testmodus, kein Regler.
+  Die Lage beim Start ist Null; Kippen um Körper-x stellt Yaw, um Körper-y Pitch (mit `cal axes`, sonst
+  Chip-Achsen), Standard 10 µs pro Grad, negativ kehrt um, `swap` tauscht x und y. Kippwinkel aus dem
+  Gyro, mit 0,5 s auf die Beschleunigung gezogen. Die Servos bleiben im getrimmten Fenster; einen
+  Stromwächter gibt es hier nicht. Stoppen mit q (Knopf „Stoppen“ oder „Abbrechen“).
+- **Servos trimmen** (`cal servo n [mA]`, `Calib.cpp`): du fährst den Servo in beliebig großen
+  Schritten (Knöpfe ±1 bis ±250 µs, Pfeiltasten) oder auf einen Wert; jede Bewegung läuft als Rampe mit
+  100 µs/s, darum ist ein großer Schritt für den Stromwächter nicht gefährlicher als viele kleine. Mitte, min und max setzt du
   selbst, min und max etwa 30–40 µs vor dem Anschlag. Der INA239 misst dabei den Strom des 2S-Zweigs.
   Liegt er länger als 80 ms mehr als die Grenze (Standard 300 mA) über dem Ruhestrom, hält der Servo an
   und fährt 30 µs zurück; drückt er danach im Stand noch einmal, wird er losgelassen. Fällt 2S unter
   6 V (etwa an einem Vorwiderstand), lässt die Firmware beide Servos los und bricht ab. Bei Yaw und
   Pitch hält die andere Achse ihre Mitte, weil die Anschläge des Schubstangen-Kardans von ihr abhängen.
-  Harte Grenze für Yaw und Pitch: 1000–2000 µs (`Config.h`, `SERVO_TVC_HARD_*`), auch beim Trimmen.
+  Harte Grenze der Testkonsole für Yaw und Pitch: 500–2500 µs (`Config.h`, `SERVO_TVC_BENCH_*`), damit
+  sich der ganze Weg der W5652H abfahren lässt. FrSky nennt im Handbuch der Xact W5600 keine
+  Pulsgrenzen, nur den einstellbaren Weg (90°/120°/180°) und die Mitte (1500 µs oder 760 µs); wo der
+  Hebel trotz größerem Puls nicht mehr weiterfährt, ist das Ende des Servos. Die Flug-Firmware bleibt
+  bei 1000–2000 µs (`SERVO_TVC_HARD_*`), bis das gemessene Fenster in `Config.h` steht.
   Der INA239 mittelt über 50 ms; der Servo fährt nach dem ersten Kontakt noch etwa 15 µs weiter.
   Ohne Labornetzteil begrenzt ein Widerstand von etwa 10 Ω / 5 W vor dem 2S-Akku zusätzlich das
   Drehmoment, falls etwas schiefgeht.

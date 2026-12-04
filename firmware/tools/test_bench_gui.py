@@ -253,8 +253,20 @@ def test_servo_trim_current_guard_stops_at_the_gimbal(client):
 def test_servo_trim_keeps_hard_limit(client):
     assert client.run("cal servo 2", answers=["2400", "b", "ok"]) == "OK"   # Pitch: Anschlag des Sims bei 1744
     client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
-    assert client.link.cal["servo_us"][1][2] <= 2000                       # nie über der harten Grenze
-    assert client.run("cal set servo_us 1 1500 900 2100") == "FEHL"
+    assert client.link.cal["servo_us"][1][2] < 1744                        # Stromwächter hat vor dem Anschlag gehalten
+    # Testkonsole: Yaw/Pitch 500..2500 us (ganzer Weg der W5652H), Fallschirm/Beine 760..2300 us
+    assert client.run("cal set servo_us 1 1500 900 2100") == "OK"
+    assert client.run("cal set servo_us 1 1500 400 2100") == "FEHL"
+    assert client.run("cal set servo_us 3 1500 700 2100") == "FEHL"
+
+
+def test_servo_trim_large_steps(client):
+    """Große Schritte sind erlaubt (Rampe), und der Stromwächter hält trotzdem am Anschlag."""
+    lo_stop, hi_stop = SIM_STOPS[0]
+    assert client.run("cal servo 1 300", answers=["+500", "q"]) == "SKIP"
+    infos = [e["text"] for e in client.events if e["type"] == "line" and e.get("kind") == "info"]
+    trips = [t for t in infos if t.startswith("INFO STROMWAECHTER")]
+    assert len(trips) == 1 and hi_stop < int(trips[0].split(" bei ")[1].split()[0]) <= hi_stop + 15
 
 
 def test_cal_set_validates(client):
@@ -410,3 +422,20 @@ def test_acc_pose_texts_match_firmware_sim_and_sketches():
     names = re.findall(r"^  \['(\w+)', '", re.search(r"const ACC_POSES = \[(.*?)\n\];", js, re.S).group(1), re.M)
     assert names == ["oben", "unten", "funk", "summer", "spitzeab", "spitzeauf"]
     assert "Funkmodul" in pos_fw[2] and "Summer" in pos_fw[3] and "nach unten" in pos_fw[4] and "nach oben" in pos_fw[5]
+
+
+def test_follow_tilting_moves_servos(client):
+    """Testmodus follow: Kippen der (simulierten) Platine stellt Yaw und Pitch im Fenster, q beendet."""
+    client.link.set_sim_motion("wackeln")
+    client.link.send_command("follow 20")
+    lines = []
+    for _ in range(8):
+        ev = client.wait(lambda e: e["type"] == "line" and e["text"].startswith("INFO follow x"))
+        lines.append(ev["text"])
+    client.link.abort()
+    client.wait(lambda e: e["type"] == "done" and e["cmd"] == "follow 20")
+    yaw = {int(t.split("yaw ")[1].split()[0]) for t in lines}
+    assert len(yaw) > 1                                                    # Servo bewegt sich mit
+    lo, hi = 1359, 1744                                                    # Fenster aus Config.h (nicht getrimmt)
+    assert all(lo <= int(t.split("pitch ")[1].split()[0]) <= hi for t in lines)
+    assert any(e["type"] == "test" and e["name"] == "follow" and e["result"] == "OK" for e in client.events)

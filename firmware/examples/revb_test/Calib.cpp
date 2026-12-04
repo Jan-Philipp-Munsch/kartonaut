@@ -2,6 +2,7 @@
 #include "Board.h"
 #include "EllipsoidFit.h"
 #include "AxisFit.h"
+#include "Config.h"      // SERVO_TVC_BENCH_*
 #include <math.h>
 
 using namespace board;
@@ -319,8 +320,9 @@ Res calIna() {
 }
 
 // ---------------------------------------------------------------- Servo trimmen mit Stromwächter
-// "cal servo <n> [grenze_mA]": der Servo fährt nur auf Befehl und in kleinen Schritten, Mitte und
-// Grenzen setzt der Mensch. Der INA239 (Strom des ganzen 2S-Zweigs) ist die zusätzliche Sicherung:
+// "cal servo <n> [grenze_mA]": der Servo fährt nur auf Befehl, Mitte und Grenzen setzt der Mensch.
+// Schritte dürfen beliebig groß sein (bis über den ganzen Bereich), weil jede Bewegung als Rampe läuft.
+// Der INA239 (Strom des ganzen 2S-Zweigs) ist die zusätzliche Sicherung:
 // steigt der Strom länger als TRIM_TRIP_MS um mehr als die Grenze über den Ruhestrom, hält der Servo
 // an und fährt TRIM_BACKOFF_US zurück. Drückt er danach noch, wird er losgelassen (ohne Puls).
 // Jede Bewegung läuft als Rampe (TRIM_RATE_US_S), damit der Wächter rechtzeitig sieht, wenn der
@@ -332,7 +334,7 @@ static constexpr float    TRIM_RATE_US_S   = 100.0f;   // Rampe, etwa 10 Servo-G
 static constexpr int      TRIM_BACKOFF_US  = 30;
 static constexpr uint32_t TRIM_TRIP_MS     = 80;
 static constexpr uint32_t TRIM_CHECK_MS    = 20;
-static constexpr int      TRIM_STEP_MAX_US = 50;       // größter relativer Schritt je Befehl
+static constexpr int      TRIM_STEP_MAX_US = SERVO_TVC_BENCH_MAX_US - SERVO_TVC_BENCH_MIN_US;   // größter relativer Schritt
 static constexpr float    TRIM_TRIP_DEF_A  = 0.30f;
 
 struct CurrentGuard {
@@ -597,7 +599,7 @@ Res calSet(const char* args) {
     int lo = 0, hi = 0;
     const int ch = n == 4 ? int(v[0]) - 1 : -1;
     if (ch >= 0 && ch <= 3) servoHardLimitsUs(ch, lo, hi);
-    if (ch < 0 || ch > 3 || !inRange(v + 1, 3, float(lo), float(hi)) || v[2] > v[1] || v[1] > v[3]) err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 1000..2000)";
+    if (ch < 0 || ch > 3 || !inRange(v + 1, 3, float(lo), float(hi)) || v[2] > v[1] || v[1] > v[3]) err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 500..2500, sonst 760..2300)";
     else { d.servo_center_us[ch] = uint16_t(v[1]); d.servo_min_us[ch] = uint16_t(v[2]); d.servo_max_us[ch] = uint16_t(v[3]); d.valid |= cal::SERVO; }
   } else if (!strcmp(name, "valid")) {
     if (n != 1 || v[0] != int(v[0]) || v[0] < 0 || v[0] > 255) err = "Bitmaske 0..255 (GYRO 1 ACC 2 MAG 4 AXES 8 BARO 16 ADC 32 INA 64 SERVO 128)";

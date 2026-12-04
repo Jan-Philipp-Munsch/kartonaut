@@ -134,10 +134,14 @@ class IdentRun:
         hz = hz or float(self.meta.get("sample_hz", round(1 / self.dt)))
         tn = np.arange(self.t[0], self.t[-1], 1.0 / hz)
         idx = np.searchsorted(self.t, tn, side="right") - 1
+        # Zeilen, in denen das Lesen der externen IMU gescheitert ist, schreibt revb_test als nan
+        # (E02: einzelne I²C-Fehler über Dupont-Kabel); über sie wird aus den Nachbarn interpoliert.
+        ok = np.all(np.isfinite(self.gyro), axis=1) & np.all(np.isfinite(self.acc), axis=1)
+        to, go, ao = self.t[ok], self.gyro[ok], self.acc[ok]
         return IdentRun(
             meta=self.meta, t=tn, seg=self.seg[idx], servo_deg=self.servo_deg[idx], cmd=self.cmd[idx],
-            gyro=np.column_stack([np.interp(tn, self.t, self.gyro[:, k]) for k in range(3)]),
-            acc=np.column_stack([np.interp(tn, self.t, self.acc[:, k]) for k in range(3)]),
+            gyro=np.column_stack([np.interp(tn, to, go[:, k]) for k in range(3)]),
+            acc=np.column_stack([np.interp(tn, to, ao[:, k]) for k in range(3)]),
             axis=self.axis, source=self.source)
 
 

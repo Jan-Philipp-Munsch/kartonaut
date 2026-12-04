@@ -128,6 +128,8 @@ neueren Chips:
   aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
+  Klammern fürs CO₂-Modul am Spant, Drucklage des Schlittens (mit Stützen vom Bett), Vorschlag Schalterbrett.
 
 **Als Nächstes**
 
@@ -139,10 +141,12 @@ neueren Chips:
    anderes die Servos weit bewegt; die Werte in `Config.h` sind noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
-2. Proberinge Ø 72,4 / 72,6 / 72,8 drucken (die ersten drei waren zu klein, `cad/proberinge.py`), passendes
-   Maß ins CAD, dann die vier Druckteile (Schlitten mit Spant, untere Scheibe, Schalterbrett, Schraubring)
-   drucken und wiegen, Rakete nach der [Explosionszeichnung](docs/img/bauanleitung/explosion.png)
-   zusammenbauen, Schwerpunkt austarieren.
+2. Zwei Proberinge nach bestem Tipp drucken, Zapfen Ø 72,6 und Kuppler Ø 70,3 (die ersten drei waren zu
+   klein, `cad/proberinge.py`), passende Maße ins CAD, dann die Druckteile drucken und wiegen: Schlitten mit
+   Spant (seit 04.12. mit Klammern fürs CO₂-Modul; Zapfen C aufs Bett, **Stützen nur vom Bett**,
+   [Bild](docs/img/cad/schlitten_drucklage.png)), untere Scheibe, Schraubring. Das Schalterbrett kommt als
+   Lochraster mit stehenden Bauteilen in einen Rastrahmen, sobald die Teile gekauft und gemessen sind. Dann Rakete nach der
+   [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.

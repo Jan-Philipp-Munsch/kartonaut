@@ -149,6 +149,13 @@ ARM_SCREW_SWITCH = dict(phi=270.0, v=70.0, d=3.0)   # Schraubschalter für ARM (
 
 # --------------------------------------------------------------------------- Rohr C: Bergung
 CO2 = dict(l=65.0, d=18.0, h=24.0, m_aufbau=10.0, m_kapsel=25.0, gas_l=2.0)   # [Jan] Aufbau 10 g, 2 l; Kapsel 8 g CO₂ 18 × 65 [Annahme] liegt quer
+# Stand 2e (04.12.2026, Jan): das CO₂-Modul hat außen Ø 13 und ist "ein paar cm" lang. Es liegt quer (entlang x) direkt
+# auf dem Spant im Zapfen C und rastet in zwei C-Klammern, die mit dem Schlitten gedruckt werden (keine Schrauben, kein
+# Loch im Druckschott). Öffnung oben ±50° (Sehne 10,3 < 13): eindrücken, zum Lösen die Arme aufbiegen. Oberkante der
+# Arme 1,9 mm unter dem Rand von Zapfen C, so stört nichts beim Druck (Zapfen C liegt auf dem Bett). Der Raum, den CO2
+# oben für Kapsel und Servo freihält, bleibt als Reserve stehen; Rohr C und Schirm ändern sich nicht.
+CO2_MOD = dict(d=13.0, l=50.0, y=8.0, gap=0.2, wall=1.6, base=1.2, open_deg=50.0, clip_x=(-16.0, 16.0), clip_w=6.0)
+#   l = 50 [Annahme, nachmessen]: die Klammern bei x = ±16 halten Module von etwa 40 bis 65 mm Länge
 CHUTE = dict(d=70.0, l=100.0)        # [Jan] gepackt
 CORD_BAY = 0.0                        # Stand 2b: Schnur liegt im Spitzen-Kuppler
 NOSE_COUPLER_L = 75.0                 # [Jan] Spitze außen bündig mit dem Rohr, innen passt der Kuppler: zweiter halber Kuppler

@@ -138,6 +138,10 @@ Zuschnitt: ein Rohr bleibt 500, das zweite wird auf 200 (bzw. 175) gekürzt.
 
 ### Luken im Flugcomputer-Kuppler (Erstflug)
 
+> **Überholt** seit der Modulbauweise (22.10.2026, nächster Abschnitt): Dieser Abschnitt beschreibt den alten
+> Flugcomputer-Kuppler mit acht M2-Gewindestangen. Die gebaute Rakete hat **keine Gewindestangen**; der gedruckte
+> Schlitten mit Spant trägt Platine und Akkus allein, und das Schalterbrett sitzt auf zwei Säulen am Schlitten.
+
 | Luke A, +y, Bestückungsseite | Luke B, −y, Schalterbrett |
 |---|---|
 | ![](../docs/img/cad/hatches_a_iso.png) | ![](../docs/img/cad/hatches_b_iso.png) |
@@ -182,7 +186,11 @@ Ring-Stack, kein Rollmotor, CO₂-Ausstoß, Schirm im Rohr C, Spitze über den z
 `modular_params.py` (Stand 2b): Rohr A 125 + B 176 + C 195, Gesamtlänge 731 mm; Kuppler J1 75 mm in B verklebt mit
 Schraubring, Schlitten mit Spant (Band Ø 75 zwischen B und C), alle Radialschrauben bei 0°/90°/180°/270° (Rohr C 45°
 versetzt), Rampenführungen bei 45°/135°/250° zwischen Schrauben und Servofenstern (207°/336° laut Druckdatei).
-Grundlage der Bauanleitung `docs/Bauanleitung_Kartonaut1.md`. Das Massenbudget dazu rechnet `mass_stand2b.py`:
+Grundlage der Bauanleitung `docs/Bauanleitung_Kartonaut1.md`. **Stand 2e (04.12.2026):** zwei C-Klammern für das
+CO₂-Modul (Ø 13, `CO2_MOD`) oben auf dem Spant im Zapfen C, mit dem Schlitten gedruckt (+1 g, Bild
+`docs/img/cad/co2_klammern.png`). Drucklage des Schlittens: Zapfen C auf dem Bett, Stützen nur vom Bett; geprüft mit
+`python cad/tools/druckbarkeit.py` (Bett- und Überhangfläche je Lage für alle Druckteile, Bild
+`docs/img/cad/schlitten_drucklage.png`). Proberinge: `python cad/proberinge.py` (Zapfen und Kuppler). Das Massenbudget dazu rechnet `mass_stand2b.py`:
 **704 g** beim Start (Druckteile Stand 2d: Leichtbau vom 23.10., GPS-Halter NEO-6M und Zapfenfenster vom 27.10.), Schwerpunkt 260 mm, Hebelarm Kardan–Schwerpunkt 218 mm (Kardanpunkt 41,5 mm, seit 04.12.2026; vorher 190 mm mit falschem Kardanpunkt 69,5),
 Ixx = 0,021, Izz = 0,00047 kg·m², dazu eine Hebeltabelle bis 593 g
 (`mass_stand2b.md`; die Überschlagsrechnung in `modular.py` kommt ohne LoRa-Wendel, CO₂-Servo und Schalterbrett-Teile

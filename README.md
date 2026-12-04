@@ -97,11 +97,6 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   bridge of the ground station designed in parametric CAD.
 - CI on GitHub Actions for firmware (58 native tests), simulation, Werkbank and pin check against the
   board.
-
-**In review**
-
-- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): gimbal rechecked, pivot at 41.5 mm,
-  lever arm 218 mm, stops compared with the K-9 Gen 2 with pictures (this state).
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[navigation and pinpoint landing](#sensor-fusion-state-estimation-and-navigation)**
   (15 Nov): simulation of the whole flight with wind, aerodynamics, GPS, magnetometer, camera and navigation
   filter; requirements for throttle, control and sensors derived, simulation only. Plus
@@ -123,10 +118,13 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   Werkbank now shows a sketch of the board in that orientation, and the texts name edges you can
   recognise (radio module, buzzer, Spitze with the Teensy USB). The old text put the Teensy USB on a
   long edge, but it sits on the short edge; see [the six orientations](docs/img/werkbank_lagen_cal_acc.jpg).
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
-  pyro 1, triggered by an authenticated radio command from a laptop.
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): test rings for spigot and coupler, clips for
   the CO₂ module on the bulkhead, print orientation of the sled (supports from the build plate), switch panel proposal.
+
+**In review**
+
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
+  pyro 1, triggered by an authenticated radio command from a laptop.
 
 **Next**
 

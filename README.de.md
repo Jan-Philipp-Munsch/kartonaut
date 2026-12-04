@@ -100,11 +100,6 @@ neueren Chips:
   Funkbrücke der Bodenstation in parametrischem CAD.
 - CI auf GitHub Actions für Firmware (58 native Tests), Simulation, Werkbank und Pin-Abgleich mit der
   Platine.
-
-**Wartet auf Review und Merge**
-
-- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): Kardan nachgerechnet, Kardanpunkt 41,5 mm,
-  Hebelarm 218 mm, Anschläge gegen K-9 Gen 2 mit Bildern (dieser Stand).
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
   (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
   Anforderungen an Drossel, Regelung und Sensorik abgeleitet, nur Simulation. Dazu
@@ -126,10 +121,13 @@ neueren Chips:
   jetzt eine Skizze der Platine in dieser Lage, und die Texte nennen Kanten, die man erkennt (Funkmodul,
   Summer, Spitze mit dem Teensy-USB). Der alte Text legte den Teensy-USB auf eine lange Kante; er sitzt
   aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
-  ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
   Klammern fürs CO₂-Modul am Spant, Drucklage des Schlittens (mit Stützen vom Bett), Vorschlag Schalterbrett.
+
+**Wartet auf Review und Merge**
+
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
+  ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
 **Als Nächstes**
 

@@ -164,6 +164,7 @@ Platine von JLCPCB bestückt geliefert (Auftrag W2026102623077325, 106 Teile, Li
 | U6 INA239, J11 GH-4 | am 30.11. eingelötet (Foto); im Test `fit ina on` setzen | 05.11.2026, Foto 21.11. |
 | U10 LoRa E22 | **eingelötet** (vor den Teensy-Leisten, Foto 21.11.). **Achtung:** rechte Padreihe (Pins 1–8, 11–13: NRST und GND) liegt 0,2 mm vor dem Lötring der linken Teensy-Leiste, Modulkante 0,7 mm vor dem Leistenkörper; vor dem Einlöten der Leisten vorverzinnen, später Heißluft (Lötanleitung Stufe 3/6). Antenne an die IPEX-Buchse über Pigtail, ANT-Pad bleibt offen (`docs/Bauanleitung_LoRa_Antenne.md`) | Layout, 05.11.2026 |
 | Teensy-Buchsenleisten A1 | gelötet (Foto 30.11.); vor dem Stecken Brücken E22-Pads ↔ Leisten-Lötringe messen | Jan, 30.11.2026 |
+| Teensy: Brücke VIN–VUSB | **getrennt** (abweichend von Hinweis B11 im Platinen-README, dort „bleibt geschlossen“). Folge: USB versorgt den Teensy nicht, er läuft nur über den 1S-Zweig (5V_SYS → D1 → VIN); USB liefert nur Daten. Für jeden Test 1S anschließen, auch fürs Servo-Trimmen | Jan, 04.12.2026 |
 | Stufen 1–6 der Lötanleitung | `[?]` je Stufe mit Messwerten (5V_SYS, 3V3_RF, 3V3_EXP, VBAT_PROT, VSERVO, Ströme) | |
 | Kalibrierung (`cal ...`, `cal save`) | `[?]` gyro, acc, mag, axes, baro | |
 

@@ -42,6 +42,8 @@ und `SERVO_*_GAIN/OFFSET` für `Config.h`.
 4. **Servos** an J_SERVO1 (Yaw) und J_SERVO2 (Pitch). Beim ersten Mal nur 1S einschalten, dann 2S
    über den Vorwiderstand: ein falsch gepoltes Servo zieht sofort Strom, der Widerstand begrenzt ihn
    auf unter 1 A. Stecker vorher prüfen: Pin 1 Signal, 2 VSERVO, 3 GND_PWR.
+   Lage der Pins auf der Platine: [Foto](../img/foto/2026-12-04_mainboard_revB1_servostecker.jpg)
+   (so wie das Foto liegt: rechts Signal, Mitte Plus, links Minus).
 5. **Platine** am Rumpf befestigen, wenn der Rumpf vorhanden ist (so misst die Platinen-IMU die
    Rumpfbewegung während der Servoläufe); sonst neben dem Aufbau auf dem Tisch, nicht lose.
 6. USB zum PC. `pio device monitor` oder gleich das Aufnahmeskript.

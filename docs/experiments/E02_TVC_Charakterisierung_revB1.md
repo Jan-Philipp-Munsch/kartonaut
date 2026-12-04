@@ -59,14 +59,16 @@ sind SG90-Werte und für die W5652H am neuen Kardan nicht gemessen. Am einfachst
 
 ```
 cal servo 1 300        Yaw trimmen, Stromwächter 300 mA über dem Ruhestrom
-                       Mitte anfahren und mit c setzen; in Schritten (+5, +1 ...) zum Anschlag,
+                       Mitte anfahren und mit c setzen; in Schritten (+50, +10, +1 ...) zum Anschlag,
                        bis der Kardan anliegt oder der Stromwächter auslöst; 30–40 us zurück, b = max;
                        dasselbe auf der anderen Seite, a = min; ok
 cal servo 2 300        dasselbe für Pitch (Yaw hält dabei seine Mitte)
 cal save
 ```
 
-Die Firmware fährt Yaw und Pitch nie außerhalb 1000–2000 µs. Danach den Vorwiderstand herausnehmen
+Beim Trimmen fährt `revb_test` Yaw und Pitch höchstens 500–2500 µs (FrSky nennt für die W5652H keine
+Pulsgrenzen; wo der Hebel trotz größerem Puls nicht weiterfährt, ist das Ende des Servos). Die Flug-Firmware
+bleibt bei 1000–2000 µs, bis das gemessene Fenster in `Config.h` steht. Danach den Vorwiderstand herausnehmen
 und den Akku direkt anschließen.
 
 ```

@@ -61,15 +61,17 @@ Piece pieces[MAX_PIECES];
 int   n_pieces = 0;
 
 // ----- Servo als 16-Bit-PWM (feiner als die Servo-Bibliothek, wie in E01) -----
-float pulseForDeg(float deg) {
-  deg = constrain(deg, 0.0f, 180.0f);
-  return SERVO_PULSE_MIN_US + (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) * deg / 180.0f;
-}
+// Servo-Grad wie in Config.h (0..180 auf SERVO_PULSE_MIN/MAX_US), hier aber über 0..180 hinaus bis zur
+// harten Grenze der Testkonsole (SERVO_TVC_BENCH_*), damit ein am Kardan getrimmtes Fenster ganz gilt
 float degForPulse(float us) {
   return (us - SERVO_PULSE_MIN_US) * 180.0f / (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US);
 }
+float pulseForDeg(float deg) {
+  deg = constrain(deg, degForPulse(SERVO_TVC_BENCH_MIN_US), degForPulse(SERVO_TVC_BENCH_MAX_US));
+  return SERVO_PULSE_MIN_US + (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) * deg / 180.0f;
+}
 void writePulse(uint8_t pin, float us) {
-  us = constrain(us, float(SERVO_TVC_HARD_MIN_US), float(SERVO_TVC_HARD_MAX_US));   // nur TVC-Pins laufen hier
+  us = constrain(us, float(SERVO_TVC_BENCH_MIN_US), float(SERVO_TVC_BENCH_MAX_US));   // nur TVC-Pins laufen hier
   const float period_us = 1e6f / frame_hz;
   const uint32_t maxval = (1UL << PWM_BITS) - 1;
   uint32_t v = uint32_t(lroundf(us / period_us * maxval));
@@ -389,9 +391,9 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   if (!strcmp(a1, "window")) {
     const int ax = axisIndex(a2);
     float lo = 0, hi = 0;
-    const float hard_lo = degForPulse(SERVO_TVC_HARD_MIN_US), hard_hi = degForPulse(SERVO_TVC_HARD_MAX_US);
+    const float hard_lo = degForPulse(SERVO_TVC_BENCH_MIN_US), hard_hi = degForPulse(SERVO_TVC_BENCH_MAX_US);
     if (ax < 0 || !rest || sscanf(rest, " %*c %f %f", &lo, &hi) != 2 || lo >= hi || lo < hard_lo || hi > hard_hi) {
-      proto::info("window Y|P <min> <max>, innerhalb %.1f..%.1f (harte Grenze %d..%d us)", hard_lo, hard_hi, SERVO_TVC_HARD_MIN_US, SERVO_TVC_HARD_MAX_US);
+      proto::info("window Y|P <min> <max>, innerhalb %.1f..%.1f (harte Grenze %d..%d us)", hard_lo, hard_hi, SERVO_TVC_BENCH_MIN_US, SERVO_TVC_BENCH_MAX_US);
       return Res::FEHL;
     }
     axes[ax].min_deg = lo; axes[ax].max_deg = hi;

@@ -33,7 +33,7 @@ SIM_TRUTH = {
 FIT_NAMES = ["imu", "baro", "baro2", "ina", "mag", "sht", "adxl", "lora", "gps"]
 SERVO_NAMES = ["yaw", "pitch", "chute", "legs"]
 SERVO_LIMITS = [(1359, 1744), (1273, 1658), (760, 2300), (760, 2300)]    # Fenster aus Config.h in µs
-SERVO_HARD = [(1000, 2000), (1000, 2000), (760, 2300), (760, 2300)]       # harte Grenze (Config.h SERVO_TVC_HARD_*)
+SERVO_HARD = [(500, 2500), (500, 2500), (760, 2300), (760, 2300)]         # harte Grenze der Testkonsole (Config.h SERVO_TVC_BENCH_*)
 SIM_STOPS = {0: (1262, 1781), 1: (1228, 1744)}       # mechanische Anschläge des simulierten Kardans in µs
 SIM_I_REST_A = 0.0124                                 # Ruhestrom des 2S-Zweigs
 SIM_I_PER_US_A = 0.03                                 # zusätzlicher Strom je µs hinter dem Anschlag
@@ -812,7 +812,7 @@ class SimBoard:
         other = 1 - i if i in (0, 1) else None
         if other is not None:
             self.servo_us[other] = self.cal["servo_us"][other][0]
-        self._info(f"Servo {i + 1} trimmen, harte Grenze {lo}..{hi} us, Rampe 100 us/s. Befehle: +N -N (1..50 us), + - (10), ++ -- (50), "
+        self._info(f"Servo {i + 1} trimmen, harte Grenze {lo}..{hi} us, Rampe 100 us/s. Befehle: +N -N (1..2000 us), + - (10), ++ -- (50), "
                    "<zahl> = anfahren, c = Mitte, a = min, b = max, r = Ruhestrom neu, i <mA> = Grenze, ok, q")
         if other is not None:
             self._info(f"Servo {other + 1} hält seine Mitte (Anschläge hängen von der anderen Achse ab)")
@@ -856,7 +856,7 @@ class SimBoard:
             elif line in ("+", "-"): target = us + (10 if line == "+" else -10)
             elif line[:1] in "+-":
                 try:
-                    d = min(max(abs(int(line[1:])), 1), 50)
+                    d = min(max(abs(int(line[1:])), 1), 2000)
                 except ValueError:
                     self._info(f"unbekannt: {line}")
                     continue
@@ -947,7 +947,7 @@ class SimBoard:
             ch = int(v[0]) - 1 if len(v) == 4 else -1
             lo, hi = SERVO_HARD[ch] if 0 <= ch <= 3 else (0, 0)
             if not 0 <= ch <= 3 or not all(lo <= x <= hi for x in v[1:]) or not v[2] <= v[1] <= v[3]:
-                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 1000..2000)"
+                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 500..2500, sonst 760..2300)"
             else:
                 c["servo_us"][ch] = [int(x) for x in v[1:]]
                 bit = 128

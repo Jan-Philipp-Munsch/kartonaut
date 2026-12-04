@@ -78,12 +78,15 @@ void beep(uint16_t ms) {
 }
 
 // Pulsgrenzen je Kanal. Zwei Stufen:
-//  - servoHardLimitsUs: äußerste Grenze, auch beim Trimmen (Anschläge suchen). TVC 1000..2000 us
-//    (±500 us um die Mitte; die W5652H sind digitale Servos mit 1500 us Mitte), sonst der Pulsbereich.
+//  - servoHardLimitsUs: äußerste Grenze, auch beim Trimmen (Anschläge suchen). TVC 500..2500 us
+//    (SERVO_TVC_BENCH_*: FrSky nennt für die W5652H keine Pulsgrenzen, der ganze Weg soll abfahrbar
+//    sein; der Stromwächter beim Trimmen schützt den Kardan), sonst der SG90-Pulsbereich 760..2300 us.
 //  - servoLimitsUs: Fenster für alle anderen Bewegungen. Für Yaw/Pitch das am Kardan gemessene
 //    Fenster aus der Kalibrierung (cal servo n), solange keins gemessen ist das Fenster aus Config.h.
 //    Config.h rechnet in SG90-Grad (0..180 auf SERVO_PULSE_MIN/MAX_US); für die W5652H ist es nicht
 //    nachgemessen, darum hat die Messung Vorrang.
+static_assert(SERVO_TVC_BENCH_MIN_US <= SERVO_PULSE_MIN_US && SERVO_TVC_BENCH_MAX_US >= SERVO_PULSE_MAX_US,
+              "attach-Bereich muss alle harten Grenzen umfassen");
 static int degToUs(float deg) {
   return int(SERVO_PULSE_MIN_US + deg / 180.0f * (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) + 0.5f);
 }
@@ -91,7 +94,7 @@ static int degToUs(float deg) {
 void servoHardLimitsUs(int i, int& lo, int& hi) {
   lo = SERVO_PULSE_MIN_US;
   hi = SERVO_PULSE_MAX_US;
-  if (i == 0 || i == 1) { lo = SERVO_TVC_HARD_MIN_US; hi = SERVO_TVC_HARD_MAX_US; }
+  if (i == 0 || i == 1) { lo = SERVO_TVC_BENCH_MIN_US; hi = SERVO_TVC_BENCH_MAX_US; }
 }
 
 bool servoMeasured(int i) {
@@ -113,7 +116,8 @@ void servoLimitsUs(int i, int& lo, int& hi) {
 static void writeClamped(int i, int us, int lo, int hi) {
   if (i < 0 || i > 3) return;
   us = constrain(us, lo, hi);
-  if (!servos[i].attached()) servos[i].attach(SERVO_PINS[i], SERVO_PULSE_MIN_US, SERVO_PULSE_MAX_US);
+  // Die Servo-Bibliothek klemmt selbst auf den attach-Bereich: so weit wie die weiteste harte Grenze
+  if (!servos[i].attached()) servos[i].attach(SERVO_PINS[i], SERVO_TVC_BENCH_MIN_US, SERVO_TVC_BENCH_MAX_US);
   servos[i].writeMicroseconds(us);
 }
 

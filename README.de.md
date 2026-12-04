@@ -126,6 +126,11 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- [Branch `claude/servo-trimmbereich`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmbereich):
+  **mehr Spielraum beim Servo-Trimmen.** Die Werkbank fährt Yaw und Pitch jetzt in beliebig großen Schritten
+  (Knöpfe bis ±250 µs) und im ganzen Bereich 500–2500 µs statt 1000–2000 µs. FrSky nennt für die W5652H keine
+  Pulsgrenzen, nur den einstellbaren Weg 90°/120°/180°; das echte Ende zeigt der Hebel. Der Stromwächter (INA239)
+  bleibt dabei, die Flug-Firmware bleibt bei 1000–2000 µs, bis das gemessene Fenster in `Config.h` steht.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 

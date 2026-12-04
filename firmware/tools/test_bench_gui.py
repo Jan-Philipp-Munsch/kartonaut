@@ -253,8 +253,20 @@ def test_servo_trim_current_guard_stops_at_the_gimbal(client):
 def test_servo_trim_keeps_hard_limit(client):
     assert client.run("cal servo 2", answers=["2400", "b", "ok"]) == "OK"   # Pitch: Anschlag des Sims bei 1744
     client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
-    assert client.link.cal["servo_us"][1][2] <= 2000                       # nie über der harten Grenze
-    assert client.run("cal set servo_us 1 1500 900 2100") == "FEHL"
+    assert client.link.cal["servo_us"][1][2] < 1744                        # Stromwächter hat vor dem Anschlag gehalten
+    # Testkonsole: Yaw/Pitch 500..2500 us (ganzer Weg der W5652H), Fallschirm/Beine 760..2300 us
+    assert client.run("cal set servo_us 1 1500 900 2100") == "OK"
+    assert client.run("cal set servo_us 1 1500 400 2100") == "FEHL"
+    assert client.run("cal set servo_us 3 1500 700 2100") == "FEHL"
+
+
+def test_servo_trim_large_steps(client):
+    """Große Schritte sind erlaubt (Rampe), und der Stromwächter hält trotzdem am Anschlag."""
+    lo_stop, hi_stop = SIM_STOPS[0]
+    assert client.run("cal servo 1 300", answers=["+500", "q"]) == "SKIP"
+    infos = [e["text"] for e in client.events if e["type"] == "line" and e.get("kind") == "info"]
+    trips = [t for t in infos if t.startswith("INFO STROMWAECHTER")]
+    assert len(trips) == 1 and hi_stop < int(trips[0].split(" bei ")[1].split()[0]) <= hi_stop + 15
 
 
 def test_cal_set_validates(client):

@@ -123,6 +123,12 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [Branch `claude/servo-trimmbereich`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmbereich):
+  **more room when trimming the servos.** The Werkbank now steps yaw and pitch by any amount (buttons up to
+  ±250 µs) across the whole 500–2500 µs range instead of 1000–2000 µs. FrSky gives no pulse limits for the
+  W5652H, only the selectable travel of 90°/120°/180°; the horn shows where the servo really ends. The
+  current guard (INA239) stays in place, and the flight firmware keeps 1000–2000 µs until the measured window
+  is in `Config.h`.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 

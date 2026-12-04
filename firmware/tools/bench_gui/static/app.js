@@ -278,7 +278,7 @@ function buildAct() {
   const names = ['Yaw', 'Pitch', 'Fallschirm', 'Beine / Drossel'];
   $('#tab-act').innerHTML = `
     <div class="grid act-grid">
-      <div class="card"><h2>Servos</h2><p class="note">Braucht den 2S-Zweig. Yaw und Pitch: nie außerhalb 1000–2000 µs. Sonst klemmt die Firmware auf das getrimmte Fenster (Kalibrierung), solange keins gemessen ist auf <code>Config.h</code>. Nach jeder Bewegung fragt sie, ob sie zu sehen war.</p>
+      <div class="card"><h2>Servos</h2><p class="note">Braucht den 2S-Zweig. Die Firmware klemmt auf das getrimmte Fenster (Kalibrierung), solange keins gemessen ist auf <code>Config.h</code>. Den ganzen Weg (Yaw und Pitch 500–2500 µs) fährst du unter Kalibrierung → Servos mit Stromwächter ab. Nach jeder Bewegung fragt sie, ob sie zu sehen war.</p>
         ${names.map((n, i) => `<div class="servo"><div><b>Servo ${i + 1}</b><br><small>${n}</small></div><div class="row">
           <button class="small" data-cmd="servo ${i + 1} center">Mitte</button><button class="small" data-cmd="servo ${i + 1} min">Min</button><button class="small" data-cmd="servo ${i + 1} max">Max</button>
           <button class="small" data-cmd="servo ${i + 1} sweep">Durchlauf</button><input type="number" id="us${i + 1}" value="1500" min="500" max="2500" step="10" aria-label="Puls in Mikrosekunden">
@@ -446,8 +446,8 @@ function calPanel(id) {
       ${run('Strommessung abgleichen', 'cal ina')}
       ${calVals([['Offset', fmt(c.ina_offset_a * 1000, 2) + ' mA'], ['Verstärkung', fmt(c.ina_gain, 4)]])}`;
     case 'servo': return `<h2>Servos</h2>
-      <p>Mitte und Grenzen je Servo in Mikrosekunden. Du fährst den Servo in Schritten von 1 bis 50 µs (Rampe 100 µs/s) und setzt Mitte, min und max dort, wo sie hingehören: min und max etwa 30–40 µs vor dem Anschlag. Der INA239 überwacht dabei den Strom: steigt er über die Grenze, hält der Servo an und fährt 30 µs zurück. Bei Yaw und Pitch hält die andere Achse ihre Mitte.</p>
-      <div class="how">Erst die Mitte, dann vorsichtig zu den Anschlägen. Yaw und Pitch bleiben dabei innerhalb 1000–2000 µs. Das getrimmte Fenster gilt danach für alle Servobefehle der Testkonsole und für <code>tvc</code>.</div>
+      <p>Mitte und Grenzen je Servo in Mikrosekunden. Du fährst den Servo in beliebig großen Schritten oder direkt auf einen Pulswert (jede Bewegung als Rampe mit 100 µs/s) und setzt Mitte, min und max dort, wo sie hingehören: min und max etwa 30–40 µs vor dem Anschlag. Der INA239 überwacht dabei den Strom: steigt er über die Grenze, hält der Servo an und fährt 30 µs zurück. Bei Yaw und Pitch hält die andere Achse ihre Mitte.</p>
+      <div class="how">Erst die Mitte, dann zu den Anschlägen. Yaw und Pitch dürfen beim Trimmen 500–2500 µs: FrSky nennt für die W5652H keine Pulsgrenzen. Wo der Hebel trotz größerem Puls nicht mehr weiterfährt, ist das Ende des Servos. Die Flug-Firmware bleibt bei 1000–2000 µs, bis das Fenster in <code>Config.h</code> steht. Das getrimmte Fenster gilt danach für alle Servobefehle der Testkonsole und für <code>tvc</code>.</div>
       <div class="row">${[1, 2, 3, 4].map((i) => `<button data-cmd="cal servo ${i} 300">Servo ${i} trimmen</button>`).join('')}</div>
       ${calVals((c.servo_us || []).map((s, i) => [`Servo ${i + 1} (${['Yaw', 'Pitch', 'Fallschirm', 'Beine'][i]})`, `Mitte ${s[0]} · ${s[1]} bis ${s[2]} µs`]))}
       <p class="note">Braucht den 2S-Zweig. Die Flug-Firmware nimmt Mitte und Grenzen bisher aus <code>Config.h</code>, nicht aus diesen Werten.</p>`;
@@ -588,6 +588,8 @@ function trimDialog(ctx) {
   const alerts = ctx.filter((l) => /^(STROMWAECHTER|WARNUNG)/.test(l));
   const intro = ctx.filter((l) => /^Servo \d (trimmen|hält)/.test(l));
   if (intro.length) trimIntro = intro;
+  const hm = trimIntro.map((l) => /harte Grenze (\d+)\.\.(\d+) us/.exec(l)).filter(Boolean).pop();
+  const hard = hm ? [+hm[1], +hm[2]] : [500, 2500];
   // Feste Reihenfolge, damit die Knöpfe nie springen: Kopf und Strombalken haben feste Höhe, Schritte und
   // Markierungen stehen immer an derselben Stelle; Meldungen und Erklärung kommen darunter.
   let head = '<div class="trim-head"><div class="trim-us">–</div></div>', meter = '<div class="trim-meter"><div class="bar"></div><small>&nbsp;</small></div>';
@@ -600,12 +602,14 @@ function trimDialog(ctx) {
       meter = `<div class="trim-meter" title="Strom über dem Ruhestrom, bezogen auf die Grenze des Stromwächters">
         <div class="bar"><span style="width:${(frac * 100).toFixed(0)}%" class="${frac > 0.6 ? 'hot' : ''}"></span></div>
         <small>Strom ${ia} mA · Ruhe ${base} mA · Spitze ${peak} mA · Wächter löst bei ${lim} mA aus</small></div>`;
-    } else meter = '<div class="trim-meter"><div class="bar off"></div><small class="crit">Ohne Stromwächter (INA239 nicht bereit). Nur in kleinen Schritten fahren.</small></div>';
+    } else if (/ohne Stromwächter/.test(ctx.filter((l) => TRIM_RE.test(l)).pop() || '')) {
+      meter = '<div class="trim-meter"><div class="bar off"></div><small class="crit">Ohne Stromwächter (INA239 nicht bereit). Nur in kleinen Schritten fahren.</small></div>';
+    } else meter = '<div class="trim-meter"><div class="bar off"></div><small>Strom nicht lesbar</small></div>';
   }
   const al = alerts.map((a) => `<div class="warnbox">${esc(a.replace(/^STROMWAECHTER/, 'Stromwächter:').replace(/^WARNUNG/, 'Warnung:'))}</div>`).join('');
-  const steps = [-50, -10, -5, -1, 1, 5, 10, 50].map((d) => `<button data-ans="${d > 0 ? '+' : ''}${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('');
+  const steps = [-250, -100, -50, -10, -1, 1, 10, 50, 100, 250].map((d) => `<button data-ans="${d > 0 ? '+' : ''}${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('');
   return `<div class="kind">Servo trimmen · Schritte setzt du, der Strom wird überwacht</div>${head}${meter}
-    <div class="row trim-steps">${steps}<span class="spacer"></span><input type="number" id="pin" placeholder="µs" min="1000" max="2000" aria-label="Puls in Mikrosekunden"><button data-ansinput>Anfahren</button></div>
+    <div class="row trim-steps">${steps}<span class="spacer"></span><input type="number" id="pin" placeholder="µs" min="${hard[0]}" max="${hard[1]}" aria-label="Puls in Mikrosekunden"><button data-ansinput>Anfahren</button></div>
     <div class="row"><button data-ans="c">Hier ist die Mitte</button><button data-ans="a">Hier ist min</button><button data-ans="b">Hier ist max</button>
       <span class="spacer"></span><button data-ans="r" title="Ruhestrom an dieser Stelle neu messen">Ruhestrom neu</button></div>
     ${al}

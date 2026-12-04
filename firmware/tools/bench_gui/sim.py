@@ -24,7 +24,7 @@ SIM_TRUTH = {
     "gyro_bias_dps": [0.312, -0.198, 0.047],
     "acc_offset_ms2": [0.12, -0.08, 0.21],
     "acc_scale": [1.004, 0.997, 1.012],
-    "mag_offset_gauss": [0.118, -0.052, 0.207],
+    "mag_offset_gauss": [0.92, -0.61, 0.44],      # größer als das Feld, wie mit Summer-Magnet und Teensy nah am Sensor
     "mag_soft_iron": [1.06, 0.03, -0.02, 0.03, 0.95, 0.01, -0.02, 0.01, 0.99],
     "imu_axis_map": [1, 0, 2], "imu_axis_sign": [1, -1, 1],     # body x = +chip y, body y = -chip x, body z = +chip z
     "field_gauss": 0.48, "inclination_deg": 66.0,
@@ -189,7 +189,7 @@ class SimBoard:
             self._p("READY")
             while self.is_open:
                 line = self._readline()
-                if line == "":
+                if line in ("", "q", "Q"):             # wie revb_test: q ohne laufenden Befehl = nur READY
                     self._p("READY")
                     continue
                 self._execute(line)

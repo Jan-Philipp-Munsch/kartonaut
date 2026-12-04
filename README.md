@@ -80,8 +80,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   pulse runs its full length, and the log keeps only 10 s of pre-roll on the pad
   ([PROJECT.md](PROJECT.md) §5, findings 24–28); this has not been checked on the board yet.
 - **Bench console** `revb_test` for the board, plus the **[Werkbank](#werkbank-the-board-on-your-pc)**:
-  a browser front end with live plots, checks and guided calibration. Tested against a simulated
-  board, not yet on the real one.
+  a browser front end with live plots, checks and guided calibration. In use on the real board since
+  4 Dec 2026: gyro, accelerometer (six positions), barometer and servos 1 and 2 are calibrated and saved
+  to EEPROM (values in [docs/BUILD.md](docs/BUILD.md) §3a, German).
 - **Soldering and measurement guide** for rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf),
   German) and a build guide for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)** (German) for the soldered board:
@@ -101,7 +102,12 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   Yaw and pitch never get a pulse outside 1000–2000 µs, and the frame rate is capped at 333 Hz (FrSky
   W5652H). The gimbal experiment [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md) (German) is
   updated to match (battery instead of a bench supply, trim first) and now also takes an MPU-6050 as the
-  IMU on the motor tube. Tested in the simulator only.
+  IMU on the motor tube. Also: the Werkbank recovers after the USB cable drops out; before, the Teensy
+  kept sending its old data stream and clicks such as "Sechs Lagen starten" were left waiting.
+  Yaw trimmed on the board (1359–1740 µs), pitch needs to be trimmed again (centre equals min).
+  The magnetometer fit (Werkbank and `cal mag`) failed whenever the hard-iron offset was larger than the
+  earth's field ("kein Ellipsoid" despite 100 % coverage); fixed, see
+  [screenshot](docs/img/werkbank_mag_fit_versatz.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -183,8 +189,8 @@ python firmware/tools/werkbank.py          # looks for the Teensy running the re
 *Trimming a servo in the simulator: at 1792 µs the servo pushes against the end stop, the current guard
 stops it and backs off to 1762 µs.*
 
-First version: tested against the simulated board (20 tests in CI), it has not run on the real board
-yet. Methods, structure and limits are in
+Tested against the simulated board (24 tests in CI) and in use on the real board since 4 Dec 2026
+(calibration of gyro, accelerometer, barometer and servos). Methods, structure and limits are in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md) (German).
 
 ## What is inside

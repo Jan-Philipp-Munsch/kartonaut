@@ -39,6 +39,25 @@ def test_fit_ellipsoid_recovers_hard_and_soft_iron():
     assert np.allclose(np.linalg.norm(corr, axis=1), r["field"], rtol=0.01)
 
 
+def test_fit_ellipsoid_with_hard_iron_larger_than_the_field():
+    # Nullpunkt außerhalb des Ellipsoids: früher kippte das Vorzeichen und der Fit meldete
+    # "kein Ellipsoid", obwohl die Abdeckung 100 % zeigte
+    soft = np.array(SIM_TRUTH["mag_soft_iron"]).reshape(3, 3)
+    for offset in ([1.0, -0.6, 0.4], [3.0, -1.5, 2.0]):
+        raw = (0.48 * _random_dirs(800, seed=4)) @ np.linalg.inv(soft).T + offset
+        r = cm.fit_ellipsoid(raw + np.random.default_rng(5).normal(scale=0.004, size=raw.shape))
+        assert r["ok"], r.get("reason")
+        assert np.allclose(r["offset"], offset, atol=0.005)
+
+
+def test_fit_ellipsoid_drops_outliers():
+    raw = 0.48 * _random_dirs(800, seed=6) + [0.9, -0.6, 0.4]
+    raw[::40] += np.random.default_rng(7).normal(scale=0.5, size=raw[::40].shape)     # 20 grobe Ausreißer
+    r = cm.fit_ellipsoid(raw)
+    assert r["ok"] and r["residual_pct"] < 2.0 and 15 <= r["dropped"] <= 40
+    assert np.allclose(r["offset"], [0.9, -0.6, 0.4], atol=0.01)
+
+
 def test_fit_ellipsoid_rejects_flat_data():
     d = _random_dirs(300)
     d[:, 2] = np.abs(d[:, 2])                      # nur die obere Halbkugel: nicht alle Oktanten
@@ -301,6 +320,45 @@ def test_old_firmware_without_stream_does_not_loop(tmp_path):
     assert "stream" in ev["text"] and not c.link.want_stream
     c.link.send_command("imu")                     # Befehle gehen weiter
     c.wait(lambda e: e["type"] == "done" and e["cmd"] == "imu")
+    c.link.disconnect()
+
+
+def _attach(c, board):
+    """BoardLink an eine Platine hängen, die schon läuft (wie nach abgerissenem Kabel oder Neustart der Werkbank)."""
+    import threading
+    c.link._reset()
+    c.link.port, c.link.port_name = board, "sim"
+    c.link.queue.extend(["status", "cal show"])
+    c.link._stop = threading.Event()
+    c.link._thread = threading.Thread(target=c.link._run, args=(c.link.port, c.link._stop), daemon=True)
+    c.link._thread.start()
+
+
+def _board_busy_with(cmd, expect):
+    """Simulierte Platine, auf der cmd noch läuft; alles, was sie bis zur Zeile expect ausgegeben hat, ist weg."""
+    board = SimBoard()
+    board.write((cmd + "\n").encode())
+    t0 = time.time()
+    while time.time() - t0 < 5:
+        raw = board.readline()
+        if raw and raw.decode().startswith(expect):
+            return board
+    raise AssertionError(f"{cmd}: keine Zeile {expect}")
+
+
+@pytest.mark.parametrize("cmd, expect", [("stream 50", "D "), ("cal acc", "WAIT Lage 1/6")])
+def test_reconnect_ends_command_left_running(tmp_path, cmd, expect):
+    # Früher schickte die Werkbank nur eine leere Zeile: ein laufender Strom endete nie, READY kam nicht,
+    # jeder Klick (z. B. "Sechs Lagen starten") blieb in der Warteschlange. Eine offene Rückfrage hätte
+    # die leere Zeile als "ja" genommen.
+    board = _board_busy_with(cmd, expect)
+    c = Client(tmp_path)
+    _attach(c, board)
+    c.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show", timeout=10)
+    assert board.cal["valid"] & cm.VALID_BITS["acc"] == 0              # cal acc wurde abgebrochen, nicht weitergeführt
+    assert not [e for e in c.events if e["type"] == "line" and e["kind"] == "error"]
+    assert c.run("cal acc") == "OK"                                    # danach läuft die Kalibrierung normal
+    assert board.cal["valid"] & cm.VALID_BITS["acc"]
     c.link.disconnect()
 
 

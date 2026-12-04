@@ -8,8 +8,13 @@ an den Teensy. Die Bedienung läuft im Browser auf dem eigenen Rechner (kein Net
 ![Live-Ansicht der Werkbank](../../../docs/img/werkbank_live.jpg)
 
 Stand 04.12.2026: erste Version, dazu Servo-Trimmen mit Stromwächter. Gegen die simulierte Platine
-getestet (20 Tests, im Browser bedient), die Firmware baut. **An der echten Platine ist noch nichts davon
-gelaufen.**
+getestet (24 Tests, im Browser bedient), die Firmware baut. **Seit 04.12.2026 an der echten Platine:**
+Gyro, Beschleunigung (sechs Lagen), Barometer und Servos kalibriert und gespeichert (`docs/BUILD.md` §3a).
+
+Beim Verbinden schickt die Werkbank `q` und wartet auf `READY`. So endet ein Befehl, der auf dem Teensy
+aus einer abgerissenen Verbindung noch läuft (`stream`, offene Rückfrage). Solange die Konsole nicht
+antwortet, steht oben „Warte auf die Konsole (READY)“, und Befehle warten in der Schlange. Hängt es dort,
+Teensy kurz stromlos machen oder `revb_test` neu flashen.
 
 ## Starten
 
@@ -80,7 +85,14 @@ Hintergrund der Verfahren:
 - **Magnetometer**: Hard-Iron verschiebt die Kugel der Messpunkte, Soft-Iron verformt sie zum
   Ellipsoid. Der Fit ist derselbe wie in `lib/calstore/EllipsoidFit.h`; die Annahmegrenzen (alle
   acht Oktanten, Residuum unter 10 %, Feld 0,15 bis 1,2 gauss) ebenfalls. Die Werte gelten nur für
-  die Umgebung der Messung, also in der fertig montierten Avionik wiederholen.
+  die Umgebung der Messung, also in der fertig montierten Avionik wiederholen. Vor dem Fit werden die
+  Punkte auf ihren Schwerpunkt geschoben und normiert: die Form „… = 1“ des Fits gilt nur, wenn der
+  Nullpunkt im Ellipsoid liegt. Bis 04.12.2026 fehlte das, und bei einem Hard-Iron-Versatz über dem
+  Erdfeld (≈ 0,5 gauss; Summer-Magnet, Teensy, Akku nah am Sensor) kam trotz voller Abdeckung „kein
+  Ellipsoid“. Am PC werden danach bis zu 20 % grobe Ausreißer verworfen und neu gefittet; die Zahl steht
+  im Ergebnis. Der Simulator hat jetzt einen Versatz von 1,2 gauss, damit das auffällt.
+
+  ![Magnetometer-Fit mit 1,2 gauss Versatz im Simulator](../../../docs/img/werkbank_mag_fit_versatz.jpg)
 - **Gyro-Skala**: der Kalibrierblock speichert keinen Skalenfaktor. Die Prüfung zeigt, ob einer
   nötig wäre.
 - **Servos trimmen** (`cal servo n [mA]`, `Calib.cpp`): du fährst den Servo in Schritten von 1 bis

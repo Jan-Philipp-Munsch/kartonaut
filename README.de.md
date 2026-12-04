@@ -84,8 +84,9 @@ neueren Chips:
   Pyro-Puls läuft die volle Länge, und das Log behält an der Rampe nur 10 s Vorlauf
   ([PROJECT.md](PROJECT.md) §5, Befunde 24–28); an der Platine ist das noch nicht geprüft.
 - **Testkonsole** `revb_test` für die Platine, dazu die **[Werkbank](#werkbank-die-platine-am-pc)**:
-  eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Gegen eine
-  simulierte Platine getestet, an der echten noch nicht.
+  eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Seit 4.12.2026
+  an der echten Platine: Gyro, Beschleunigung (sechs Lagen), Barometer und die Servos 1 und 2 sind
+  kalibriert und im EEPROM gespeichert (Werte in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **Löt- und Messanleitung** für rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf)) und
   Bauanleitung der [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)** für die fertig gelötete
@@ -105,7 +106,12 @@ neueren Chips:
   Servobefehle. Yaw und Pitch bekommen nirgends einen Puls außerhalb 1000–2000 µs, die Pulsrate ist auf
   333 Hz begrenzt (FrSky W5652H). Der Kardan-Versuch [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md)
   ist darauf angepasst (Akku statt Labornetzteil, zuerst trimmen) und nimmt als IMU am Motorrohr jetzt
-  auch einen MPU-6050. Nur im Simulator getestet.
+  auch einen MPU-6050. Dazu: die Werkbank kommt nach einem abgerissenen USB-Kabel wieder in Gang; vorher
+  lief auf dem Teensy der alte Datenstrom weiter, und Klicks wie „Sechs Lagen starten“ blieben liegen.
+  Yaw an der Platine getrimmt (1359–1740 µs), Pitch muss neu getrimmt werden (Mitte gleich min).
+  Der Magnetometer-Fit (Werkbank und `cal mag`) scheiterte, sobald der Hard-Iron-Versatz größer als das
+  Erdfeld war („kein Ellipsoid“ trotz 100 % Abdeckung); behoben, siehe
+  [Bild](docs/img/werkbank_mag_fit_versatz.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -186,8 +192,8 @@ python firmware/tools/werkbank.py          # sucht den Teensy mit der Testkonsol
 *Servo trimmen im Simulator: bei 1792 µs drückt der Servo gegen den Anschlag, der Stromwächter hält an und
 fährt auf 1762 µs zurück.*
 
-Erste Version: gegen die simulierte Platine getestet (20 Tests in der CI), an der echten Platine ist sie
-noch nicht gelaufen. Verfahren, Aufbau und Grenzen stehen in
+Gegen die simulierte Platine getestet (24 Tests in der CI), seit 4.12.2026 auch an der echten Platine
+im Einsatz (Kalibrierung von Gyro, Beschleunigung, Barometer und Servos). Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 
 ## Was drin ist

@@ -332,7 +332,9 @@ function renderHeader() {
   $('#busy').classList.toggle('idle', !S.busy);
   $('#abort').disabled = !S.busy;
   $('#busytext').innerHTML = S.busy ? `Läuft: <code>${esc(S.cmd)}</code>${S.queued ? ` · ${S.queued} wartet` : ''}`
-    : !c ? 'Nicht verbunden' : S.streaming ? `Bereit · Live-Daten ${S.hz} Hz` : 'Bereit';
+    : !c ? 'Nicht verbunden'
+    : S.syncing ? `Warte auf die Konsole (READY)${S.queued ? ` · ${S.queued} wartet` : ''}`
+    : S.streaming ? `Bereit · Live-Daten ${S.hz} Hz` : 'Bereit';
   $$('[data-cmd]').forEach((b) => { b.disabled = !c; });
 }
 
@@ -479,7 +481,7 @@ function fitBox() {
   if (!('offset' in r)) return `<div class="resultbox bad"><b>Fit nicht möglich:</b> ${esc(r.reason)}</div>`;
   const body = r.kind === 'acc'
     ? calVals([['Offset x y z', vec(r.offset, 4) + ' m/s²'], ['Skalierung x y z', vec(r.scale, 5)], ['Abweichung von 1 g vorher', fmt(r.rms_before, 3) + ' m/s² (RMS)'], ['Abweichung von 1 g nachher', fmt(r.rms_after, 3) + ' m/s² (RMS)'], ['Lagen', r.n]])
-    : calVals([['Hard-Iron x y z', vec(r.offset, 4) + ' gauss'], ['Feldbetrag', fmt(r.field, 3) + ' gauss'], ['Residuum', fmt(r.residual_pct, 1) + ' %'], ['Achsverhältnis', fmt(r.axis_ratio, 2)], ['Abdeckung', `${r.octants}/8 Oktanten, ${fmt(r.coverage * 100, 0)} % der Kugel`], ['Punkte', r.n]]);
+    : calVals([['Hard-Iron x y z', vec(r.offset, 4) + ' gauss'], ['Feldbetrag', fmt(r.field, 3) + ' gauss'], ['Residuum', fmt(r.residual_pct, 1) + ' %'], ['Achsverhältnis', fmt(r.axis_ratio, 2)], ['Abdeckung', `${r.octants}/8 Oktanten, ${fmt(r.coverage * 100, 0)} % der Kugel`], ['Punkte', r.dropped ? `${r.n} (${r.dropped} Ausreißer verworfen)` : r.n]]);
   return `<div class="resultbox ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? 'Fit plausibel' : 'Fit außerhalb der Grenzen'}</b>${r.ok ? '' : `: ${esc(r.reason)}`}${body}
     <div class="row"><button class="primary" data-cap="apply" ${r.ok ? '' : 'disabled'}>An die Platine senden</button><span class="note">Setzt die Werte im Arbeitsspeicher des Teensy (<code>cal set</code>). Danach „Im Teensy speichern“.</span></div></div>`;
 }

@@ -229,7 +229,9 @@ void setup() {
 void loop() {
   static char line[200];
   if (!proto::readLine(line, sizeof line, 50)) return;
-  if (line[0] == 0) { proto::ready(); return; }
+  // Leere Zeile oder ein einzelnes q ohne laufenden Befehl: nur READY. Die Werkbank schickt q beim
+  // Verbinden, damit ein Befehl aus einer abgerissenen Verbindung (z. B. stream) sicher endet.
+  if (line[0] == 0 || ((line[0] == 'q' || line[0] == 'Q') && line[1] == 0)) { proto::ready(); return; }
   execute(line);
   proto::ready();
 }

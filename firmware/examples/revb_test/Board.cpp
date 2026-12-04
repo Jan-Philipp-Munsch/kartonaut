@@ -77,26 +77,56 @@ void beep(uint16_t ms) {
   digitalWrite(rb::PIN_BUZZER, LOW);
 }
 
-// Fenster aus Config.h: Pulsbereich SERVO_PULSE_MIN/MAX_US, für Yaw/Pitch
-// zusätzlich das mechanische Fenster des Kardans in Servo-Grad (0..180 auf den Pulsbereich).
+// Pulsgrenzen je Kanal. Zwei Stufen:
+//  - servoHardLimitsUs: äußerste Grenze, auch beim Trimmen (Anschläge suchen). TVC 1000..2000 us
+//    (±500 us um die Mitte; die W5652H sind digitale Servos mit 1500 us Mitte), sonst der Pulsbereich.
+//  - servoLimitsUs: Fenster für alle anderen Bewegungen. Für Yaw/Pitch das am Kardan gemessene
+//    Fenster aus der Kalibrierung (cal servo n), solange keins gemessen ist das Fenster aus Config.h.
+//    Config.h rechnet in SG90-Grad (0..180 auf SERVO_PULSE_MIN/MAX_US); für die W5652H ist es nicht
+//    nachgemessen, darum hat die Messung Vorrang.
 static int degToUs(float deg) {
   return int(SERVO_PULSE_MIN_US + deg / 180.0f * (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US) + 0.5f);
 }
 
-void servoLimitsUs(int i, int& lo, int& hi) {
+void servoHardLimitsUs(int i, int& lo, int& hi) {
   lo = SERVO_PULSE_MIN_US;
   hi = SERVO_PULSE_MAX_US;
+  if (i == 0 || i == 1) { lo = SERVO_TVC_HARD_MIN_US; hi = SERVO_TVC_HARD_MAX_US; }
+}
+
+bool servoMeasured(int i) {
+  if (i < 0 || i > 3 || !cal::has(calib, cal::SERVO)) return false;
+  const int mn = calib.servo_min_us[i], mx = calib.servo_max_us[i];
+  int lo, hi;
+  servoHardLimitsUs(i, lo, hi);
+  // 1000/2000 sind die Standardwerte (CalData.h): dieser Kanal wurde nicht getrimmt
+  return mn < mx && !(mn == 1000 && mx == 2000) && mn >= lo && mx <= hi;
+}
+
+void servoLimitsUs(int i, int& lo, int& hi) {
+  servoHardLimitsUs(i, lo, hi);
+  if (servoMeasured(i)) { lo = calib.servo_min_us[i]; hi = calib.servo_max_us[i]; return; }
   if (i == 0) { lo = degToUs(SERVO_YAW_MIN_DEG);   hi = degToUs(SERVO_YAW_MAX_DEG); }
   if (i == 1) { lo = degToUs(SERVO_PITCH_MIN_DEG); hi = degToUs(SERVO_PITCH_MAX_DEG); }
 }
 
-void servoWriteUs(int i, int us) {
+static void writeClamped(int i, int us, int lo, int hi) {
   if (i < 0 || i > 3) return;
-  int lo, hi;
-  servoLimitsUs(i, lo, hi);
   us = constrain(us, lo, hi);
   if (!servos[i].attached()) servos[i].attach(SERVO_PINS[i], SERVO_PULSE_MIN_US, SERVO_PULSE_MAX_US);
   servos[i].writeMicroseconds(us);
+}
+
+void servoWriteUs(int i, int us) {
+  int lo, hi;
+  servoLimitsUs(i, lo, hi);
+  writeClamped(i, us, lo, hi);
+}
+
+void servoWriteHardUs(int i, int us) {
+  int lo, hi;
+  servoHardLimitsUs(i, lo, hi);
+  writeClamped(i, us, lo, hi);
 }
 
 void servoRelease(int i) {

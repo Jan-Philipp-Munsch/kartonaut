@@ -84,8 +84,9 @@ neueren Chips:
   Pyro-Puls läuft die volle Länge, und das Log behält an der Rampe nur 10 s Vorlauf
   ([PROJECT.md](PROJECT.md) §5, Befunde 24–28); an der Platine ist das noch nicht geprüft.
 - **Testkonsole** `revb_test` für die Platine, dazu die **[Werkbank](#werkbank-die-platine-am-pc)**:
-  eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Gegen eine
-  simulierte Platine getestet, an der echten noch nicht.
+  eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Seit 4.12.2026
+  an der echten Platine: Gyro, Beschleunigung (sechs Lagen), Barometer und die Servos 1 und 2 sind
+  kalibriert und im EEPROM gespeichert (Werte in [docs/BUILD.md](docs/BUILD.md) §3a).
 - **Löt- und Messanleitung** für rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf)) und
   Bauanleitung der [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)** für die fertig gelötete
@@ -99,6 +100,22 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- [PR #17](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/17): **Servos am Kardan trimmen mit Stromwächter.**
+  In der Werkbank fährst du Yaw und Pitch in Schritten von 1 bis 50 µs. Der INA239 hält den Servo an und
+  fährt 30 µs zurück, sobald er gegen einen Anschlag drückt. Das getrimmte Fenster gilt danach für alle
+  Servobefehle. Yaw und Pitch bekommen nirgends einen Puls außerhalb 1000–2000 µs, die Pulsrate ist auf
+  333 Hz begrenzt (FrSky W5652H). Der Kardan-Versuch [E02](docs/experiments/E02_TVC_Charakterisierung_revB1.md)
+  ist darauf angepasst (Akku statt Labornetzteil, zuerst trimmen) und nimmt als IMU am Motorrohr jetzt
+  auch einen MPU-6050. Dazu: die Werkbank kommt nach einem abgerissenen USB-Kabel wieder in Gang; vorher
+  lief auf dem Teensy der alte Datenstrom weiter, und Klicks wie „Sechs Lagen starten“ blieben liegen.
+  Yaw an der Platine getrimmt (1359–1740 µs), Pitch muss neu getrimmt werden (Mitte gleich min).
+  Der Magnetometer-Fit (Werkbank und `cal mag`) scheiterte, sobald der Hard-Iron-Versatz größer als das
+  Erdfeld war („kein Ellipsoid“ trotz 100 % Abdeckung); behoben, siehe
+  [Bild](docs/img/werkbank_mag_fit_versatz.jpg).
+  Wo die Platine in eine bestimmte Lage muss (`cal acc`, `cal axes`, `cal mag`), zeigt die Werkbank
+  jetzt eine Skizze der Platine in dieser Lage, und die Texte nennen Kanten, die man erkennt (Funkmodul,
+  Summer, Spitze mit dem Teensy-USB). Der alte Text legte den Teensy-USB auf eine lange Kante; er sitzt
+  aber an der kurzen. Siehe [die sechs Lagen](docs/img/werkbank_lagen_cal_acc.jpg).
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 - [PR #18](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/18): Proberinge für Zapfen und Kuppler,
@@ -109,7 +126,9 @@ neueren Chips:
 1. Platine in Betrieb nehmen, nach der
    [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
    ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Kabel:
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Die
+   Servofenster von Yaw und Pitch am Kardan trimmen (Werkbank → Kalibrierung → Servos), bevor irgendetwas
+   anderes die Servos weit bewegt; die Werte in `Config.h` sind noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 2. Zwei Proberinge nach bestem Tipp drucken, Zapfen Ø 72,6 und Kuppler Ø 70,3 (die ersten drei waren zu
@@ -161,7 +180,7 @@ Kalibrierwerte zurück; bedient wird im Browser auf dem eigenen Rechner, ohne Ne
 | **Live** | Beschleunigung, Drehrate, Magnetfeld und Höhe als Verlauf, Lage in 3D, Akkus, ARM, Pyro-Durchgang; roh oder kalibriert, Aufzeichnung als CSV |
 | **Prüfungen** | ein Knopf je Prüfung der Testkonsole, Ergebnistabelle, Bericht als Markdown und JSON |
 | **Kalibrierung** | geführt je Sensor: Beschleunigung aus sechs oder beliebig vielen Ruhelagen, Magnetometer per Ellipsoid-Fit mit Bild der Abdeckung, Achszuordnung, Gyro, Spannungs- und Strommessung, Servos |
-| **Aktoren** | Servos, Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
+| **Aktoren** | Servos (Trimmen mit Stromwächter), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
 | **Konsole** | alle Zeilen der Testkonsole und eine Befehlszeile |
 
 ```bash
@@ -176,8 +195,18 @@ python firmware/tools/werkbank.py --sim    # ohne Hardware: simulierte Platine m
 python firmware/tools/werkbank.py          # sucht den Teensy mit der Testkonsole revb_test
 ```
 
-Erste Version: gegen die simulierte Platine getestet (18 Tests in der CI), an der echten Platine ist sie
-noch nicht gelaufen. Verfahren, Aufbau und Grenzen stehen in
+<img src="docs/img/werkbank_servo_trimmen.jpg" width="560" alt="Servo trimmen in der Werkbank: der Stromwächter hat am simulierten Anschlag angehalten und ist 30 µs zurückgefahren">
+
+*Servo trimmen im Simulator: bei 1792 µs drückt der Servo gegen den Anschlag, der Stromwächter hält an und
+fährt auf 1762 µs zurück.*
+
+<img src="docs/img/werkbank_lagen_cal_acc.jpg" width="560" alt="Die sechs Platinenlagen der Beschleunigungskalibrierung als Skizzen in der Werkbank">
+
+*Die sechs Lagen von `cal acc`, wie die Werkbank sie zeigt: flach, über Kopf, beide langen Kanten,
+Spitze unten, Spitze oben.*
+
+Gegen die simulierte Platine getestet (25 Tests in der CI), seit 4.12.2026 auch an der echten Platine
+im Einsatz (Kalibrierung von Gyro, Beschleunigung, Barometer und Servos). Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 
 ## Was drin ist

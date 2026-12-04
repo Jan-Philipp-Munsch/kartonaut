@@ -12,6 +12,8 @@ static PyControlLaw pyLaw(PyGains{PY_KP, PY_KI, PY_KD, PY_ERROR_SCALE, PY_INT_LI
 static RollControlLaw rollLaw(RollGains{ROLL_KP, ROLL_KI, ROLL_KD, ROLL_CMD_SCALE, ROLL_CMD_DEADBAND, ROLL_PWM_MIN, ROLL_PWM_MAX});
 
 static void writeServoPulse(int pin, float us) {
+  // letzte Sicherung: TVC-Pins nie außerhalb der harten Grenze (Config.h), egal was die Regelung rechnet
+  if (pin == PIN_SERVO_YAW || pin == PIN_SERVO_PITCH) us = constrain(us, float(SERVO_TVC_HARD_MIN_US), float(SERVO_TVC_HARD_MAX_US));
   const float period_us = 1e6f / SERVO_FRAME_HZ;
   const uint32_t maxval = (1UL << PWM_BITS) - 1;
   uint32_t v = (uint32_t)lroundf(us / period_us * maxval);

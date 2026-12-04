@@ -77,11 +77,11 @@ Res calAcc() {
   static const char* POS[6] = {
     "Platine flach, Bestückseite (Teensy) nach oben",
     "Platine flach, Bestückseite nach unten",
-    "Platine hochkant auf die lange Kante mit dem Teensy-USB",
-    "Platine hochkant auf die gegenüberliegende lange Kante",
-    "Platine hochkant auf die kurze Kante mit der Spitze (GPS/J_STACK)",
-    "Platine hochkant auf die gegenüberliegende kurze Kante",
-  };
+    "Platine hochkant auf die lange Kante mit dem Funkmodul (E22)",
+    "Platine hochkant auf die lange Kante mit Summer und J_STACK",
+    "Platine senkrecht, Spitze (Teensy-USB, GPS) nach unten, Servostecker oben",
+    "Platine senkrecht, Spitze nach oben, Servostecker unten",
+  };   // Reihenfolge wie die Skizzen der Werkbank (bench_gui/static/poses.js, ACC_POSES)
   constexpr float G = 9.80665f;
   float amin[3] = {1e9, 1e9, 1e9}, amax[3] = {-1e9, -1e9, -1e9};
   for (int p = 0; p < 6; ++p) {
@@ -318,34 +318,192 @@ Res calIna() {
   return ok && off_ok ? Res::OK : Res::FEHL;
 }
 
-Res calServo(int i) {
+// ---------------------------------------------------------------- Servo trimmen mit Stromwächter
+// "cal servo <n> [grenze_mA]": der Servo fährt nur auf Befehl und in kleinen Schritten, Mitte und
+// Grenzen setzt der Mensch. Der INA239 (Strom des ganzen 2S-Zweigs) ist die zusätzliche Sicherung:
+// steigt der Strom länger als TRIM_TRIP_MS um mehr als die Grenze über den Ruhestrom, hält der Servo
+// an und fährt TRIM_BACKOFF_US zurück. Drückt er danach noch, wird er losgelassen (ohne Puls).
+// Jede Bewegung läuft als Rampe (TRIM_RATE_US_S), damit der Wächter rechtzeitig sieht, wenn der
+// Kardan an einen Anschlag kommt. Der INA239 mittelt über 50 ms; zusammen mit TRIM_TRIP_MS fährt der
+// Servo nach dem ersten Kontakt noch etwa 15 us weiter, also weniger als TRIM_BACKOFF_US.
+// Bei Yaw/Pitch hält die andere Achse ihre Mitte, weil die Anschläge des Schubstangen-Kardans von der
+// Stellung der anderen Achse abhängen.
+static constexpr float    TRIM_RATE_US_S   = 100.0f;   // Rampe, etwa 10 Servo-Grad/s
+static constexpr int      TRIM_BACKOFF_US  = 30;
+static constexpr uint32_t TRIM_TRIP_MS     = 80;
+static constexpr uint32_t TRIM_CHECK_MS    = 20;
+static constexpr int      TRIM_STEP_MAX_US = 50;       // größter relativer Schritt je Befehl
+static constexpr float    TRIM_TRIP_DEF_A  = 0.30f;
+
+struct CurrentGuard {
+  bool on = false;
+  float base_A = 0, trip_A = TRIM_TRIP_DEF_A, last_A = 0, peak_A = 0;
+  uint32_t over_since = 0, t_check = 0;
+  bool tripped = false;
+};
+
+static float inaAmps() {
+  PowerSample s;
+  ina.read(s);
+  return (s.current_A - calib.ina_offset_a) * calib.ina_gain;
+}
+
+static void guardBaseline(CurrentGuard& g) {
+  if (!g.on) return;
+  delay(400);                                // Servo steht, INA239 hat neu gemittelt
+  float sum = 0;
+  for (int k = 0; k < 5; ++k) { sum += inaAmps(); delay(60); }
+  g.base_A = g.last_A = sum / 5;
+  g.peak_A = g.base_A;
+  g.over_since = 0;
+}
+
+// alle TRIM_CHECK_MS einmal lesen; true, sobald der Strom TRIM_TRIP_MS lang über der Grenze lag
+static bool guardTripped(CurrentGuard& g) {
+  if (!g.on || millis() - g.t_check < TRIM_CHECK_MS) return false;
+  g.t_check = millis();
+  g.last_A = inaAmps();
+  if (g.last_A > g.peak_A) g.peak_A = g.last_A;
+  if (g.last_A <= g.base_A + g.trip_A) { g.over_since = 0; return false; }
+  if (!g.over_since) g.over_since = millis() | 1;
+  return millis() - g.over_since >= TRIM_TRIP_MS;
+}
+
+// Rampe von cur nach target (harte Grenze). false = Stromwächter hat ausgelöst, cur steht dann dort,
+// wo der Servo angehalten hat (vor dem Zurückfahren).
+static bool trimRamp(int i, int& cur, int target, CurrentGuard& g, bool watch) {
+  int lo, hi;
+  servoHardLimitsUs(i, lo, hi);
+  target = constrain(target, lo, hi);
+  const uint32_t step_ms = uint32_t(1000.0f / TRIM_RATE_US_S + 0.5f);
+  while (cur != target) {
+    cur += target > cur ? 1 : -1;
+    servoWriteHardUs(i, cur);
+    const uint32_t t0 = millis();
+    while (millis() - t0 < step_ms) {
+      if (watch && guardTripped(g)) return false;
+    }
+  }
+  return true;
+}
+
+static void trimStatus(int i, int us, int c, int mn, int mx, const CurrentGuard& g) {
+  if (g.on)
+    proto::info("servo%d %d us (Mitte %d, min %d, max %d), Strom %.0f mA (Ruhe %.0f, Spitze %.0f, Grenze +%.0f)", i + 1, us, c, mn, mx,
+                g.last_A * 1000, g.base_A * 1000, g.peak_A * 1000, g.trip_A * 1000);
+  else
+    proto::info("servo%d %d us (Mitte %d, min %d, max %d), ohne Stromwächter", i + 1, us, c, mn, mx);
+}
+
+Res calServo(int i, float trip_mA) {
   if (i < 0 || i > 3) { proto::test("cal_servo", Res::FEHL, "Kanal 1..4"); return Res::FEHL; }
   char name[20];
   snprintf(name, sizeof name, "cal_servo%d", i + 1);
   if (!have2S()) { proto::test(name, Res::SKIP, "2S nicht versorgt"); return Res::SKIP; }
   int lo, hi;
-  servoLimitsUs(i, lo, hi);
+  servoHardLimitsUs(i, lo, hi);
   int us = constrain(int(calib.servo_center_us[i]), lo, hi);
   int c = us, mn = constrain(int(calib.servo_min_us[i]), lo, hi), mx = constrain(int(calib.servo_max_us[i]), lo, hi);
-  proto::info("Servo %d trimmen, Fenster %d..%d us. Befehle: + - (10 us), ++ -- (50 us), <zahl> us, c = Mitte, a = min, b = max, ok, q", i + 1, lo, hi);
-  servoWriteUs(i, us);
+
+  CurrentGuard g;
+  g.on = st.ina;
+  if (trip_mA > 0) g.trip_A = constrain(trip_mA, 50.0f, 1500.0f) / 1000.0f;
+  const int other = (i == 0 || i == 1) ? 1 - i : -1;     // die andere Kardanachse
+  if (other >= 0) {
+    int olo, ohi;
+    servoLimitsUs(other, olo, ohi);
+    servoWriteUs(other, constrain(int(calib.servo_center_us[other]), olo, ohi));
+  }
+  proto::info("Servo %d trimmen, harte Grenze %d..%d us, Rampe %.0f us/s. Befehle: +N -N (1..%d us), + - (10), ++ -- (50), <zahl> = anfahren, "
+              "c = Mitte, a = min, b = max, r = Ruhestrom neu, i <mA> = Grenze, ok, q", i + 1, lo, hi, TRIM_RATE_US_S, TRIM_STEP_MAX_US);
+  if (other >= 0) proto::info("Servo %d hält seine Mitte (Anschläge hängen von der anderen Achse ab)", other + 1);
+  if (!g.on) proto::info("WARNUNG ohne Stromwächter: INA239 nicht bereit (fit ina on, dann ina). Nur in kleinen Schritten fahren.");
+  servoWriteHardUs(i, us);
+  guardBaseline(g);
+
   char line[24];
+  size_t len = 0;
+  uint32_t t_input = millis(), t_last_trip = 0;
+  bool prompt = true;
   for (;;) {
-    proto::info("servo%d %d us (Mitte %d, min %d, max %d)", i + 1, us, c, mn, mx);
-    Serial.println("WAIT Befehl");
-    if (!proto::readLine(line, sizeof line, 120000) || line[0] == 'q') { servoRelease(i); proto::test(name, Res::SKIP, "abgebrochen"); return Res::SKIP; }
-    if (strcmp(line, "++") == 0) us += 50;
-    else if (strcmp(line, "--") == 0) us -= 50;
-    else if (line[0] == '+') us += 10;
-    else if (line[0] == '-') us -= 10;
-    else if (line[0] == 'c') c = us;
-    else if (line[0] == 'a') mn = us;
-    else if (line[0] == 'b') mx = us;
-    else if (strcmp(line, "ok") == 0 || line[0] == 0) break;
-    else if (isdigit(uint8_t(line[0]))) us = atoi(line);
-    us = constrain(us, lo, hi);
-    servoWriteUs(i, us);
-    delay(200);
+    if (prompt) { trimStatus(i, us, c, mn, mx, g); Serial.println("WAIT Befehl"); prompt = false; }
+
+    // Warten auf die nächste Zeile; währenddessen Strom und 2S beobachten
+    bool have_line = false;
+    while (!have_line) {
+      if (!have2S()) {
+        servoRelease(i); if (other >= 0) servoRelease(other);
+        proto::test(name, Res::FEHL, "2S weg oder eingebrochen (unter 6 V) bei %d us, Servos losgelassen", us);
+        return Res::FEHL;
+      }
+      if (millis() - t_input > 120000) {
+        servoRelease(i); if (other >= 0) servoRelease(other);
+        proto::test(name, Res::SKIP, "120 s keine Eingabe, abgebrochen");
+        return Res::SKIP;
+      }
+      if (guardTripped(g)) {              // Servo steht und drückt trotzdem
+        const bool again = t_last_trip && millis() - t_last_trip < 2000;
+        t_last_trip = millis();
+        if (again) {
+          servoRelease(i);
+          proto::info("STROMWAECHTER %.0f mA im Stand, zum zweiten Mal: Servo %d losgelassen. Nächster Befehl fährt ihn wieder an.", g.last_A * 1000, i + 1);
+        } else {
+          const int back = us + (c > us ? TRIM_BACKOFF_US : -TRIM_BACKOFF_US);
+          proto::info("STROMWAECHTER %.0f mA im Stand bei %d us: zurück auf %d us", g.last_A * 1000, us, back);
+          trimRamp(i, us, back, g, false);
+        }
+        g.over_since = 0;
+        prompt = true;
+        break;
+      }
+      while (Serial.available()) {
+        const int ch = Serial.read();
+        if (ch == '\r') continue;
+        if (ch == '\n') { line[len] = 0; len = 0; have_line = true; break; }
+        if (len + 1 < sizeof line) line[len++] = char(ch);
+      }
+    }
+    if (!have_line) continue;
+    t_input = millis();
+    prompt = true;
+    // trimmen
+    char* s = line;
+    while (*s == ' ') ++s;
+    for (char* e = s + strlen(s); e > s && e[-1] == ' '; --e) e[-1] = 0;
+
+    if (s[0] == 'q') { servoRelease(i); if (other >= 0) servoRelease(other); proto::test(name, Res::SKIP, "abgebrochen"); return Res::SKIP; }
+    if (strcmp(s, "ok") == 0 || s[0] == 0) break;
+    if (s[0] == 'c') { c = us; continue; }
+    if (s[0] == 'a') { mn = us; continue; }
+    if (s[0] == 'b') { mx = us; continue; }
+    if (s[0] == 'r') { guardBaseline(g); continue; }
+    if (s[0] == 'i') {
+      const float v = strtof(s + 1, nullptr);
+      if (v >= 50 && v <= 1500) g.trip_A = v / 1000.0f;
+      else proto::info("i <mA>: 50..1500");
+      continue;
+    }
+    int target = us;
+    if (strcmp(s, "++") == 0) target = us + 50;
+    else if (strcmp(s, "--") == 0) target = us - 50;
+    else if ((s[0] == '+' || s[0] == '-') && s[1] == 0) target = us + (s[0] == '+' ? 10 : -10);
+    else if (s[0] == '+' || s[0] == '-') {
+      const int d = constrain(abs(atoi(s + 1)), 1, TRIM_STEP_MAX_US);
+      target = us + (s[0] == '+' ? d : -d);
+    } else if (isdigit(uint8_t(s[0]))) target = atoi(s);
+    else { proto::info("unbekannt: %s", s); continue; }
+
+    const int from = us;
+    servoWriteHardUs(i, us);              // nach einem Loslassen wieder anfahren
+    if (!trimRamp(i, us, target, g, true)) {
+      const int stop_us = us;
+      const int back = us + (target > from ? -TRIM_BACKOFF_US : TRIM_BACKOFF_US);
+      trimRamp(i, us, back, g, false);
+      proto::info("STROMWAECHTER %.0f mA (Ruhe %.0f, Grenze +%.0f) bei %d us auf dem Weg nach %d: angehalten, zurück auf %d us",
+                  g.last_A * 1000, g.base_A * 1000, g.trip_A * 1000, stop_us, target, us);
+      t_last_trip = millis();
+      g.over_since = 0;
+    }
   }
   if (mn > mx) { const int t = mn; mn = mx; mx = t; }
   c = constrain(c, mn, mx);
@@ -353,9 +511,12 @@ Res calServo(int i) {
   calib.servo_min_us[i] = uint16_t(mn);
   calib.servo_max_us[i] = uint16_t(mx);
   calib.valid |= cal::SERVO;
-  servoWriteUs(i, c); delay(400); servoRelease(i);
+  trimRamp(i, us, c, g, false);
+  delay(300);
+  servoRelease(i);
+  if (other >= 0) servoRelease(other);
   proto::cal("servo_us", "%d %d %d %d", i + 1, c, mn, mx);
-  proto::test(name, true, "Mitte %d, min %d, max %d us", c, mn, mx);
+  proto::test(name, true, "Mitte %d, min %d, max %d us%s", c, mn, mx, g.on ? "" : " (ohne Stromwächter)");
   return Res::OK;
 }
 
@@ -435,8 +596,8 @@ Res calSet(const char* args) {
   } else if (!strcmp(name, "servo_us")) {
     int lo = 0, hi = 0;
     const int ch = n == 4 ? int(v[0]) - 1 : -1;
-    if (ch >= 0 && ch <= 3) servoLimitsUs(ch, lo, hi);
-    if (ch < 0 || ch > 3 || !inRange(v + 1, 3, float(lo), float(hi)) || v[2] > v[1] || v[1] > v[3]) err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, im Fenster aus Config.h";
+    if (ch >= 0 && ch <= 3) servoHardLimitsUs(ch, lo, hi);
+    if (ch < 0 || ch > 3 || !inRange(v + 1, 3, float(lo), float(hi)) || v[2] > v[1] || v[1] > v[3]) err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 1000..2000)";
     else { d.servo_center_us[ch] = uint16_t(v[1]); d.servo_min_us[ch] = uint16_t(v[2]); d.servo_max_us[ch] = uint16_t(v[3]); d.valid |= cal::SERVO; }
   } else if (!strcmp(name, "valid")) {
     if (n != 1 || v[0] != int(v[0]) || v[0] < 0 || v[0] > 255) err = "Bitmaske 0..255 (GYRO 1 ACC 2 MAG 4 AXES 8 BARO 16 ADC 32 INA 64 SERVO 128)";

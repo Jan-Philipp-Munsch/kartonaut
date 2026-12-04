@@ -3,6 +3,10 @@
 //
 // Algebraischer Kleinste-Quadrate-Fit mit neun Parametern:
 //   a x² + b y² + c z² + 2h xy + 2g xz + 2f yz + 2p x + 2q y + 2r z = 1
+// Die Form "... = 1" beschreibt nur Ellipsoide, die den Nullpunkt umschließen. Ist der Hard-Iron-
+// Versatz größer als das Feld (Summer-Magnet, Teensy, Akku nah am Sensor), kippt sonst das Vorzeichen
+// und der Fit sieht aus wie ein Hyperboloid. Deshalb werden die Proben zuerst auf ihren Schwerpunkt
+// geschoben und auf Radius etwa 1 normiert (wie fit_ellipsoid in tools/bench_gui/calmath.py).
 // Daraus Mittelpunkt (Hard-Iron) und die symmetrische Matrix W (Soft-Iron),
 // die das Ellipsoid auf eine Kugel mit dem Radius `field` abbildet:
 //   korrigiert = W · (roh - offset)
@@ -38,9 +42,18 @@ public:
 
   bool solve(EllipsoidResult& r) const {
     if (n_ < 50) return false;
+    // Schwerpunkt m und mittlerer Abstand sc: gefittet wird (Probe - m) / sc
+    double m[3] = {0, 0, 0}, sc = 0;
+    for (int k = 0; k < n_; ++k)
+      for (int i = 0; i < 3; ++i) m[i] += s_[k][i];
+    for (int i = 0; i < 3; ++i) m[i] /= n_;
+    for (int k = 0; k < n_; ++k)
+      for (int i = 0; i < 3; ++i) sc += (s_[k][i] - m[i]) * (s_[k][i] - m[i]);
+    sc = sqrt(sc / n_);
+    if (!(sc > 0)) return false;
     double ATA[81] = {0}, ATb[9] = {0};
     for (int k = 0; k < n_; ++k) {
-      const double x = s_[k][0], y = s_[k][1], z = s_[k][2];
+      const double x = (s_[k][0] - m[0]) / sc, y = (s_[k][1] - m[1]) / sc, z = (s_[k][2] - m[2]) / sc;
       const double row[9] = {x * x, y * y, z * z, 2 * x * y, 2 * x * z, 2 * y * z, 2 * x, 2 * y, 2 * z};
       for (int i = 0; i < 9; ++i) {
         ATb[i] += row[i];
@@ -62,8 +75,10 @@ public:
       for (int j = 0; j < 3; ++j) cAc += c[i] * A[3 * i + j] * c[j];
     const double k = 1.0 + cAc;
     if (k <= 0) return false;
+    // zurück in gauss: Mittelpunkt m + sc·c, Matrix durch sc²
     double M[9];
-    for (int i = 0; i < 9; ++i) M[i] = A[i] / k;
+    for (int i = 0; i < 9; ++i) M[i] = A[i] / k / (sc * sc);
+    for (int i = 0; i < 3; ++i) c[i] = m[i] + sc * c[i];
     // W = M^(1/2) über die Eigenzerlegung; Halbachsen r_i = 1/sqrt(w_i)
     double w[3], V[9];
     smallmath::eigen3(M, w, V);

@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 30.11.2026*
+*English version: [README.md](README.md) · Stand: 04.12.2026*
 
 <table>
 <tr>
@@ -110,10 +110,12 @@ neueren Chips:
    Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
-2. Proberinge Ø 72,4 / 72,6 / 72,8 drucken (die ersten drei waren zu klein, `cad/proberinge.py`), passendes
-   Maß ins CAD, dann die vier Druckteile (Schlitten mit Spant, untere Scheibe, Schalterbrett, Schraubring)
-   drucken und wiegen, Rakete nach der [Explosionszeichnung](docs/img/bauanleitung/explosion.png)
-   zusammenbauen, Schwerpunkt austarieren.
+2. Zwei Proberinge nach bestem Tipp drucken, Zapfen Ø 72,6 und Kuppler Ø 70,3 (die ersten drei waren zu
+   klein, `cad/proberinge.py`), passende Maße ins CAD, dann die Druckteile drucken und wiegen: Schlitten mit
+   Spant (seit 04.12. mit Klammern fürs CO₂-Modul; Zapfen C aufs Bett, **Stützen nur vom Bett**,
+   [Bild](docs/img/cad/schlitten_drucklage.png)), untere Scheibe, Schraubring. Das Schalterbrett kommt als
+   Lochraster mit stehenden Bauteilen in einen Rastrahmen, sobald die Teile gekauft und gemessen sind. Dann Rakete nach der
+   [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.

@@ -188,7 +188,35 @@ def sled():
                              (g["y"][1], g["y"][1] + r["t"], g["y"][1] - r["lip"], g["y"][1])):
         s = s.union(box_from(-r["x"], r["x"], y0, y1, zb - r["lip_t"], p0))
         s = s.union(box_from(-r["x"], r["x"], ly0, ly1, zb - r["lip_t"], zb))
-    return s
+    # Stand 2e: zwei C-Klammern für das CO₂-Modul (Ø 13) oben auf der Spantplatte, im Zapfen C
+    return s.union(co2_clips())
+
+
+def co2_axis_z():
+    c = M.CO2_MOD
+    return M.BAND_Z[1] + c["base"] + c["d"] / 2 + c["gap"]
+
+
+def co2_clips():
+    c = M.CO2_MOD
+    zc, yc = co2_axis_z(), c["y"]
+    r_in = c["d"] / 2 + c["gap"]
+    r_out = r_in + c["wall"]
+    z_plate = M.BAND_Z[1]
+    a = math.radians(c["open_deg"])
+    out = None
+    for xc in c["clip_x"]:
+        x0, x1 = xc - c["clip_w"] / 2, xc + c["clip_w"] / 2
+        k = cyl_between(2 * r_out, (x0, yc, zc), (x1, yc, zc))
+        k = k.union(box_from(x0, x1, yc - r_out, yc + r_out, z_plate - 0.5, zc))
+        k = k.cut(cyl_between(2 * r_in, (x0 - 1, yc, zc), (x1 + 1, yc, zc)))
+        # Öffnung oben: Keil ±open_deg um +z
+        wedge = (cq.Workplane("YZ").workplane(offset=x0 - 1)
+                 .polyline([(yc, zc), (yc - 20 * math.sin(a), zc + 20 * math.cos(a)), (yc + 20 * math.sin(a), zc + 20 * math.cos(a))])
+                 .close().extrude(c["clip_w"] + 2))
+        k = k.cut(wedge)
+        out = k if out is None else out.union(k)
+    return out
 
 
 def floor_windows():
@@ -295,6 +323,9 @@ def servo_windows():
 
 
 # --------------------------------------------------------------------------- Zusammenbau
+CO2_NAME = "CO₂-Modul (Ø 13, in den Klammern auf dem Spant)"
+
+
 def build_all():
     import airframe
     parts = Parts()
@@ -330,11 +361,10 @@ def build_all():
     parts.add("GPS-Modul (Patch nach oben)", gps, "teensy", "avionik")
     lh = M.LORA_HELIX
     parts.add("LoRa-Wendel 433 MHz", cyl(lh["d"], lh["z_top"] - lh["l"], lh["z_top"], lh["x"], lh["y"]), "steel", "avionik")
-    c = M.CO2
-    z0 = M.CO2_Z0
-    co2 = cyl_between(c["d"], (-c["l"] / 2, 4.0, z0 + c["d"] / 2), (c["l"] / 2, 4.0, z0 + c["d"] / 2))
-    co2 = co2.union(box_from(-12, 12, -24, -6, z0, z0 + 22))      # Servo und Anstechdorn [Annahme]
-    parts.add("CO₂-Modul (Kapsel quer, Servo-Auslösung)", co2, "steel", "bergung")
+    c = M.CO2_MOD
+    zc = co2_axis_z()
+    co2 = cyl_between(c["d"], (-c["l"] / 2, c["y"], zc), (c["l"] / 2, c["y"], zc))
+    parts.add(CO2_NAME, co2, "steel", "bergung")
     parts.add("Fallschirm (gepackt 100 × Ø 70)", cyl(M.CHUTE["d"], *M.CHUTE_Z).edges().fillet(8.0), "chute", "bergung")
     zs = M.NOSE_SHOULDER_Z0
     parts.add("Spitze Schulter (Klima)", tube(P.COUPLER_OD, P.COUPLER_ID, *M.NOSE_COUPLER_Z), "coupler", "spitze")
@@ -353,7 +383,7 @@ def check(parts):
         except Exception:
             return 0.0
     inner = ["Schlitten mit Spant", "Untere Scheibe", "Schalterbrett", "Platine rev B1", "Teensy 4.1", "Akku 2S", "Akku 1S",
-             "GPS-Modul (Patch nach oben)", "LoRa-Wendel 433 MHz", "Schraubring J1", "CO₂-Modul (Kapsel quer, Servo-Auslösung)",
+             "GPS-Modul (Patch nach oben)", "LoRa-Wendel 433 MHz", "Schraubring J1", CO2_NAME,
              "Fallschirm (gepackt 100 × Ø 70)"] + [n for n in by if n.startswith("Stecker ")] + [p[0] for p in M.PANEL_PARTS]
     shells = ["Rohr A 125 (Kardan, gebaut)", "Rohr B 176 (Avionik)", "Rohr C (Bergung)", "Kuppler J1 75 (in B verklebt)"]
     pairs = [(a, b) for a in inner for b in shells if not (a == "Schraubring J1" and b.startswith("Kuppler"))]
@@ -365,8 +395,8 @@ def check(parts):
         if n.startswith(("Servo W5652H", "Servohebel")):        # Drahtbügel nur schematisch, Führung am echten Teil anders
             pairs += [(n, "Rohr A 125 (Kardan, gebaut)"), (n, "Kuppler J1 75 (in B verklebt)"), (n, "Schraubring J1"), (n, "Motor TSP E12-0")]
     pairs += [("Schraubring J1", "Kardan (gebaut, Hüllkörper)"), ("Untere Scheibe", "Kardan (gebaut, Hüllkörper)"),
-              ("CO₂-Modul (Kapsel quer, Servo-Auslösung)", "Schlitten mit Spant"),
-              ("Fallschirm (gepackt 100 × Ø 70)", "CO₂-Modul (Kapsel quer, Servo-Auslösung)"),
+              (CO2_NAME, "Schlitten mit Spant"),
+              ("Fallschirm (gepackt 100 × Ø 70)", CO2_NAME),
               ("Fallschirm (gepackt 100 × Ø 70)", "Spitze Schulter (Klima)")]
     bad = [f"{a} ∩ {b}: {v:.1f} mm³" for a, b in pairs if a in by and b in by and (v := vol(a, b)) > 0.5]
     return bad, [n for n in inner if n not in by]

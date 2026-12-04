@@ -153,9 +153,20 @@ Druckschott für den CO₂-Ausstoß. Start weiter rund 705 g (704 g), weil das G
 Passmaße nach Jans Messung (Rohr innen 72,5 statt 72,6): **Zapfen Ø 72,1** (0,2 mm Spiel je Seite), **Schraubring
 Ø 69,8** (Kuppler noch nicht gemessen, Nennmaß 70,2; 0,2 mm Klebespalt), untere Scheibe Ø 69,6 wie bisher. Vor dem
 Schlitten lohnt ein Probering aus dem Zapfen. **Stand 30.11.2026:** Die ersten drei Proberinge waren im Rohr alle
-zu klein. Neue Reihe Ø 72,4 / 72,6 / 72,8 mit eingeprägtem Maß: `python cad/proberinge.py` →
-`cad/export/proberinge/`. Den Ring, der mit leichtem Druck sitzt und nicht wackelt, als `SPIGOT_OD` in
-`cad/modular_params.py` eintragen und `cad/modular.py` neu laufen lassen, erst dann den Schlitten drucken.
+zu klein. **Stand 04.12.2026:** je ein Ring nach bestem Tipp, jeweils mit eingeprägtem Maß (`python cad/proberinge.py` →
+`cad/export/proberinge/`): **Zapfen Ø 72,6** (für Rohr B und C) und **Kuppler Ø 70,3** („K70.3“, für Schraubring und
+Scheibe; das Innenmaß des Kupplers ist nur das Nennmaß 70,2, gemessen hat es noch niemand). Ist der Zapfenring noch zu
+klein, als Nächstes 72,8, geht er nicht hinein, 72,4 (`python cad/proberinge.py zapfen 72.8`). Den Ring, der mit leichtem
+Druck sitzt und nicht wackelt, in `cad/modular_params.py` eintragen (Zapfen: `SPIGOT_OD`; Kuppler: Schraubring 0,4 und
+Scheibe 0,6 darunter) und `cad/modular.py` neu laufen lassen, erst dann den Schlitten drucken.
+
+**Stand 2e (04.12.2026): CO₂-Modul in Klammern.** Das CO₂-Modul (außen Ø 13, einige Zentimeter lang, Jan) liegt quer
+direkt auf dem Spant im Zapfen C und rastet in zwei C-Klammern, die mit dem Schlitten gedruckt werden (bei x = ±16,
+Öffnung oben, Sehne 10,3 mm: eindrücken, zum Lösen die Arme aufbiegen). Keine Schrauben, kein Loch im Druckschott,
++1 g. Die Klammern halten Module von etwa 40 bis 65 mm Länge; die Länge 50 mm im Modell ist eine Annahme. Oberhalb des
+Zapfens bleibt der frühere Platz für Kapsel und Servo als Reserve, Rohr C und Schirm ändern sich nicht.
+
+![CO₂-Klammern](img/cad/co2_klammern.png)
 
 ![Explosionszeichnung](img/bauanleitung/explosion.png)
 
@@ -211,6 +222,25 @@ Die HC-12 können mit LoRa nicht sprechen; sie bleiben für Tischtests mit dem a
 | ☐ | Mini-Schiebeschalter 2 × UM (DPDT) für Printmontage, max. 6 × 12 mm | schaltet nur die FET-Gates, also jeder Kleinsignal-Typ. Reichelt `T 217` ist mit 23 × 7,5 mm zu groß; Typ nach Platinen-Footprint wählen. |
 | ☐ | LED 3 mm | Lade-LED |
 
+**Schalterbrett ohne Kleber (Vorschlag 04.12.2026, noch nicht im CAD).** Jan kauft die Teile wie ursprünglich geplant
+(USB-C laden 1S, XT30 und XH-3 laden 2S, Hauptschalter, Lade-LED; die Entscheidung „extern laden“ vom 27.10. ist damit
+aufgehoben). Statt fünf Teile einzeln in die Ausschnitte zu kleben: alle fünf als **stehende Platinenbauteile auf ein Stück
+Lochraster** (2,54 mm, etwa 20 × 40 mm) löten, die Lötpins halten sie. Das Lochraster rastet hinter Luke B mit zwei
+Rastnasen in einen gedruckten Rahmen (Druckteil auf Druckteil, nicht in die Pappe), der Rahmen sitzt wie bisher mit 2 × M3
+auf den Säulen am Schlitten. Von der Lochrasterplatte gehen Litzen zu J3, J17 und J18 und der Balancer zum Akku. Dafür
+taugen nur Bauteile, die senkrecht zur Platine stecken:
+
+| Teil | stehende Bauform (Beispiel) |
+|---|---|
+| Hauptschalter DPDT | Schiebeschalter für Printmontage, Schieber oben (z. B. EG2208A aus der DigiKey-Liste) |
+| USB-C 1S | Breakout mit Stiftleiste 2,54 und CC 5,1 kΩ, senkrecht eingelötet |
+| XT30 2S | XT30**U**PB-F (stehend), nicht XT30PW (liegend) |
+| Balancer 2S | JST B3B-XH-A (stehend) |
+| Lade-LED | 3 mm mit Vorwiderstand |
+
+Der Rahmen wird konstruiert, sobald die Teile da sind: Die Bauhöhen bestimmen, wie weit das Lochraster hinter der Rohrwand
+liegt (Platz bis zum Trägerboden 16,5 mm). Den Lukendeckel B kann ein gedruckter Clip-Deckel statt Klebeband ersetzen.
+
 Nicht mehr nötig: Einschmelzmuttern (Muttern in Taschen, siehe §4), Schlüsselschalter, Featherweight-Schraubschalter für
 den Erstflug (XH-2-Brücke; für später selbst gebaut aus M3-Schraube und zwei Messingkontakten oder bei Featherweight in
 den USA), Balancer-Verlängerung (JST-XH 3 hast du), Crimpzange, JST-Sortiment, Klettband, Moosgummi, Schaum, Kleber,
@@ -226,12 +256,12 @@ den USA), Balancer-Verlängerung (JST-XH 3 hast du), Crimpzange, JST-Sortiment, 
 
 | ✓ | Teil | Datei | Material |
 |---|---|---|---|
-| ☐ | Proberinge Ø 72,4 / 72,6 / 72,8 (zuerst) | `cad/export/proberinge/*.stl` | PETG, 8 mm hoch |
-| ☐ | Schlitten mit Spant (erst nach dem passenden Probering) | `Schlitten_mit_Spant.stl` | PETG |
+| ☐ | Proberinge Zapfen Ø 72,6 und Kuppler Ø 70,3 (zuerst) | `cad/export/proberinge/*.stl` | PETG, 8 mm hoch |
+| ☐ | Schlitten mit Spant mit CO₂-Klammern (erst nach dem passenden Probering neu exportieren) | `Schlitten_mit_Spant.stl` | PETG, mit Stützen vom Bett (§4) |
 | ☐ | Untere Scheibe | `Untere_Scheibe.stl` | PETG |
 | ☐ | Schalterbrett | `Schalterbrett.stl` | PETG (erst wenn Schalter und USB-C-Platine da sind) |
 | ☐ | Schraubring J1 | `Schraubring_J1.stl` | PETG |
-| ☐ | CO₂-Modul (deine Konstruktion) | – | PETG (PLA wird am kalten CO₂ spröde) |
+| ☐ | CO₂-Modul (deine Konstruktion, außen Ø 13) | – | PETG (PLA wird am kalten CO₂ spröde); hält in den Klammern am Spant |
 
 ### 3.4 Prüfen statt neu drucken
 
@@ -273,9 +303,19 @@ Heißkleber an der Leiste sichert das Modul. Anschluss an J_GPS: VCC → Pin 1, 
 
 | Teil | Lage | Wände / Füllung |
 |---|---|---|
-| Schlitten mit Spant | Band auf dem Bett (im Slicer um 180° drehen) | 3 Wände, 25 % Gyroid, keine Stützen; 2-mm-Wände werden voll gedruckt |
-| Untere Scheibe, Schraubring | flach | 3 Wände, 25 % |
-| Schalterbrett | flach | 3 Wände, 25 % |
+| Schlitten mit Spant | **Zapfen C auf dem Bett** (im Slicer um 180° drehen, der Träger zeigt nach oben) | 3 Wände, 25 % Gyroid, **Stützen nur vom Bett** (Baumstützen gehen auch); 2-mm-Wände werden voll gedruckt |
+| Untere Scheibe, Schraubring, Proberinge | flach | 3 Wände, 25 % |
+| Schalterbrett | Außenseite auf dem Bett, Säulen nach oben | 3 Wände, 25 % |
+
+**Warum Stützen beim Schlitten (Prüfung 04.12.2026, `python cad/tools/druckbarkeit.py`):** Ohne Stützen geht er in keiner
+Lage. Bis Stand 2d stand hier „Band auf dem Bett, keine Stützen“; das geht nicht, weil der Zapfen C 15 mm über das Band
+ragt. In der empfohlenen Lage liegt der Rand von Zapfen C auf dem Bett, und nur die Spantplatte (Ø 68) muss 15 mm über dem
+Bett frei überspannt werden: „Stützen nur vom Bett“ setzt sie genau dorthin, in den Zapfen C, wo man sie gut wieder
+herausbricht. Die Unterseite der Platte wird dabei rau, das ist die Druckseite zum CO₂ hin und stört nicht. Die CO₂-Klammern
+enden 1,9 mm unter dem Bett-Rand. Die restlichen Überhänge (Rippen, Ecken der Schraubenaugen, Fensterstürze bis 22 mm)
+überbrückt der Drucker. Stehend (Trägerende auf dem Bett) hinge dagegen der Zapfenring B 126 mm über dem Bett in der Luft.
+
+![Drucklage Schlitten](img/cad/schlitten_drucklage.png)
 
 Mehr Perimeter oder Füllung machen die dünnen Teile kaum fester, aber schwerer. Wichtig für die Festigkeit sind die vier
 Augen je Zapfen (die Mutter sitzt mindestens 2,9 mm vor der Außenfläche) und die Spantplatte: dort keine Füllung unter 25 %.
@@ -327,7 +367,7 @@ Jedes Teil nach dem Druck wiegen.
 
 ### 5.6 Bergung und Endkontrolle
 
-1. CO₂-Modul auf den Spant (Kapsel quer, 0°–180°), Servo an J_SERVO3.
+1. CO₂-Modul in die beiden Klammern auf dem Spant drücken (quer, entlang 0°–180°), Servo an J_SERVO3.
 2. Schnur: Ringschraube Spant → Kevlar → Wirbel mit Schirm → Gummischnur → Haken der Spitze. Schirm 100 × Ø 70 packen,
    Schnur im Zickzack darüber, Spitze aufsetzen.
 3. Rohr C aufstecken, 4 × M3 bei T3.

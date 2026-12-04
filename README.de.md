@@ -70,7 +70,10 @@ neueren Chips:
 
 **Erledigt**
 
-- **Kardan** mit beiden Servos gebaut; Rohr A und B des Rumpfs gebaut.
+- **Kardan** mit beiden Servos gebaut; Rohr A und B des Rumpfs gebaut. Nachgerechnet am 04.12.: Er kippt
+  symmetrisch **±5,25° bzw. ±8,25°** (Kollisionsprüfung der Druckdateien, nicht schlechter als der K-9 Gen 2),
+  und sein Kardanpunkt liegt 41,5 mm über der Düse statt der bisher angenommenen 69,5 mm. Der Hebelarm zum
+  Schwerpunkt ist damit **218 statt 190 mm** ([Notiz](docs/Kardan_Anschlaege_2026-12-04.md)). Der Kardan bleibt.
 - **Mainboard rev B1** als Code entworfen (Python → KiCad, vier Lagen, DRC fehlerfrei), begutachtet,
   am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Bis auf den XT30 fertig gelötet: Stand 30.11. sind
   41 von 42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
@@ -100,6 +103,8 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): Kardan nachgerechnet, Kardanpunkt 41,5 mm,
+  Hebelarm 218 mm, Anschläge gegen K-9 Gen 2 mit Bildern (dieser Stand).
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
   (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
   Anforderungen an Drossel, Regelung und Sensorik abgeleitet, nur Simulation. Dazu
@@ -146,6 +151,10 @@ neueren Chips:
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
 4. Bodentests: Übersetzung Servo–Kardan, CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
+   Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
+   Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
+   am Außenrahmen freischneiden.
+5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm.**
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
    höchstens 3 m/s Wind.
 6. Danach die Landung, voraussichtlich zuerst als Hüpfer mit einem Motor (3 m hoch, ohne Fallschirm): Servos
@@ -177,6 +186,9 @@ Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUI
 <tr>
 <td align="center" colspan="2"><img src="docs/img/sim/compare_gains_preload.png" width="95%" alt="Reglervergleich in der Simulation"><br><sub>Simulation: alte Verstärkungen (Kardan am Anschlag) gegen die abgestimmten</sub></td>
 <td align="center"><img src="docs/img/bauanleitung/Z1_uebersicht.png" width="95%" alt="Übersichtszeichnung"><br><sub>Übersichtszeichnung aus der Bauanleitung</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Anschläge des gebauten Kardans und des K-9 Gen 2"><br><sub>Wo die Kardane anschlagen: oben der gebaute (±5,25° / ±8,25°), unten K-9 Gen 2 zum Vergleich (±6,25° / ±4,0°); rot die erste Berührung</sub></td>
 </tr>
 </table>
 

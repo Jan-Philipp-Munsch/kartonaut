@@ -2,15 +2,15 @@
 
 Erzeugt von `cad/mass_stand2b.py` am 22.10.2026 aus `modular_params.py` und `export/modular/masses.json`. Nicht von Hand ändern, Skript laufen lassen. Methode wie `mass_properties.md` (Stabmodell, Steiner), Koordinaten z ab der Rohrunterkante von Rohr A (Motor bündig, also Düsenebene).
 
-Kardanpunkt der gebauten Druckdatei: **69.5 mm** (Grundfläche 38 + Servomitte 31.5). Gesamtlänge mit Spitze 731 mm.
+Kardanpunkt der gebauten Druckdatei: **41.5 mm** (Grundfläche 38 + Lagerbohrungen 3.5; bis 04.12.2026 stand hier die Servomitte 31,5 → 69,5 mm). Gesamtlänge mit Spitze 731 mm.
 
 ## Ergebnis
 
 | Zustand | Masse | Schwerpunkt ab Düse | Hebelarm Kardan–Schwerpunkt | Ixx = Iyy | Izz (Roll) |
 |---|---|---|---|---|---|
-| Start, voller Motor | **704 g** | 260 mm | 190 mm | 0.0211 kg·m² | 0.00047 kg·m² |
-| Brennschluss, Treibstoff verbraucht | **676 g** | 269 mm | 199 mm | 0.0196 kg·m² | 0.00047 kg·m² |
-| Ohne Motor (Adapter bleibt) | **640 g** | 281 mm | 212 mm | 0.0177 kg·m² | 0.00046 kg·m² |
+| Start, voller Motor | **704 g** | 260 mm | 218 mm | 0.0211 kg·m² | 0.00047 kg·m² |
+| Brennschluss, Treibstoff verbraucht | **676 g** | 269 mm | 227 mm | 0.0196 kg·m² | 0.00047 kg·m² |
+| Ohne Motor (Adapter bleibt) | **640 g** | 281 mm | 240 mm | 0.0177 kg·m² | 0.00046 kg·m² |
 
 Schub-Gewichts-Verhältnis mit 12 N mittlerem Schub des TSP E12: **1.74** (Spitzenschub 28,3 N: 4.1). Ziel unter 750 g: **erreicht**, Reserve 46 g. Seitlicher Schwerpunktversatz beim Start x = -0.1 mm, y = -1.4 mm.
 
@@ -38,7 +38,7 @@ Schub-Gewichts-Verhältnis mit 12 N mittlerem Schub des TSP E12: **1.74** (Spitz
 | `erstflug` (22.10.), 700 mm Rohr, Kolben, Schlüsselschalter | 761 g | 242 mm | Ziel 750 g um 11 g verfehlt |
 | Stand 2b, Schätzung in `modular.py` | 689 g | – | Differenz zu 761 g aus Listen MASS_REMOVED / MASS_ADDED_HW |
 | Stand 2b, Stabmodell (22.10. nachts) | 723 g | 186 mm | mit LoRa-Wendel, CO₂-Servo, Schalterbrett-Bauteilen, Ringschraube, Hebeln; Druckteile 98 g (75-%-Regel) |
-| **Stand 2d, dieses Modell** | **704 g** | 190 mm | Druckteile Leichtbau, 73 g nach dem Slicer-Modell (-19 g) |
+| **Stand 2d, dieses Modell** | **704 g** | 218 mm | Druckteile Leichtbau, 73 g nach dem Slicer-Modell (-19 g) |
 
 Die großen Hebel gegenüber 761 g: keine Gewindestangen (−30 g), Rohr 496 statt 700 mm (−49 g), kein Kolben (−31 g), kein Schlüsselschalter mit Kragen (−28 g), halbe Kuppler (−34 g); dagegen CO₂-Modul mit Kapsel und Servo (+44 g) und der Schlitten mit Spant als ein großes Druckteil (+74 g gegen Endringe und Träger 40 g).
 
@@ -62,17 +62,17 @@ Jeder Hebel einzeln gegen die Ausgangslage, dann drei Pakete. Masse, Schwerpunkt
 
 | Hebel | Start | Δ | Schwerpunkt | Hebelarm | Ixx | Schub/Gewicht | Bewertung |
 |---|---|---|---|---|---|---|---|
-| Stand 2d (Druckteile Leichtbau, GPS NEO-6M), Ausgangslage | 704 g | +0 g | 260 mm | 190 mm | 0.0211 | 1.74 |  |
-| 2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme] | 695 g | -9 g | 260 mm | 191 mm | 0.0211 | 1.76 | reicht für 2 Servos und das CO₂-Servo über Stunden; 35C × 0,3 Ah = 10 A Spitze |
-| Motoradapter 29→24 als drei Ringe statt Vollrohr (7 statt 15 g) [Annahme] | 696 g | -8 g | 262 mm | 193 mm | 0.0207 | 1.76 | neu drucken; der Motor sitzt weiter im gebauten Motorrohr |
-| Mikroservo 4,5 g statt SG90 (9 g) für die CO₂-Auslösung [Annahme] | 700 g | -4 g | 259 mm | 190 mm | 0.0211 | 1.75 | Stellkraft für den Anstecher prüfen |
-| Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm | 692 g | -12 g | 252 mm | 183 mm | 0.0190 | 1.77 | Schnurraum 97 statt 194 cm³; 1 m Kevlar und 1,8 m Gummischnur brauchen ca. 30 cm³ |
-| Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme] | 684 g | -20 g | 252 mm | 183 mm | 0.0193 | 1.79 | Sinkrate 3,4 → 4,3 m/s (Cd 0,75), Aufprallenergie +60 %; muss gekauft werden |
-| Federausstoß mit Servoriegel statt CO₂ (Feder 5 g + Riegel 3 g + Mikroservo 4,5 g statt 44 g) [Konzept] | 673 g | -31 g | 256 mm | 187 mm | 0.0209 | 1.82 | Konzeptänderung (Jan 22.10.: CO₂); Feder muss Spitze und Schirm 100 mm weit schieben, am Tisch beliebig testbar |
-| Spitze gedruckt, dünnwandig (45 statt 83 g) [Annahme] | 666 g | -38 g | 241 mm | 172 mm | 0.0169 | 1.84 | nimmt Masse ganz oben weg: Schwerpunkt und Hebelarm sinken deutlich |
-| **P1** ohne Konzeptänderung: Akku, Adapter, Mikroservo, kurzer Spitzen-Kuppler | 671 g | -33 g | 255 mm | 185 mm | 0.0186 | 1.82 | akku300+adapter+mikroservo+kuppler50 |
-| **P2** P1 + Federausstoß + 100-cm-Schirm | 630 g | -74 g | 246 mm | 176 mm | 0.0171 | 1.94 | akku300+adapter+kuppler50+feder+schirm100 |
-| **P3** P2 + gedruckte Spitze | 592 g | -112 g | 227 mm | 158 mm | 0.0136 | 2.07 | akku300+adapter+kuppler50+feder+schirm100+spitze_druck |
+| Stand 2d (Druckteile Leichtbau, GPS NEO-6M), Ausgangslage | 704 g | +0 g | 260 mm | 218 mm | 0.0211 | 1.74 |  |
+| 2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme] | 695 g | -9 g | 260 mm | 219 mm | 0.0211 | 1.76 | reicht für 2 Servos und das CO₂-Servo über Stunden; 35C × 0,3 Ah = 10 A Spitze |
+| Motoradapter 29→24 als drei Ringe statt Vollrohr (7 statt 15 g) [Annahme] | 696 g | -8 g | 262 mm | 221 mm | 0.0207 | 1.76 | neu drucken; der Motor sitzt weiter im gebauten Motorrohr |
+| Mikroservo 4,5 g statt SG90 (9 g) für die CO₂-Auslösung [Annahme] | 700 g | -4 g | 259 mm | 218 mm | 0.0211 | 1.75 | Stellkraft für den Anstecher prüfen |
+| Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm | 692 g | -12 g | 252 mm | 211 mm | 0.0190 | 1.77 | Schnurraum 97 statt 194 cm³; 1 m Kevlar und 1,8 m Gummischnur brauchen ca. 30 cm³ |
+| Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme] | 684 g | -20 g | 252 mm | 211 mm | 0.0193 | 1.79 | Sinkrate 3,4 → 4,3 m/s (Cd 0,75), Aufprallenergie +60 %; muss gekauft werden |
+| Federausstoß mit Servoriegel statt CO₂ (Feder 5 g + Riegel 3 g + Mikroservo 4,5 g statt 44 g) [Konzept] | 673 g | -31 g | 256 mm | 215 mm | 0.0209 | 1.82 | Konzeptänderung (Jan 22.10.: CO₂); Feder muss Spitze und Schirm 100 mm weit schieben, am Tisch beliebig testbar |
+| Spitze gedruckt, dünnwandig (45 statt 83 g) [Annahme] | 666 g | -38 g | 241 mm | 200 mm | 0.0169 | 1.84 | nimmt Masse ganz oben weg: Schwerpunkt und Hebelarm sinken deutlich |
+| **P1** ohne Konzeptänderung: Akku, Adapter, Mikroservo, kurzer Spitzen-Kuppler | 671 g | -33 g | 255 mm | 213 mm | 0.0186 | 1.82 | akku300+adapter+mikroservo+kuppler50 |
+| **P2** P1 + Federausstoß + 100-cm-Schirm | 630 g | -74 g | 246 mm | 204 mm | 0.0171 | 1.94 | akku300+adapter+kuppler50+feder+schirm100 |
+| **P3** P2 + gedruckte Spitze | 592 g | -112 g | 227 mm | 186 mm | 0.0136 | 2.07 | akku300+adapter+kuppler50+feder+schirm100+spitze_druck |
 
 Was nicht in der Tabelle steht, weil es fest oder schon minimal ist: Motor 64 g, Platine mit Teensy 45 g (Schätzung), Rohre A/B 72 g (gebaut), Kardan mit Servos 73 g (gebaut, wiegen), GPS 6 g und LoRa 5 g (für die Suche in abgelegenem Gelände nötig), 1S 14 g.
 

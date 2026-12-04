@@ -26,7 +26,7 @@ import params as P
 import modular_params as M
 from mass_model import Part, shell, box, cone_shell, rod, point, properties
 
-PIVOT_Z = M.GIMBAL_BASE_Z + P.PIVOT_H          # Kardanpunkt der gebauten Druckdatei: 38 + 31,5 = 69,5 mm
+PIVOT_Z = M.GIMBAL_PIVOT_Z                     # Kardanpunkt der gebauten Druckdatei: 38 + 3,5 = 41,5 mm (bis 04.12.2026: 69,5)
 PRINTED = {d["teil"]: d["g"] for d in json.loads((HERE / "export" / "modular" / "masses.json").read_text(encoding="utf-8"))["druckteile"]}
 SG90_M = 9.0                                   # [Annahme] Servo der CO₂-Auslösung (SG90 vorhanden, BUILD §1.3)
 LORA_M = 5.0                                   # [Annahme] 433-MHz-Wendel + U.FL-Pigtail 200 mm
@@ -264,7 +264,7 @@ def write_md(confs, base, path, levers=None):
     L.append("Erzeugt von `cad/mass_stand2b.py` am 22.10.2026 aus `modular_params.py` und `export/modular/masses.json`. "
              "Nicht von Hand ändern, Skript laufen lassen. Methode wie `mass_properties.md` (Stabmodell, Steiner), "
              "Koordinaten z ab der Rohrunterkante von Rohr A (Motor bündig, also Düsenebene).\n")
-    L.append(f"Kardanpunkt der gebauten Druckdatei: **{PIVOT_Z:.1f} mm** (Grundfläche {M.GIMBAL_BASE_Z:.0f} + Servomitte {P.PIVOT_H:.1f}). "
+    L.append(f"Kardanpunkt der gebauten Druckdatei: **{PIVOT_Z:.1f} mm** (Grundfläche {M.GIMBAL_BASE_Z:.0f} + Lagerbohrungen {M.GIMBAL_PIVOT_H:.1f}; bis 04.12.2026 stand hier die Servomitte 31,5 → 69,5 mm). "
              f"Gesamtlänge mit Spitze {M.NOSE_TIP_Z:.0f} mm.\n")
     L.append("## Ergebnis\n")
     L.append("| Zustand | Masse | Schwerpunkt ab Düse | Hebelarm Kardan–Schwerpunkt | Ixx = Iyy | Izz (Roll) |")

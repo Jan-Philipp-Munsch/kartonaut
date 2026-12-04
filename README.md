@@ -67,7 +67,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **Done**
 
-- **Gimbal** with both servos built; tubes A and B of the airframe built.
+- **Gimbal** with both servos built; tubes A and B of the airframe built. Rechecked on 4 Dec: it tilts
+  **±5.25° and ±8.25°** symmetrically (collision check of the print files, no worse than the K-9 Gen 2),
+  and its pivot sits 41.5 mm above the nozzle instead of the 69.5 mm assumed so far. The lever arm to the
+  centre of gravity is therefore **218 mm, not 190 mm** ([note](docs/Kardan_Anschlaege_2026-12-04.md), German).
+  The gimbal stays.
 - **Mainboard rev B1** designed as code (Python → KiCad, four layers, DRC clean), reviewed, ordered
   from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Soldered except for the XT30: as of 30 Nov, 41 of
   the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
@@ -96,6 +100,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [PR #19](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/19): gimbal rechecked, pivot at 41.5 mm,
+  lever arm 218 mm, stops compared with the K-9 Gen 2 with pictures (this state).
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[navigation and pinpoint landing](#sensor-fusion-state-estimation-and-navigation)**
   (15 Nov): simulation of the whole flight with wind, aerodynamics, GPS, magnetometer, camera and navigation
   filter; requirements for throttle, control and sensors derived, simulation only. Plus
@@ -143,6 +149,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller
    items in finding 29.
 4. Ground tests: servo-to-gimbal ratio, CO₂ ejection, TVC test rig with a propeller motor, radio range.
+   On the gimbal, measure the height of the pivot pins above the lower edge of tube A (expected 41–42 mm)
+   and check the stops by hand (model: ±5.25° / ±8.25°); if more angle is needed, trim the one tight spot
+   on the outer frame.
+5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery.**
 5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery**, in at most 3 m/s wind according
    to the simulation.
 6. After that the landing, probably first as a hop on one motor (3 m high, no parachute): characterise
@@ -174,6 +184,9 @@ Details and changelog in [PROJECT.md](PROJECT.md), build log in [docs/BUILD.md](
 <tr>
 <td align="center" colspan="2"><img src="docs/img/sim/compare_gains_preload.png" width="95%" alt="Controller comparison in the simulation"><br><sub>Simulation: old gains (gimbal saturated) against tuned gains</sub></td>
 <td align="center"><img src="docs/img/bauanleitung/Z1_uebersicht.png" width="95%" alt="Overview drawing"><br><sub>Overview drawing from the build manual</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Stops of the built gimbal and the K-9 Gen 2"><br><sub>Where the gimbals hit their stops: top the built one (±5.25° / ±8.25°), bottom the K-9 Gen 2 for comparison (±6.25° / ±4.0°); red marks first contact</sub></td>
 </tr>
 </table>
 

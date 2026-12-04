@@ -194,6 +194,7 @@ class BoardLink:
             self._write(text.strip())
             self.hub.publish("line", kind="tx", text=text.strip() or "(Enter)")
             self.prompt = None
+            self.context.clear()            # der nächste Dialog zeigt nur, was seit dieser Antwort kam
             self.last_rx = time.time()
         self.publish_state()
 
@@ -231,7 +232,8 @@ class BoardLink:
 
     def _run(self, port, stop):
         try:
-            self._write("")                     # leere Zeile: Konsole antwortet READY (siehe _resync)
+            with self.lock:
+                self._resync(time.time())
             while not stop.is_set():
                 raw = port.readline()
                 if raw:
@@ -239,7 +241,8 @@ class BoardLink:
                     with self.lock:
                         self.last_rx = time.time()
                         if line.startswith("D "):
-                            self._sample(line)
+                            if not self.syncing:     # Rest eines alten Stroms beim Gleichlauf verwerfen
+                                self._sample(line)
                         else:
                             self._line(line)
                 with self.lock:
@@ -267,14 +270,21 @@ class BoardLink:
             self.stop_sent = True
 
     def _resync(self, now):
-        """Gleichlauf mit der Konsole herstellen: leere Zeile schicken, auf READY und Ruhe warten."""
+        """Gleichlauf mit der Konsole herstellen und auf READY und Ruhe warten.
+
+        Geschickt wird "q": das beendet einen Befehl, der auf dem Teensy noch läuft (stream nach einem
+        abgerissenen Kabel, eine offene Rückfrage), und die Konsole antwortet danach mit READY. Eine leere
+        Zeile allein würde eine offene Rückfrage mit "ja" beantworten und einen laufenden Strom nicht beenden.
+        """
         self.syncing, self.sync_ready, self.ready, self.t_sync = True, False, False, now
-        self._write("")
+        self._write("q")
+        self.publish_state()
 
     def _tick(self, now):
         if self.syncing:
             if self.sync_ready and now - self.last_rx > 0.3:
                 self.syncing, self.ready = False, True
+                self.publish_state()
             elif now - self.t_sync > 3.0:
                 self.hub.publish("line", kind="error", text="Keine Antwort (READY) von der Konsole. Läuft revb_test auf dem Teensy "
                                  "(pio run -e revb_test -t upload) und ist der richtige Port gewählt?")
@@ -552,7 +562,7 @@ class BoardLink:
             return {
                 "connected": self.port is not None, "port": self.port_name, "sim": self.is_sim,
                 "busy": self.running is not None and not self.streaming, "cmd": None if self.streaming else self.running,
-                "queued": len(self.queue), "prompt": self.prompt, "streaming": self.streaming, "want_stream": self.want_stream,
+                "queued": len(self.queue), "syncing": self.port is not None and self.syncing, "prompt": self.prompt, "streaming": self.streaming, "want_stream": self.want_stream,
                 "hz": self.hz, "fit": self.fit, "parts": self.parts, "supply": self.supply, "imu_driver": self.imu_driver,
                 "cal": self.cal, "cal_check": self.cal_check,
                 "cal_dirty": self.cal_saved is not None and self.cal != self.cal_saved,

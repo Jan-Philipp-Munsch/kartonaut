@@ -278,11 +278,12 @@ function buildAct() {
   const names = ['Yaw', 'Pitch', 'Fallschirm', 'Beine / Drossel'];
   $('#tab-act').innerHTML = `
     <div class="grid act-grid">
-      <div class="card"><h2>Servos</h2><p class="note">Braucht den 2S-Zweig. Die Firmware klemmt jeden Puls auf das Fenster aus <code>Config.h</code> und fragt nach jeder Bewegung, ob sie zu sehen war.</p>
+      <div class="card"><h2>Servos</h2><p class="note">Braucht den 2S-Zweig. Yaw und Pitch: nie außerhalb 1000–2000 µs. Sonst klemmt die Firmware auf das getrimmte Fenster (Kalibrierung), solange keins gemessen ist auf <code>Config.h</code>. Nach jeder Bewegung fragt sie, ob sie zu sehen war.</p>
         ${names.map((n, i) => `<div class="servo"><div><b>Servo ${i + 1}</b><br><small>${n}</small></div><div class="row">
           <button class="small" data-cmd="servo ${i + 1} center">Mitte</button><button class="small" data-cmd="servo ${i + 1} min">Min</button><button class="small" data-cmd="servo ${i + 1} max">Max</button>
           <button class="small" data-cmd="servo ${i + 1} sweep">Durchlauf</button><input type="number" id="us${i + 1}" value="1500" min="500" max="2500" step="10" aria-label="Puls in Mikrosekunden">
-          <button class="small" data-us="${i + 1}">µs anfahren</button><button class="small" data-cmd="cal servo ${i + 1}">Trimmen …</button></div></div>`).join('')}
+          <button class="small" data-us="${i + 1}">µs anfahren</button><button class="small" data-trim="${i + 1}">Trimmen …</button></div></div>`).join('')}
+        <div class="row"><label for="tripma">Stromwächter beim Trimmen</label><input type="number" id="tripma" value="300" min="50" max="1500" step="10"> mA über dem Ruhestrom</div>
       </div>
       <div class="grid">
         <div class="card"><h2>Rollmotor</h2><p class="note">Zwei Pulse von 300 ms mit 30 % in beide Richtungen, nFAULT wird überwacht.</p><button data-cmd="motor">Motor prüfen</button></div>
@@ -297,6 +298,7 @@ function buildAct() {
   $('#tab-act').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.trim) cmd(`cal servo ${b.dataset.trim} ${Math.round(+$('#tripma').value) || 300}`);
     if (b.dataset.us) cmd(`servo ${b.dataset.us} us ${Math.round(+$('#us' + b.dataset.us).value) || 1500}`);
     if (b.dataset.pyro) cmd(`pyro ${b.dataset.pyro} ${Math.round(+$('#pyroms').value) || 500}`);
   });
@@ -330,7 +332,9 @@ function renderHeader() {
   $('#busy').classList.toggle('idle', !S.busy);
   $('#abort').disabled = !S.busy;
   $('#busytext').innerHTML = S.busy ? `Läuft: <code>${esc(S.cmd)}</code>${S.queued ? ` · ${S.queued} wartet` : ''}`
-    : !c ? 'Nicht verbunden' : S.streaming ? `Bereit · Live-Daten ${S.hz} Hz` : 'Bereit';
+    : !c ? 'Nicht verbunden'
+    : S.syncing ? `Warte auf die Konsole (READY)${S.queued ? ` · ${S.queued} wartet` : ''}`
+    : S.streaming ? `Bereit · Live-Daten ${S.hz} Hz` : 'Bereit';
   $$('[data-cmd]').forEach((b) => { b.disabled = !c; });
 }
 
@@ -405,7 +409,7 @@ function calPanel(id) {
     case 'acc': return `<h2>Beschleunigung</h2>
       <p>Offset und Skalierung je Achse, so dass der Sensor in jeder Lage genau 1 g misst. Die Flug-Firmware benutzt diese Werte (Lage auf der Rampe, Starterkennung).</p>
       <h3 style="margin-top:14px">Geführt: sechs Lagen</h3>
-      <div class="how">Die Firmware sagt jede Lage an (flach, über Kopf, vier Kanten). Platine jeweils ruhig halten und bestätigen.</div>
+      <div class="how">Die Firmware sagt jede Lage an, die Werkbank zeigt dazu ein Bild der Platine (flach, über Kopf, beide langen Kanten, Spitze unten und oben). Platine jeweils ruhig halten und bestätigen.</div>
       ${run('Sechs Lagen starten', 'cal acc')}
       <h3 style="margin-top:18px">Frei: beliebige Lagen, Fit am PC</h3>
       <div class="how">Aufnahme starten und die Platine nacheinander in mindestens sechs verschiedene Lagen bringen, jede etwa zwei Sekunden ruhig halten. Jede Achse muss einmal nach oben und einmal nach unten zeigen; genau ausrichten muss man nicht. Der Fit sucht Offset und Skalierung, bei denen der Betrag in allen Lagen 1 g ist.</div>
@@ -442,8 +446,9 @@ function calPanel(id) {
       ${run('Strommessung abgleichen', 'cal ina')}
       ${calVals([['Offset', fmt(c.ina_offset_a * 1000, 2) + ' mA'], ['Verstärkung', fmt(c.ina_gain, 4)]])}`;
     case 'servo': return `<h2>Servos</h2>
-      <p>Mitte und mechanische Grenzen je Servo in Mikrosekunden. Beim Trimmen fährt der Servo in kleinen Schritten; Mitte, Minimum und Maximum werden an der jeweiligen Stelle gesetzt.</p>
-      <div class="row">${[1, 2, 3, 4].map((i) => `<button data-cmd="cal servo ${i}">Servo ${i} trimmen</button>`).join('')}</div>
+      <p>Mitte und Grenzen je Servo in Mikrosekunden. Du fährst den Servo in Schritten von 1 bis 50 µs (Rampe 100 µs/s) und setzt Mitte, min und max dort, wo sie hingehören: min und max etwa 30–40 µs vor dem Anschlag. Der INA239 überwacht dabei den Strom: steigt er über die Grenze, hält der Servo an und fährt 30 µs zurück. Bei Yaw und Pitch hält die andere Achse ihre Mitte.</p>
+      <div class="how">Erst die Mitte, dann vorsichtig zu den Anschlägen. Yaw und Pitch bleiben dabei innerhalb 1000–2000 µs. Das getrimmte Fenster gilt danach für alle Servobefehle der Testkonsole und für <code>tvc</code>.</div>
+      <div class="row">${[1, 2, 3, 4].map((i) => `<button data-cmd="cal servo ${i} 300">Servo ${i} trimmen</button>`).join('')}</div>
       ${calVals((c.servo_us || []).map((s, i) => [`Servo ${i + 1} (${['Yaw', 'Pitch', 'Fallschirm', 'Beine'][i]})`, `Mitte ${s[0]} · ${s[1]} bis ${s[2]} µs`]))}
       <p class="note">Braucht den 2S-Zweig. Die Flug-Firmware nimmt Mitte und Grenzen bisher aus <code>Config.h</code>, nicht aus diesen Werten.</p>`;
     case 'rot': return `<h2>Gyro-Skala prüfen</h2>
@@ -476,7 +481,7 @@ function fitBox() {
   if (!('offset' in r)) return `<div class="resultbox bad"><b>Fit nicht möglich:</b> ${esc(r.reason)}</div>`;
   const body = r.kind === 'acc'
     ? calVals([['Offset x y z', vec(r.offset, 4) + ' m/s²'], ['Skalierung x y z', vec(r.scale, 5)], ['Abweichung von 1 g vorher', fmt(r.rms_before, 3) + ' m/s² (RMS)'], ['Abweichung von 1 g nachher', fmt(r.rms_after, 3) + ' m/s² (RMS)'], ['Lagen', r.n]])
-    : calVals([['Hard-Iron x y z', vec(r.offset, 4) + ' gauss'], ['Feldbetrag', fmt(r.field, 3) + ' gauss'], ['Residuum', fmt(r.residual_pct, 1) + ' %'], ['Achsverhältnis', fmt(r.axis_ratio, 2)], ['Abdeckung', `${r.octants}/8 Oktanten, ${fmt(r.coverage * 100, 0)} % der Kugel`], ['Punkte', r.n]]);
+    : calVals([['Hard-Iron x y z', vec(r.offset, 4) + ' gauss'], ['Feldbetrag', fmt(r.field, 3) + ' gauss'], ['Residuum', fmt(r.residual_pct, 1) + ' %'], ['Achsverhältnis', fmt(r.axis_ratio, 2)], ['Abdeckung', `${r.octants}/8 Oktanten, ${fmt(r.coverage * 100, 0)} % der Kugel`], ['Punkte', r.dropped ? `${r.n} (${r.dropped} Ausreißer verworfen)` : r.n]]);
   return `<div class="resultbox ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? 'Fit plausibel' : 'Fit außerhalb der Grenzen'}</b>${r.ok ? '' : `: ${esc(r.reason)}`}${body}
     <div class="row"><button class="primary" data-cap="apply" ${r.ok ? '' : 'disabled'}>An die Platine senden</button><span class="note">Setzt die Werte im Arbeitsspeicher des Teensy (<code>cal set</code>). Danach „Im Teensy speichern“.</span></div></div>`;
 }
@@ -574,26 +579,76 @@ function onCalClick(e) {
   if (cap === 'apply') api('capture_apply').then(() => { toast('Werte an die Platine geschickt. Zum Behalten „Im Teensy speichern“.'); capture = { kind: null }; fitResult = null; renderCapture(); }).catch(() => {});
 }
 
+// ---- Servo trimmen: Schritte setzt der Mensch, die Firmware überwacht den Strom (Calib.cpp, calServo)
+const TRIM_RE = /^servo(\d) (\d+) us \(Mitte (\d+), min (\d+), max (\d+)\)(?:, Strom (-?\d+) mA \(Ruhe (-?\d+), Spitze (-?\d+), Grenze \+(\d+)\))?/;
+let trimIntro = [];                     // Einleitung des Trimmens: bleibt stehen, auch wenn der Kontext nachrückt
+let trimLast = null;                    // letzter Kontext des Trimm-Dialogs (für die Anzeige während der Fahrt)
+function trimDialog(ctx) {
+  const m = ctx.map((l) => TRIM_RE.exec(l)).filter(Boolean).pop();
+  const alerts = ctx.filter((l) => /^(STROMWAECHTER|WARNUNG)/.test(l));
+  const intro = ctx.filter((l) => /^Servo \d (trimmen|hält)/.test(l));
+  if (intro.length) trimIntro = intro;
+  // Feste Reihenfolge, damit die Knöpfe nie springen: Kopf und Strombalken haben feste Höhe, Schritte und
+  // Markierungen stehen immer an derselben Stelle; Meldungen und Erklärung kommen darunter.
+  let head = '<div class="trim-head"><div class="trim-us">–</div></div>', meter = '<div class="trim-meter"><div class="bar"></div><small>&nbsp;</small></div>';
+  if (m) {
+    const [, ch, us, c, mn, mx, ia, base, peak, trip] = m;
+    head = `<div class="trim-head"><div><small>Servo ${ch} · ${['Yaw', 'Pitch', 'Fallschirm', 'Beine'][ch - 1]}</small><div class="trim-us">${us} µs</div></div>
+      <dl class="kv"><dt>Mitte</dt><dd>${c} µs</dd><dt>min</dt><dd>${mn} µs</dd><dt>max</dt><dd>${mx} µs</dd></dl></div>`;
+    if (ia !== undefined) {
+      const lim = +base + +trip, frac = Math.max(0, Math.min(1, (+ia - +base) / +trip));
+      meter = `<div class="trim-meter" title="Strom über dem Ruhestrom, bezogen auf die Grenze des Stromwächters">
+        <div class="bar"><span style="width:${(frac * 100).toFixed(0)}%" class="${frac > 0.6 ? 'hot' : ''}"></span></div>
+        <small>Strom ${ia} mA · Ruhe ${base} mA · Spitze ${peak} mA · Wächter löst bei ${lim} mA aus</small></div>`;
+    } else meter = '<div class="trim-meter"><div class="bar off"></div><small class="crit">Ohne Stromwächter (INA239 nicht bereit). Nur in kleinen Schritten fahren.</small></div>';
+  }
+  const al = alerts.map((a) => `<div class="warnbox">${esc(a.replace(/^STROMWAECHTER/, 'Stromwächter:').replace(/^WARNUNG/, 'Warnung:'))}</div>`).join('');
+  const steps = [-50, -10, -5, -1, 1, 5, 10, 50].map((d) => `<button data-ans="${d > 0 ? '+' : ''}${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('');
+  return `<div class="kind">Servo trimmen · Schritte setzt du, der Strom wird überwacht</div>${head}${meter}
+    <div class="row trim-steps">${steps}<span class="spacer"></span><input type="number" id="pin" placeholder="µs" min="1000" max="2000" aria-label="Puls in Mikrosekunden"><button data-ansinput>Anfahren</button></div>
+    <div class="row"><button data-ans="c">Hier ist die Mitte</button><button data-ans="a">Hier ist min</button><button data-ans="b">Hier ist max</button>
+      <span class="spacer"></span><button data-ans="r" title="Ruhestrom an dieser Stelle neu messen">Ruhestrom neu</button></div>
+    ${al}
+    <p class="note">Pfeiltasten ← → fahren 1 µs, mit Umschalt 10 µs. Jede Bewegung läuft als Rampe (100 µs/s). Min und max mit Abstand zum Anschlag setzen (etwa 30–40 µs).</p>
+    ${trimIntro.length ? `<div class="ctx">${esc(trimIntro.join('\n'))}</div>` : ''}
+    <div class="row trim-foot"><span class="spacer"></span><button data-ans="q">Abbrechen</button><button class="primary" data-ans="ok">Übernehmen</button></div>`;
+}
+document.addEventListener('keydown', (e) => {
+  const p = S.prompt;
+  if (!p || p.kind !== 'WAIT' || p.text !== 'Befehl' || e.target.tagName === 'INPUT') return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const d = (e.shiftKey ? 10 : 1) * (e.key === 'ArrowRight' ? 1 : -1);
+  api('answer', { text: (d > 0 ? '+' : '') + d }).catch(() => {});
+});
+
 // ---- Rückfragen der Firmware (WAIT / ASK / CONFIRM)
 let promptKey = '';
 function renderPrompt() {
   const p = S.prompt, box = $('#prompt');
-  if (!p) { box.hidden = true; promptKey = ''; return; }
+  if (!p && /^cal servo /.test(S.cmd || '') && trimLast) {
+    // Servo fährt gerade (Rampe): Fenster stehen lassen, Knöpfe sperren, damit kein Klick auf die Seite darunter fällt
+    if (promptKey !== 'trim-busy') { promptKey = 'trim-busy'; box.innerHTML = `<div class="dialog trim busy" role="dialog" aria-modal="true">${trimDialog(trimLast)}</div>`; box.querySelectorAll('button,input').forEach((b) => { b.disabled = true; }); }
+    return;
+  }
+  if (!p) { box.hidden = true; promptKey = ''; trimLast = null; return; }
   const key = p.kind + '|' + p.text + '|' + (p.context || []).join('|');
   if (key === promptKey && !box.hidden) return;
   promptKey = key;
   const ctx = (p.context || []).length ? `<div class="ctx">${esc(p.context.join('\n'))}</div>` : '';
   let inner;
-  if (p.kind === 'WAIT' && p.text === 'Befehl') {            // Servo trimmen (cal servo)
-    inner = `<div class="kind">Servo trimmen</div><div class="q">${esc((p.context || []).slice(-1)[0] || 'Servo')}</div>
-      <div class="row">${[['--', '−50'], ['-', '−10'], ['+', '+10'], ['++', '+50']].map(([a, t]) => `<button data-ans="${a}">${t} µs</button>`).join('')}
-        <input type="number" id="pin" placeholder="µs" aria-label="Puls in Mikrosekunden"><button data-ansinput>Anfahren</button></div>
-      <div class="row"><button data-ans="c">Hier ist die Mitte</button><button data-ans="a">Hier ist das Minimum</button><button data-ans="b">Hier ist das Maximum</button></div>
-      <div class="row"><span class="spacer"></span><button data-ans="q">Abbrechen</button><button class="primary" data-ans="ok">Übernehmen</button></div>`;
+  if (p.kind === 'WAIT' && p.text === 'Befehl') {            // Servo trimmen (cal servo), Stromwächter in der Firmware
+    trimLast = p.context || [];
+    inner = trimDialog(p.context || []);
   } else if (p.kind === 'WAIT') {
     const yesno = /n = nein/.test(p.text);
     const text = p.text.replace(/\s*\(Enter = ja[^)]*\)\s*$/, '').replace(/[,.]?\s*(dann )?Enter( zum Start)?\s*$/, '');
-    inner = `<div class="kind">Die Platine wartet</div><div class="q">${esc(text)}</div>${ctx}
+    const fig = poseFigure(p.text);                // Lage der Platine als Skizze (poses.js)
+    inner = fig
+      ? `<div class="kind">${esc(fig.kind)}</div><div class="pose-wrap">${fig.svg}</div><div class="q">${esc(fig.q)}</div><p class="note">${esc(fig.note)}</p>
+        <details class="fwtext"><summary>Text der Firmware</summary>${esc(text)}</details>${ctx}`
+      : `<div class="kind">Die Platine wartet</div><div class="q">${esc(text)}</div>${ctx}`;
+    inner += `
       <div class="row"><span class="spacer"></span><button data-ans="q">Abbrechen</button>${yesno ? '<button data-ans="n">Nein</button>' : ''}<button class="primary" data-ans="" id="pdef">${yesno ? 'Ja' : 'Weiter'}</button></div>`;
   } else if (p.kind === 'ASK') {
     inner = `<div class="kind">Messwert eingeben</div><div class="q">${esc(p.text)}</div>${ctx}
@@ -602,7 +657,8 @@ function renderPrompt() {
     inner = `<div class="kind">Bestätigung nötig</div><div class="q">${esc(p.text)}</div>${ctx}
       <div class="row"><input type="text" id="pin" placeholder="JA eintippen" style="flex:1" autocomplete="off"><button data-ans="n">Abbrechen</button><button class="danger" data-ansinput>Senden</button></div>`;
   }
-  box.innerHTML = `<div class="dialog ${p.kind === 'CONFIRM' ? 'confirm' : ''}" role="dialog" aria-modal="true">${inner}</div>`;
+  const trim = p.kind === 'WAIT' && p.text === 'Befehl';
+  box.innerHTML = `<div class="dialog ${p.kind === 'CONFIRM' ? 'confirm' : ''} ${trim ? 'trim' : ''}" role="dialog" aria-modal="true">${inner}</div>`;
   box.hidden = false;
   const focus = $('#pin', box) || $('#pdef', box);
   if (focus) focus.focus();

@@ -78,6 +78,28 @@ static void testEllipsoid() {
   CHECK(!few.solve(r));
 }
 
+// Hard-Iron größer als das Feld: der Nullpunkt liegt außerhalb des Ellipsoids (Summer-Magnet, Teensy
+// nah am Sensor). Ohne Normierung kippte hier das Vorzeichen und der Fit meldete "kein Ellipsoid".
+static void testEllipsoidLargeOffset() {
+  const double field = 0.48, off[3] = {1.8, -1.2, 0.9};
+  static cal::EllipsoidFit fit;
+  std::srand(11);
+  for (int k = 0; k < 800; ++k) {
+    const double u = 2 * rnd() - 1, phi = 2 * M_PI * rnd(), rr = std::sqrt(1 - u * u);
+    const double t[3] = {1.1 * field * rr * std::cos(phi), 0.95 * field * rr * std::sin(phi), field * u};
+    fit.add(float(off[0] + t[0] + (rnd() - 0.5) * 0.004), float(off[1] + t[1] + (rnd() - 0.5) * 0.004),
+            float(off[2] + t[2] + (rnd() - 0.5) * 0.004));
+  }
+  cal::EllipsoidResult r;
+  CHECK(fit.solve(r));
+  for (int i = 0; i < 3; ++i) NEAR(r.offset[i], off[i], 0.005);
+  NEAR(r.field, field * std::cbrt(1.1 * 0.95), 0.01);
+  CHECK(r.residual_pct < 1.0f);
+  CHECK(r.octants == 8);
+  std::printf("Ellipsoid, Versatz 2,3 gauss: offset %.3f %.3f %.3f, Feld %.3f, Residuum %.2f %%\n",
+              r.offset[0], r.offset[1], r.offset[2], r.field, r.residual_pct);
+}
+
 // Drehung einer Welt-festen Richtung ins Körpersystem bei gegebener Drehrate (Integration)
 static void testAxes() {
   // wahre Zuordnung: body x = -chip y, body y = chip x, body z = chip z  (Drehung um z um 90°)
@@ -119,6 +141,7 @@ static void testAxes() {
 int main() {
   testCrc();
   testEllipsoid();
+  testEllipsoidLargeOffset();
   testAxes();
   if (failures) { std::printf("%d Fehler\n", failures); return 1; }
   std::printf("alle Tests ok\n");

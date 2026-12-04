@@ -1,6 +1,7 @@
 # E02: Charakterisierung Servos und TVC-Kardan auf dem Mainboard rev B1
 
-Stand 2026-10-23. Durchführung von Anfang bis Ende: was auf dem Tisch liegt, wo die externe IMU
+Stand 2026-12-04 (Akku statt Labornetzteil, Servofenster vorher trimmen, MPU-6050 als externe IMU,
+Lauf mit 250 Hz). Durchführung von Anfang bis Ende: was auf dem Tisch liegt, wo die externe IMU
 sitzt und wie sie an die Platine kommt, welche Folge gefahren und aufgezeichnet wird, wie die
 Datei aussieht und wie sie ausgewertet wird. Der Versuch ist die Fortsetzung von E01
 (Branch `experiments/servo-ident`, Breakout-Aufbau) auf der Platine: gleiche Anregungsfolge,
@@ -15,12 +16,12 @@ und `SERVO_*_GAIN/OFFSET` für `Config.h`.
 
 | Teil | Hinweis |
 |---|---|
-| Mainboard rev B1 mit Teensy, `revb_test` geflasht, Kalibrierung aus V02/V03/V07 gespeichert | `cal show` muss `valid` mit SERVO-Bit zeigen, sonst nimmt der Versuch die Mitten aus `Config.h` |
+| Mainboard rev B1 mit Teensy, `revb_test` geflasht (Stand PR #17 oder neuer), Kalibrierung gespeichert | `cal show` muss für Servo 1 und 2 ein getrimmtes Fenster zeigen (nicht 1000/2000), siehe §3 |
 | 1S-Versorgung (Akku oder Netzteil 4,0 V, 500 mA) an J_BAT1 + JP1 | Teensy läuft nur so |
-| 2S-Versorgung an J_BAT2 + JP2: erst Netzteil 7,4 V mit 2 A Begrenzung, für den Flugwert der 2S-Akku | VSERVO liegt direkt am 2S, Servos müssen bis 8,4 V freigegeben sein |
+| 2S-Akku an J_BAT2 (XT30) + JP2; **zum Trimmen** über einen Vorwiderstand ≈ 10 Ω / 5 W, **für die Läufe ohne** | Kein Labornetzteil: der Widerstand begrenzt beim Trimmen das Drehmoment, verfälscht aber Sprungantwort und Maximalrate, darum bei den Läufen raus. VSERVO liegt direkt am 2S, die W5652H vertragen bis 8,4 V |
 | Kardan mit beiden TVC-Servos, montiert im Rohrstück oder im Raketenrumpf, Düse nach unten | Servos an **J_SERVO1** (Yaw) und **J_SERVO2** (Pitch), XH: Pin 1 Signal, 2 VSERVO, 3 GND_PWR |
-| Externe IMU: **SparkFun ICM-20948-Breakout** (das aus dem Breakout-Flugcomputer) | I²C-Adresse 0x68 oder 0x69 (ADR-Brücke), die Konsole probiert beide |
-| **Qwiic-Kabel JST-SH 4-polig, 20–30 cm** vom Breakout zu **J_QWIIC** auf der Platine | Belegung J_QWIIC: 1 GND, 2 3V3, 3 SDA, 4 SCL (Qwiic-Standard, direkt steckbar) |
+| Externe IMU: **ICM-20948-Breakout** (aus dem Breakout-Flugcomputer) **oder ein MPU-6050** (auch als „MPU-9250“ verkaufte Clones) | `tvc imu` erkennt beide auf 0x68 oder 0x69 und meldet, was es gefunden hat. **Immer nur eine IMU an J_QWIIC**, beide belegen dieselben Adressen |
+| **Kabel JST-SH 4-polig, 20–30 cm** vom Breakout zu **J_QWIIC** auf der Platine | Belegung J_QWIIC: 1 GND, 2 3V3, 3 SDA, 4 SCL. SparkFun-Breakout: Qwiic-Kabel direkt. MPU-Breakout (GY-521, GY-9250): Kabel mit offenem Ende an VCC, GND, SDA, SCL löten oder crimpen; der Regler auf dem Breakout läuft auch an 3,3 V |
 | Motor-Dummy mit der Masse des Flugmotors (E12: 64 g) im Motoradapter | sonst ist die Trägheit kleiner als im Flug |
 | Halterung: Rohr senkrecht in Schraubstock mit Holzbacken oder Stativklemme, Tisch stabil | was wackelt, zählt der Kardan-Gyro als Kardanbewegung |
 | Klebeband/Kabelbinder, Libelle, Multimeter (Servospannung), Maßband (Hebelarm Gimbal–IMU) | |
@@ -39,7 +40,10 @@ und `SERVO_*_GAIN/OFFSET` für `Config.h`.
    und nicht straff werden, wenn der Kardan an der Fenstergrenze steht. Das Breakout bekommt 3V3
    von der Platine (Qwiic Pin 2), kein eigenes Netzteil.
 4. **Servos** an J_SERVO1 (Yaw) und J_SERVO2 (Pitch). Beim ersten Mal nur 1S einschalten, dann 2S
-   mit 2 A Begrenzung: ein falsch gepoltes Servo zieht sofort Strom.
+   über den Vorwiderstand: ein falsch gepoltes Servo zieht sofort Strom, der Widerstand begrenzt ihn
+   auf unter 1 A. Stecker vorher prüfen: Pin 1 Signal, 2 VSERVO, 3 GND_PWR.
+   Lage der Pins auf der Platine: [Foto](../img/foto/2026-12-04_mainboard_revB1_servostecker.jpg)
+   (so wie das Foto liegt: rechts Signal, Mitte Plus, links Minus).
 5. **Platine** am Rumpf befestigen, wenn der Rumpf vorhanden ist (so misst die Platinen-IMU die
    Rumpfbewegung während der Servoläufe); sonst neben dem Aufbau auf dem Tisch, nicht lose.
 6. USB zum PC. `pio device monitor` oder gleich das Aufnahmeskript.
@@ -49,19 +53,35 @@ Querbeschleunigung in der Auswertung, nicht zwingend).
 
 ## 3. Vorbereitung an der Konsole (einmal je Aufbau)
 
+**Zuerst die Servofenster am Kardan trimmen**, mit Vorwiderstand im 2S-Zweig. Die Zahlen in `Config.h`
+sind SG90-Werte und für die W5652H am neuen Kardan nicht gemessen. Am einfachsten in der Werkbank
+(Aktoren → Servo 1 „Trimmen …“, dann Servo 2), oder an der Konsole:
+
 ```
-status                 1S/2S/ARM, Bausteine; 2S muss da sein
-cal show               Servo-Mitten aus V07 vorhanden? (servo_us 1 ... und 2 ...)
-tvc imu                externe IMU gefunden? TEST tvc_ext_imu OK
-tvc status             Mitten (aus der Kalibrierung oder Config.h), Fenster, Vorgabe-Amplitude, Dauer
-tvc move Y 70          Kardan an die untere Fenstergrenze Yaw stellen (3 s), hinschauen: Anschlag?
-tvc move Y 115         obere Grenze
-tvc move P 60 / 105    dasselbe für Pitch
+cal servo 1 300        Yaw trimmen, Stromwächter 300 mA über dem Ruhestrom
+                       Mitte anfahren und mit c setzen; in Schritten (+5, +1 ...) zum Anschlag,
+                       bis der Kardan anliegt oder der Stromwächter auslöst; 30–40 us zurück, b = max;
+                       dasselbe auf der anderen Seite, a = min; ok
+cal servo 2 300        dasselbe für Pitch (Yaw hält dabei seine Mitte)
+cal save
 ```
 
-Schlägt der Kardan vor der Fenstergrenze an: Fenster enger setzen, `tvc window Y 75 110`, bis zu
-beiden Seiten 2–3° Luft bleiben. Das Fenster gilt nur für diesen Versuch; was in `Config.h` kommt,
-entscheiden wir nach der Auswertung. Die Vorgabe-Amplitude A ist der kleinere Abstand der Mitte zu
+Die Firmware fährt Yaw und Pitch nie außerhalb 1000–2000 µs. Danach den Vorwiderstand herausnehmen
+und den Akku direkt anschließen.
+
+```
+status                 1S/2S/ARM, Bausteine; 2S muss da sein
+cal show               servo_us 1 und 2 getrimmt (nicht 1500 1000 2000)?
+tvc imu                externe IMU gefunden? TEST tvc_ext_imu OK, mit Typ (ICM-20948 oder MPU WHO_AM_I 0x..)
+tvc status             Mitten und Fenster aus der Kalibrierung, Vorgabe-Amplitude, Dauer
+tvc move Y <min>       Kardan an die Fenstergrenzen stellen (3 s je), hinschauen: 2–3° Luft zum Anschlag?
+tvc move Y <max>       (Werte in Servo-Grad, wie sie tvc status zeigt)
+tvc move P <min> / <max>
+```
+
+Schlägt der Kardan doch an: Fenster enger setzen, `tvc window Y <min> <max>`, oder noch einmal
+trimmen. `tvc window` gilt nur bis zum Neustart; was in `Config.h` kommt, entscheiden wir nach der
+Auswertung. Die Vorgabe-Amplitude A ist der kleinere Abstand der Mitte zu
 den Fenstergrenzen (Yaw 92,5 im Fenster 70–115 → 22°); `tvc amp 18` setzt sie kleiner.
 
 Dann `tvc zero`: 2 s Gyro-Nullpunkt beider IMUs, Aufbau nicht berühren. Das macht `tvc run` auch
@@ -87,7 +107,8 @@ Zeit, Segment, Achse, Servo-Soll absolut und relativ, Pulsbreite, drei Drehraten
 Beschleunigungen der externen IMU (±500 °/s, ±4 g, Tiefpass 152 Hz); dazu je Zeile eine
 `#body,`-Zeile mit Drehrate und Beschleunigung der Platinen-IMU (Rumpf). Die Servos werden als
 16-Bit-PWM mit der Grad-zu-Puls-Abbildung aus `Config.h` angesteuert (feiner als die
-Servo-Bibliothek), Pulsrate 50 Hz wie im Flug, einstellbar mit `tvc frame`.
+Servo-Bibliothek). Die Pulsrate ist 50 Hz, einstellbar mit `tvc frame` bis 333 Hz (Grenze der
+W5652H); die Flug-Firmware auf rev B fährt 250 Hz.
 
 `S` oder `q` während des Laufs bricht ab und stellt beide Servos auf Mitte.
 
@@ -98,7 +119,7 @@ Ein Befehl je Lauf, die Datei bekommt alles von `# kartonaut servo_ident v1` bis
 ```bash
 cd firmware
 python tools/capture_tvc.py --out ../E02_w5652h_ps_7V4_yaw.csv --run Y --volt 7.4 \
-    --note "W5652H, Kardan v2, Netzteil 7,4 V, Motor-Dummy 64 g, 2026-10-xx"
+    --note "W5652H, Kardan v2, 2S-Akku 7,8 V, Motor-Dummy 64 g, IMU MPU-6050, 2026-12-xx"
 python tools/capture_tvc.py --out ../E02_w5652h_ps_7V4_pitch.csv --run P --volt 7.4 --note "..."
 ```
 
@@ -110,11 +131,11 @@ Vor jedem Lauf die Servospannung am Multimeter an J_SERVO1 Pin 2 gegen Pin 3 mes
 
 | Lauf | Servo / Kardan | Versorgung | Pulsrate | Zweck |
 |---|---|---|---|---|
-| 1 | W5652H, Kardan v2, ohne Motor-Dummy | Netzteil 7,4 V | 50 Hz | Messkette prüfen, Vergleich zu E01 (gleiche Servos am Breakout) |
-| 2 | wie 1, mit Motor-Dummy 64 g | Netzteil 7,4 V | 50 Hz | Einfluss der Last |
+| 1 | W5652H, Kardan v2, ohne Motor-Dummy | 2S-Akku, Spannung notieren | 50 Hz | Messkette prüfen, Vergleich zu E01 (gleiche Servos am Breakout) |
+| 2 | wie 1, mit Motor-Dummy 64 g | 2S-Akku | 50 Hz | Einfluss der Last |
 | 3 | wie 2 | 2S-Akku voll (8,2 V) | 50 Hz | Flugkonfiguration, Start |
 | 4 | wie 2 | 2S-Akku bei 7,0 V | 50 Hz | Flugkonfiguration, Ende des Flugs |
-| 5 | wie 3 | 2S-Akku | 100 Hz, dann 200 Hz (`--frame-hz`) | lohnt eine höhere Pulsrate? |
+| 5 | wie 3 | 2S-Akku | 100 Hz, dann 250 Hz (`--frame-hz`; 250 Hz fliegt die Flug-Firmware) | lohnt eine höhere Pulsrate, und wie verhält sich der Servo bei der Flugpulsrate? |
 | 6 | wie 3, Amplitude 10° | 2S-Akku | 50 Hz | Kleinsignal, Linearität |
 
 Jeder Lauf auf beiden Achsen. Zwischen den Läufen die Servos 1 min ruhen lassen (Erwärmung),
@@ -125,10 +146,9 @@ ein Servo an der Fenstergrenze an wie blockiert: `S`, Fenster enger, Lauf wieder
 
 ## 6. Auswertung
 
-Das Auswerteskript liegt auf dem Branch `experiments/servo-ident`:
+Das Auswerteskript liegt auf `main` (`simulation/tvcsim/ident.py`, `simulation/scripts/ident_servo.py`):
 
 ```bash
-git checkout experiments/servo-ident -- simulation/tvcsim/ident.py simulation/scripts/ident_servo.py
 cd simulation
 python scripts/ident_servo.py ../E02_w5652h_ps_7V4_yaw.csv
 python scripts/ident_servo.py --synthetic        # Probelauf ohne Hardware
@@ -163,6 +183,10 @@ Gyro-Nullpunkte beider IMUs aus den `CAL tvc_*_gyro_bias_dps`-Zeilen.
 - Die 16-Bit-PWM bei 50 Hz löst 0,3 µs auf, die Servo-Elektronik selbst typisch 1–2 µs; die Chirps
   sind damit glatt, die Rundung auf ganze Grad der Flug-Firmware (`PWMServo`) kommt im Flug dazu.
 - 50 Hz Pulsrate bringen bis zu 20 ms Latenz; sie steckt in der gemessenen Totzeit wie im Flug.
-- Das I²C-Lesen der ICM-20948 (12 Byte bei 400 kHz) und das SPI-Lesen der Platinen-IMU brauchen
+- MPU-6050 statt ICM-20948: Gyro-Rauschen etwa gleich (Datenblatt 0,005 gegen 0,015 °/s/√Hz),
+  Tiefpass 188 statt 152 Hz, Skalenfehler des Gyros bis etwa ±3 %. Die statische Kennlinie verankert
+  die Auswertung an der Schwerkraft, der Skalenfehler geht dort nicht ein. Welche IMU lief, steht im
+  Dateikopf (`# imu:`).
+- Das I²C-Lesen der externen IMU (12 bzw. 14 Byte bei 400 kHz) und das SPI-Lesen der Platinen-IMU brauchen
   zusammen unter 1 ms je 2-ms-Takt; bei 500 Hz bleibt die Zeitbasis sauber, die Zeitspalte ist die
   Messzeit des Kommandos.

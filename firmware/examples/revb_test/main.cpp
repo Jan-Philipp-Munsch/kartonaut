@@ -45,7 +45,7 @@ static void help() {
   proto::comment("  lora | gps | sd | timing | watchdog | watchdog fire (Neustart!)");
   proto::comment("  mem            PSRAM und QSPI-Flash unter dem Teensy erkennen und prüfen");
   proto::comment("  cal gyro [s] | cal acc | cal mag [s] | cal axes | cal baro [s]");
-  proto::comment("  cal adc [kanal] | cal ina | cal servo <1..4>");
+  proto::comment("  cal adc [kanal] | cal ina | cal servo <1..4> [grenze_mA]   (Trimmen mit Stromwächter)");
   proto::comment("  cal show | cal save | cal load | cal defaults | cal erase");
   proto::comment("  cal set <name> <werte>   Feld im RAM setzen (Werte vom PC, z. B. cal set gyro_bias_dps 0.1 -0.2 0.05)");
   proto::comment("  stream [hz]    Live-Messwerte als D-Zeilen bis q (Format: Stream.h, Oberflaeche: tools/bench_gui)");
@@ -179,7 +179,7 @@ static void execute(char* line) {
     else if (!strcmp(a1, "baro"))     r = calBaro(argFloat(a2, 20.0f));
     else if (!strcmp(a1, "adc"))      r = calAdc(argInt(a2, -1));
     else if (!strcmp(a1, "ina"))      r = calIna();
-    else if (!strcmp(a1, "servo"))    r = calServo(argInt(a2, 0) - 1);
+    else if (!strcmp(a1, "servo"))    r = calServo(argInt(a2, 0) - 1, argFloat(strtok(nullptr, " "), 0.0f));
     else if (!strcmp(a1, "show"))     { calShow(); return; }
     else if (!strcmp(a1, "set")) {
       // Rest der Zeile hinter "cal set", aus der unzerlegten Kopie (bis zu neun Werte)
@@ -229,7 +229,9 @@ void setup() {
 void loop() {
   static char line[200];
   if (!proto::readLine(line, sizeof line, 50)) return;
-  if (line[0] == 0) { proto::ready(); return; }
+  // Leere Zeile oder ein einzelnes q ohne laufenden Befehl: nur READY. Die Werkbank schickt q beim
+  // Verbinden, damit ein Befehl aus einer abgerissenen Verbindung (z. B. stream) sicher endet.
+  if (line[0] == 0 || ((line[0] == 'q' || line[0] == 'Q') && line[1] == 0)) { proto::ready(); return; }
   execute(line);
   proto::ready();
 }

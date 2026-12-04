@@ -7,8 +7,14 @@ an den Teensy. Die Bedienung läuft im Browser auf dem eigenen Rechner (kein Net
 
 ![Live-Ansicht der Werkbank](../../../docs/img/werkbank_live.jpg)
 
-Stand 14.11.2026: erste Version. Gegen die simulierte Platine getestet (18 Tests, im Browser bedient),
-die Firmware baut. **An der echten Platine ist noch nichts davon gelaufen.**
+Stand 04.12.2026: erste Version, dazu Servo-Trimmen mit Stromwächter. Gegen die simulierte Platine
+getestet (25 Tests, im Browser bedient), die Firmware baut. **Seit 04.12.2026 an der echten Platine:**
+Gyro, Beschleunigung (sechs Lagen), Barometer und Servos kalibriert und gespeichert (`docs/BUILD.md` §3a).
+
+Beim Verbinden schickt die Werkbank `q` und wartet auf `READY`. So endet ein Befehl, der auf dem Teensy
+aus einer abgerissenen Verbindung noch läuft (`stream`, offene Rückfrage). Solange die Konsole nicht
+antwortet, steht oben „Warte auf die Konsole (READY)“, und Befehle warten in der Schlange. Hängt es dort,
+Teensy kurz stromlos machen oder `revb_test` neu flashen.
 
 ## Starten
 
@@ -67,11 +73,20 @@ nie selbst.
 | Barometer | Bodendruck und Rauschen | Teensy (`cal baro`) | nein, Bodendruck wird vor dem Start gemessen |
 | Spannungsmessung | Teensy-Wert gegen Multimeter, Faktor je Kanal | Teensy (`cal adc`) | noch nicht |
 | Strommessung | Offset ohne Last, Verstärkung gegen bekannte Last | Teensy (`cal ina`) | noch nicht |
-| Servos | Mitte und Grenzen in µs | Teensy (`cal servo n`) | noch nicht (`Config.h`) |
+| Servos | Mitte und Grenzen in µs, von Hand angefahren, Stromwächter (siehe unten) | Teensy (`cal servo n [mA]`) | noch nicht (`Config.h`); die Testkonsole und `tvc` klemmen danach auf das getrimmte Fenster |
 | Gyro-Skala prüfen | Platine um 90°, 180° oder 360° drehen, integrierte Drehrate vergleichen | PC | nur Prüfung, nichts gespeichert |
 
 Hintergrund der Verfahren:
 
+- **Lagen als Bild**: Wo die Platine ausgerichtet werden muss (`cal acc`, `cal axes`, `cal mag`),
+  zeigt die Rückfrage eine Skizze der Platine in der verlangten Lage, mit Teensy, USB-Stecker,
+  Funkmodul, Summer und Servosteckern zum Wiedererkennen (`static/poses.js`, Maße aus dem KiCad-Layout).
+  Die Texte der Firmware haben bis 04.12.2026 von der „langen Kante mit dem Teensy-USB“ gesprochen;
+  der USB-Stecker sitzt aber an der kurzen Kante zur Spitze. Jetzt: beide flach, beide langen Kanten
+  (Funkmodul, Summer/J_STACK), Spitze unten, Spitze oben. Für das Ergebnis ist die Reihenfolge egal,
+  jede Achse muss nur einmal nach oben und einmal nach unten zeigen.
+
+  ![Die sechs Lagen von cal acc in der Werkbank](../../../docs/img/werkbank_lagen_cal_acc.jpg)
 - **Beschleunigungssensor**: das 6-Lagen-Verfahren (ST Design Tip DT0053) bestimmt Offset und
   Verstärkung je Achse aus den Lagen ±1 g. Die freie Variante braucht keine genau ausgerichteten
   Lagen: sie löst Σ (s·(a − b))² = g² für alle Lagen gleichzeitig. Querempfindlichkeit wird nicht
@@ -79,9 +94,29 @@ Hintergrund der Verfahren:
 - **Magnetometer**: Hard-Iron verschiebt die Kugel der Messpunkte, Soft-Iron verformt sie zum
   Ellipsoid. Der Fit ist derselbe wie in `lib/calstore/EllipsoidFit.h`; die Annahmegrenzen (alle
   acht Oktanten, Residuum unter 10 %, Feld 0,15 bis 1,2 gauss) ebenfalls. Die Werte gelten nur für
-  die Umgebung der Messung, also in der fertig montierten Avionik wiederholen.
+  die Umgebung der Messung, also in der fertig montierten Avionik wiederholen. Vor dem Fit werden die
+  Punkte auf ihren Schwerpunkt geschoben und normiert: die Form „… = 1“ des Fits gilt nur, wenn der
+  Nullpunkt im Ellipsoid liegt. Bis 04.12.2026 fehlte das, und bei einem Hard-Iron-Versatz über dem
+  Erdfeld (≈ 0,5 gauss; Summer-Magnet, Teensy, Akku nah am Sensor) kam trotz voller Abdeckung „kein
+  Ellipsoid“. Am PC werden danach bis zu 20 % grobe Ausreißer verworfen und neu gefittet; die Zahl steht
+  im Ergebnis. Der Simulator hat jetzt einen Versatz von 1,2 gauss, damit das auffällt.
+
+  ![Magnetometer-Fit mit 1,2 gauss Versatz im Simulator](../../../docs/img/werkbank_mag_fit_versatz.jpg)
 - **Gyro-Skala**: der Kalibrierblock speichert keinen Skalenfaktor. Die Prüfung zeigt, ob einer
   nötig wäre.
+- **Servos trimmen** (`cal servo n [mA]`, `Calib.cpp`): du fährst den Servo in Schritten von 1 bis
+  50 µs oder auf einen Wert; jede Bewegung läuft als Rampe mit 100 µs/s. Mitte, min und max setzt du
+  selbst, min und max etwa 30–40 µs vor dem Anschlag. Der INA239 misst dabei den Strom des 2S-Zweigs.
+  Liegt er länger als 80 ms mehr als die Grenze (Standard 300 mA) über dem Ruhestrom, hält der Servo an
+  und fährt 30 µs zurück; drückt er danach im Stand noch einmal, wird er losgelassen. Fällt 2S unter
+  6 V (etwa an einem Vorwiderstand), lässt die Firmware beide Servos los und bricht ab. Bei Yaw und
+  Pitch hält die andere Achse ihre Mitte, weil die Anschläge des Schubstangen-Kardans von ihr abhängen.
+  Harte Grenze für Yaw und Pitch: 1000–2000 µs (`Config.h`, `SERVO_TVC_HARD_*`), auch beim Trimmen.
+  Der INA239 mittelt über 50 ms; der Servo fährt nach dem ersten Kontakt noch etwa 15 µs weiter.
+  Ohne Labornetzteil begrenzt ein Widerstand von etwa 10 Ω / 5 W vor dem 2S-Akku zusätzlich das
+  Drehmoment, falls etwas schiefgeht.
+
+  ![Servo trimmen im Simulator](../../../docs/img/werkbank_servo_trimmen.jpg)
 
 ## Aufbau
 
@@ -92,7 +127,7 @@ Hintergrund der Verfahren:
 | `calmath.py` | Kalibrierung anwenden, Ellipsoid-Fit, Lagen-Fit, Ruheerkennung, Skalenprüfung, Lage (nur numpy) |
 | `sim.py` | simulierte Platine mit dem Zeilenprotokoll der Testkonsole |
 | `server.py` | Webserver aus der Standardbibliothek, nur auf 127.0.0.1, mit Sitzungs-Token |
-| `static/` | Seite, Stil, Skript (ohne fremde Bibliotheken) |
+| `static/` | Seite, Stil, Skript (ohne fremde Bibliotheken); `poses.js` zeichnet die Platinenlagen der Kalibrierung |
 | `../test_bench_gui.py` | Tests ohne Hardware: `python -m pytest firmware/tools/test_bench_gui.py` |
 
 Die Firmware-Seite steht in `examples/revb_test/`: `Stream.h` (Format der Live-Zeilen) und

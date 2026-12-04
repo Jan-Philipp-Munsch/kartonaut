@@ -154,11 +154,11 @@ class Session:
         if ev["kind"] == "test":
             self.tests.append({"cmd": self.current_cmd, **{k: ev[k] for k in ("name", "result", "detail")}})
         elif ev["kind"] == "cal":
-            key = ev["name"]
-            if key in ("adc_gain", "servo_us") and ev["values"]:
-                key = f"{key}[{ev['values'][0]}]"
-                ev = {**ev, "values": ev["values"][1:]}
-            self.cals[key] = ev["values"]
+            key, values = ev["name"], ev["values"]
+            if key in ("adc_gain", "servo_us") and values:
+                # Kanal in den Schlüssel; das zurückgegebene Ereignis behält ihn (bench_gui/link.py braucht ihn)
+                key, values = f"{key}[{values[0]}]", values[1:]
+            self.cals[key] = values
         elif ev["kind"] == "end":
             self.ends.append({"cmd": ev["cmd"], "result": ev["result"]})
         elif ev["kind"] == "info":

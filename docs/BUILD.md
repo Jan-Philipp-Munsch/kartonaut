@@ -108,7 +108,7 @@ sich die Lageregelung mit TVC am Boden testen, ohne Treibsatz. Siehe `PROJECT.md
 Rohr B 176 (Avionik: Kuppler J1 mit Schraubring, Schlitten mit Spant, Platine, Akkus, GPS, LoRa-Wendel, Schalterbrett),
 Rohr C 195 (CO₂-Modul, Schirm, Schnur), Klima-Spitze über dem zweiten halben Kuppler; Gesamtlänge 731 mm; Trennstellen
 T1–T3 mit je vier M3 in Muttern-Taschen bei 0°/90°/180°/270° (Rohr C 45° versetzt). Massenbudget 704 g (Druckteile Stand 2d), Schwerpunkt
-260 mm, Hebelarm Kardan–Schwerpunkt 190 mm (`cad/mass_stand2b.md`), alles ungewogen. Die folgenden Absätze beschreiben
+260 mm, Hebelarm Kardan–Schwerpunkt 218 mm (`cad/mass_stand2b.md`; Kardanpunkt 41,5 mm über der Düse aus den Lagerbohrungen, bis 04.12.2026 falsch mit 69,5 mm gerechnet), alles ungewogen. Die folgenden Absätze beschreiben
 den Stand vom 21.10. (Ring-Stack im Kuppler, Pyro-Kolben), der damit überholt ist.
 
 - **Rohr:** Klima 75 mm, innen 72,6 mm. **Der Flugcomputer sitzt im Kuppler** (innen 70,2 mm,
@@ -209,6 +209,7 @@ Ein Eintrag je Arbeitssitzung am Gerät. Rekonstruiert, soweit möglich; ab jetz
 | bis 2026-11-21 | Handlöten begonnen: 19 von 42 Handlötteilen drauf (E22, Summer, Stapelleiste, 13 Stecker, U3/U14/C20, F2); Liste in §3a | `docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg`, `…_teilweise_geloetet.jpg` | Stufe 1 fertig (L2, R14, R15, R17), Stufen 3–5, E22-Umgebung auf Brücken messen, Messwerte je Stufe eintragen |
 | 2026-11-30 | Drei Proberinge für den Zapfen gedruckt, alle zu klein; neue Reihe Ø 72,4–72,8 erzeugt. **Keine Crimpzange vorhanden** (Beschaffung ging von einer aus): Gehäuse PHR-2/3/4, XHP-2/3 und je 100 SPH-/SXH-Kontakte aus DigiKey 102484398 liegen ungenutzt, solange keine Zange da ist; Alternative fertige Kabelsätze. Antennen-Pigtails U.FL→SMA, RG178, 10 cm (2 Stück, Amazon) ausgesucht. Am Rechner: Inbetriebnahme-Anleitung, Werksliste der Testfirmware auf INA239 und LoRa gesetzt, Zeichnung Schalterbrett, Explosionszeichnung | `docs/img/bauanleitung/explosion.png`, `docs/img/cad/schalterbrett_luke_b.png` | Proberinge drucken, Maß eintragen, Schlitten drucken |
 | bis 2026-11-30 | Handlöten fertig bis auf J1 (XT30): 41 von 42 Handlötteilen drauf, auch U6 und J11 aus der 2. DigiKey-Sendung; Pyro 3/4 leer wie geplant | `docs/img/foto/2026-11-30_mainboard_revB1_loetstand.jpg`, `…_abgleich.jpg` | waschen, dann Inbetriebnahme nach `hardware/mainboard/INBETRIEBNAHME_revB1.md`; XT30 einlöten; Messwerte in §3a |
+| 2026-12-04 | Am Rechner: **Kardan-Anschläge** aus den gedruckten Netzen per Kollisionsprüfung in Blender: symmetrisch ±5,25° (Innenrahmen um x, Innenrahmen läuft gegen die Servotasche des Außenrahmens) und ±8,25° (Motorrohr um y); zum Vergleich K-9 Gen 2 ±6,25° / ±4,0°. **Kardanpunkt** liegt an den Lagerbohrungen 3,5 mm über der Rahmen-Grundfläche, also 41,5 mm über der Düse (bisher 69,5 angenommen): Hebelarm 218 statt 190 mm. Entscheidung Jan: der gebaute Kardan bleibt | `docs/img/cad/kardan_anschlaege.png`, `docs/Kardan_Anschlaege_2026-12-04.md` | Bolzenhöhe über der Unterkante von Rohr A messen (erwartet 41–42 mm); Kardan von Hand bis zum Anschlag kippen und mit ±5,25° / ±8,25° vergleichen; Engstelle am Außenrahmen ggf. freischneiden |
 
 ## 7. Regeln
 

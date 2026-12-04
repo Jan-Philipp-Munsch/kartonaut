@@ -6,8 +6,8 @@
   {
    "datei": "cad/export/testrig/Klemmkragen_Haelfte_LukeB.stl",
    "stueck": 1,
-   "cm3": 79.8,
-   "g": 76.0,
+   "cm3": 80.1,
+   "g": 76.3,
    "mm": [
     65,
     123,
@@ -17,8 +17,8 @@
   {
    "datei": "cad/export/testrig/Klemmkragen_Haelfte_LukeA.stl",
    "stueck": 1,
-   "cm3": 91.5,
-   "g": 87.1,
+   "cm3": 91.7,
+   "g": 87.4,
    "mm": [
     65,
     123,

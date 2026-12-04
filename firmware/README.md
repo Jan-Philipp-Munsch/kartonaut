@@ -6,7 +6,7 @@ Telemetrie und loggt jeden Durchlauf auf die SD-Karte. Die Regler sind in `Confi
 abgeschaltet, bis der Prüfstand (Experiment E02) sie freigibt. Nichts davon ist bisher am
 Gerät gelaufen; die Logik ist in den nativen Tests geprüft (`pio test -e native`, 58 Tests).
 Für *Kartonaut 1* (Modulbauweise Stand 2b/2c) entfällt der Rollmotor; der Rollregler bleibt aus, die Lage
-kommt als Quaternion aus dem Gyro (`Attitude.*`). Masse 0,705 kg und Hebelarm 0,190 m aus
+kommt als Quaternion aus dem Gyro (`Attitude.*`). Masse 0,704 kg und Hebelarm 0,218 m (Kardanpunkt 41,5 mm, korrigiert am 04.12.2026) aus
 `cad/mass_stand2b.md` gehören nach dem Wiegen in `Config.h` (`MASS_KG`, `MOMENT_ARM_M`), und mit ihnen
 kleinere Gewinne (Kp 2, Ki 1, Kd 0,45 statt 5, 0 und 1, `docs/Gewicht_und_Landung_2026-10-23.md` §4b;
 I-Anteil erst ab der Starterkennung); der Fallschirm-Servo an `J_SERVO3` löst die CO₂-Kapsel aus.

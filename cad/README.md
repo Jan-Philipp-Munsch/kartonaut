@@ -181,7 +181,7 @@ Ring-Stack, kein Rollmotor, CO₂-Ausstoß, Schirm im Rohr C, Spitze über den z
 Schraubring, Schlitten mit Spant (Band Ø 75 zwischen B und C), alle Radialschrauben bei 0°/90°/180°/270° (Rohr C 45°
 versetzt), Rampenführungen bei 45°/135°/250° zwischen Schrauben und Servofenstern (207°/336° laut Druckdatei).
 Grundlage der Bauanleitung `docs/Bauanleitung_Kartonaut1.md`. Das Massenbudget dazu rechnet `mass_stand2b.py`:
-**704 g** beim Start (Druckteile Stand 2d: Leichtbau vom 23.10., GPS-Halter NEO-6M und Zapfenfenster vom 27.10.), Schwerpunkt 260 mm, Hebelarm Kardan–Schwerpunkt 190 mm,
+**704 g** beim Start (Druckteile Stand 2d: Leichtbau vom 23.10., GPS-Halter NEO-6M und Zapfenfenster vom 27.10.), Schwerpunkt 260 mm, Hebelarm Kardan–Schwerpunkt 218 mm (Kardanpunkt 41,5 mm, seit 04.12.2026; vorher 190 mm mit falschem Kardanpunkt 69,5),
 Ixx = 0,021, Izz = 0,00047 kg·m², dazu eine Hebeltabelle bis 593 g
 (`mass_stand2b.md`; die Überschlagsrechnung in `modular.py` kommt ohne LoRa-Wendel, CO₂-Servo und Schalterbrett-Teile
 auf 689 g).
@@ -225,7 +225,7 @@ Propellermotor im gebauten Kardan:
   Druckdatei 28,6, **nachmessen**) im gebauten Motorrohr (Unterkante z = 34) und ein Flansch Ø 34 × 5 mit M3-Kreuz 16/19
   darunter; Ø 34 wie das Motorrohr, so kippt er bei ±7°/±7° (9,9°) mit 0,5 mm Luft unter den Kardanrahmen (ab z = 38)
   durch. Daran der BR2814 mit Welle nach unten, Propeller 12 × 6 rund 14 mm unter der Rohrunterkante. Der Schubvektor läuft
-  durch den Kardanpunkt (z = 69,5), der Kardan lenkt ihn wie im Flug.
+  durch den Kardanpunkt (z = 41,5, Lagerbohrungen des gebauten Kardans), der Kardan lenkt ihn wie im Flug.
 - **Schutzkäfig:** zwei Ringe Ø 337 aus 8-mm-Alu-Rohr, zwölf Stäbe, vier Speichen in Buchsen eines zweiteiligen gedruckten
   Klemmrings an Rohr A (z = 6 … 26, unter den Kardanschrauben bei z = 44), je Teilung eine M4. Propellerspitze 12 mm radial
   vom Käfig.
@@ -263,7 +263,7 @@ Anforderungen: [`docs/Schnittstellen_Bodensystem_2026-10-22.md`](../docs/Schnitt
 Zündung an Bord nach [`docs/Plan_Bordzuendung_2026-10-27.md`](../docs/Plan_Bordzuendung_2026-10-27.md) (S2 entfällt).
 `python cad/landingpad.py` baut die Rampe in den Koordinaten der Modulbauweise (z = 0 Düse = Rohrunterkante, der Motor steht
 bündig), prüft sie gegen die gebaute Rakete aus `modular.build_all()` mit den M3-Linsenköpfen der Radialschrauben (Kardan
-±7°/±7° um den Kardanpunkt z = 69,5, Abheben bis 200 mm), schreibt `export/landingpad.step` (Rampe mit Rakete) und rendert drei
+±7°/±7° um den Kardanpunkt z = 41,5, Abheben bis 200 mm), schreibt `export/landingpad.step` (Rampe mit Rakete) und rendert drei
 Bilder (`--no-render` ohne Blender). Laufzeit unter 1 min.
 
 Zweiter Stand vom 22.10.: der erste Entwurf (Achteck 1250 mit Stahldeck und Strahlplatte als Landefläche, 34 kg, 230 €) war

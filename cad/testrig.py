@@ -9,7 +9,7 @@ Die Rakete hängt in einem zweiachsigen Gestell, Drehpunkt im Schwerpunkt; an St
 mit Propeller den Schub, und der gebaute Kardan lenkt ihn wie im Flug.
   Antrieb:    Adapter mit Zapfen im gebauten Motorrohr (MotorTube.003, Unterkante z = 34) statt des 29→24-Adapters und des
               E12; darunter der BR2814 mit Welle nach unten, Propeller 12 × 6 knapp unter der Rohrunterkante. Der Schub
-              geht durch den Kardanpunkt (z = 69,5).
+              geht durch den Kardanpunkt (z = 41,5; bis 04.12.2026 69,5).
   Schutz:     Käfig aus zwei Alu-Ringen Ø 8 mit Stäben und vier Speichen zu einem gedruckten Klemmring an Rohr A
               (z = 6 … 26, unter den Kardanschrauben bei z = 44).
   Kragen:     zweiteiliger gedruckter Klemmkragen um Rohr B in Höhe des Schwerpunkts, Ohren mit Zapfen Ø 8 bei 0°/180°
@@ -40,7 +40,7 @@ RHO_PETG = 1.27e-3        # g/mm³
 PRINT_FILL = 0.75         # [Annahme] wie masses.json der Modulbauweise: 75 % des CAD-Volumens
 
 # --------------------------------------------------------------------------- gebauter Kardan (Lage aus modular.py)
-GIMBAL_PIVOT_Z = M.GIMBAL_BASE_Z + P.PIVOT_H     # 69,5: Kardanpunkt der gebauten Druckdatei
+GIMBAL_PIVOT_Z = M.GIMBAL_PIVOT_Z                # 41,5: Kardanpunkt der gebauten Druckdatei (bis 04.12.2026: 69,5)
 GIMBAL_FRAME_Z0 = M.GIMBAL_BASE_Z                 # 38: Grundfläche von Außen- und Innenrahmen
 MOTOR_TUBE_Z0 = 34.0      # [STL] Unterkante MotorTube.003 in Lage (Bounding Box), Oberkante 92,6
 MOTOR_TUBE_BORE = 28.6    # [Blender] Bohrung des gedruckten Motorrohrs; vor dem Druck des Adapters nachmessen

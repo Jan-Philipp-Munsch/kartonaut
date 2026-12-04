@@ -39,6 +39,12 @@ GIMBAL_TOP_Z = 93.0              # Oberkante Motorrohr (Druckdatei: 38 + 54,6); 
 # Flanschbohrungen dort bei 45/135/225/315° in Flanschmitte (6 mm): Grundfläche bei z = 44 − 6 = 38, Drehung −45°.
 GIMBAL_BASE_Z = GIMBAL_SCREW_Z - 6.0
 GIMBAL_ROT_DEG = -45.0
+# Kardanpunkt: Lagerbohrungen Ø 4 von Außenrahmen (x), Innenrahmen (x und y) und Motorrohr (y) liegen alle 3,5 mm über der
+# Grundfläche (aus den STL in cad/export/asbuilt/, 04.12.2026). Beide Achsen schneiden sich dort; bis 04.12. stand hier die
+# Servomitte 31,5 mm (params.PIVOT_H, gilt nur für den nicht gebauten Entwurf tvc.py). Am Teil nachmessen: Bolzen 41,5 über
+# der Unterkante von Rohr A.
+GIMBAL_PIVOT_H = 3.5
+GIMBAL_PIVOT_Z = GIMBAL_BASE_Z + GIMBAL_PIVOT_H   # 41,5 mm über der Düse (Motor bündig)
 GIMBAL_STL = ("Outer_Gimbal_1.001.stl", "Inner_Gimbal.002.stl", "MotorTube.003.stl")
 GIMBAL_SERVO_PHI = (270.0 + GIMBAL_ROT_DEG, 0.0 + GIMBAL_ROT_DEG + 360.0)   # Servotaschen außen (-y) und innen (+x) der Druckdatei → 225°, 315°
 # Servos und Gestänge nach Jans Fotos (22.10.2026), im Bezugssystem der Druckdatei (vor Drehung/Verschiebung):

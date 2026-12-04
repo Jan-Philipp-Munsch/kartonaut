@@ -39,7 +39,7 @@ from common import Parts, tube, cyl, cyl_between, box_from, rot_z
 
 # --------------------------------------------------------------------------- Maße
 TUBE_BOTTOM_Z = M.TUBE_A[0]   # Modulbauweise: Rohrunterkante = Düsenebene = 0 (Motor bündig)
-PIVOT_Z = M.GIMBAL_BASE_Z + P.PIVOT_H   # Kardanpunkt der gebauten Druckdatei, 69,5 mm
+PIVOT_Z = M.GIMBAL_PIVOT_Z               # Kardanpunkt der gebauten Druckdatei, 41,5 mm (bis 04.12.2026: 69,5)
 PAD_NOZZLE_H = 100.0      # [Annahme] Düse über dem Stahlblech; S1 fordert ≥ 80
 DECK_Z = -PAD_NOZZLE_H    # Oberkante Stahlblech
 SHEET = (250.0, 1.0)      # [Annahme] Stahlblech 250 × 250 × 1 (Baumarkt-Tafel 250 × 500 halbiert), um das Loch

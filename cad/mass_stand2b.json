@@ -3,7 +3,7 @@
  "date": "2026-10-22",
  "config": "Modulbauweise Kartonaut 1, Stand 2b (Rohr A 125 + B 176 + C 195, CO₂-Ausstoß, kein Rollmotor)",
  "axes": "z Längsachse (+z zur Spitze), Ursprung Rohrunterkante = Düsenebene; x zum Servo des Innenrahmens",
- "pivot_from_nozzle_m": 0.0695,
+ "pivot_from_nozzle_m": 0.0415,
  "length_mm": 731.0,
  "configurations": {
   "liftoff": {
@@ -22,7 +22,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000133
    },
-   "lever_arm_m": 0.1901
+   "lever_arm_m": 0.2181
   },
   "burnout": {
    "label": "Brennschluss, Treibstoff verbraucht",
@@ -40,7 +40,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000142
    },
-   "lever_arm_m": 0.1994
+   "lever_arm_m": 0.2274
   },
   "no_motor": {
    "label": "Ohne Motor (Adapter bleibt)",
@@ -58,7 +58,7 @@
     "Ixz": -9e-06,
     "Iyz": -0.000154
    },
-   "lever_arm_m": 0.2119
+   "lever_arm_m": 0.2399
   }
  },
  "levers": {
@@ -78,7 +78,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000133
    },
-   "lever_arm_m": 0.1901
+   "lever_arm_m": 0.2181
   },
   "akku300": {
    "label": "2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme]",
@@ -96,7 +96,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000129
    },
-   "lever_arm_m": 0.1909
+   "lever_arm_m": 0.2189
   },
   "adapter": {
    "label": "Motoradapter 29→24 als drei Ringe statt Vollrohr (7 statt 15 g) [Annahme]",
@@ -114,7 +114,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000135
    },
-   "lever_arm_m": 0.1925
+   "lever_arm_m": 0.2205
   },
   "mikroservo": {
    "label": "Mikroservo 4,5 g statt SG90 (9 g) für die CO₂-Auslösung [Annahme]",
@@ -132,7 +132,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000127
    },
-   "lever_arm_m": 0.1896
+   "lever_arm_m": 0.2176
   },
   "kuppler50": {
    "label": "Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm",
@@ -150,7 +150,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000126
    },
-   "lever_arm_m": 0.1828
+   "lever_arm_m": 0.2108
   },
   "schirm100": {
    "label": "Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme]",
@@ -168,7 +168,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000126
    },
-   "lever_arm_m": 0.1825
+   "lever_arm_m": 0.2105
   },
   "feder": {
    "label": "Federausstoß mit Servoriegel statt CO₂ (Feder 5 g + Riegel 3 g + Mikroservo 4,5 g statt 44 g) [Konzept]",
@@ -186,7 +186,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000124
    },
-   "lever_arm_m": 0.1866
+   "lever_arm_m": 0.2146
   },
   "spitze_druck": {
    "label": "Spitze gedruckt, dünnwandig (45 statt 83 g) [Annahme]",
@@ -204,7 +204,7 @@
     "Ixz": -7e-06,
     "Iyz": -0.000116
    },
-   "lever_arm_m": 0.172
+   "lever_arm_m": 0.2
   },
   "P1": {
    "label": "ohne Konzeptänderung: Akku, Adapter, Mikroservo, kurzer Spitzen-Kuppler",
@@ -222,7 +222,7 @@
     "Ixz": -8e-06,
     "Iyz": -0.000118
    },
-   "lever_arm_m": 0.1854
+   "lever_arm_m": 0.2134
   },
   "P2": {
    "label": "P1 + Federausstoß + 100-cm-Schirm",
@@ -240,7 +240,7 @@
     "Ixz": -7e-06,
     "Iyz": -0.000109
    },
-   "lever_arm_m": 0.176
+   "lever_arm_m": 0.204
   },
   "P3": {
    "label": "P2 + gedruckte Spitze",
@@ -258,7 +258,7 @@
     "Ixz": -7e-06,
     "Iyz": -9.1e-05
    },
-   "lever_arm_m": 0.1576
+   "lever_arm_m": 0.1856
   }
  }
 }

@@ -64,7 +64,7 @@ neueren Chips:
 | Flugcomputer | Teensy 4.1 auf eigener 4-Lagen-Platine: IMU, Barometer, Magnetometer, Leistungsmessung, LoRa 433 MHz, SD, vier Pyrokanäle |
 | Regelung | Lage als Quaternion aus dem Gyro, PID auf Nicken und Gieren, Verstärkungen per Bayes-Optimierung in einer 6DOF-Simulation |
 | Bergung | ein Servo sticht im Gipfelpunkt die CO₂-Kartusche an, das Gas drückt die Spitze ab, Fallschirm 125 cm |
-| Erwarteter Flug | etwa 74 m Gipfelhöhe, Neigung unter 2,5° während des Brennens (Simulation, ohne Luftwiderstand) |
+| Erwarteter Flug | etwa 74 m Gipfelhöhe ohne Luftwiderstand, 63 m mit; Neigung während des Brennens wenige Grad, bis 3 m/s Wind unter 8° (Simulation) |
 
 ## Projektstand
 
@@ -100,6 +100,11 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
+  (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
+  Anforderungen an Drossel, Regelung und Sensorik abgeleitet, nur Simulation. Dazu
+  **[Motorwechsel, Schubdrossel und Hüpfer](#motorwechsel-schubdrossel-und-der-hüpfer)** mit der Schlitzscheibe
+  als CAD und das neu gesetzte Blockschaltbild der Platine mit vollständigen 3D-Modellen im Rendering.
 - [PR #17](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/17): **Servos am Kardan trimmen mit Stromwächter.**
   In der Werkbank fährst du Yaw und Pitch in Schritten von 1 bis 50 µs. Der INA239 hält den Servo an und
   fährt 30 µs zurück, sobald er gegen einen Anschlag drückt. Das getrimmte Fenster gilt danach für alle
@@ -141,7 +146,15 @@ neueren Chips:
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
 4. Bodentests: Übersetzung Servo–Kardan, CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
-5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm.**
+5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
+   höchstens 3 m/s Wind.
+6. Danach die Landung, voraussichtlich zuerst als Hüpfer mit einem Motor (3 m hoch, ohne Fallschirm): Servos
+   und Drossel vermessen (Versuche E01, E05, dazu Zündverzug des Anzünders), die Schlitzscheibe mit einem Servo bauen
+   ([`cad/throttle_plate.py`](cad/throttle_plate.py)), Fahrwerk konstruieren,
+   Navigationsfilter und Führung in die Firmware.
+7. Parallel das Magazin für den Motorwechsel (zwei Motoren hintereinander) als Tischversuch, danach die
+   Landung mit zwei Motoren aus 6 m
+   ([docs/Motorwechsel_und_Huepfer_2026-11-15.md](docs/Motorwechsel_und_Huepfer_2026-11-15.md)).
 
 Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUILD.md](docs/BUILD.md).
 
@@ -209,12 +222,138 @@ Gegen die simulierte Platine getestet (25 Tests in der CI), seit 4.12.2026 auch 
 im Einsatz (Kalibrierung von Gyro, Beschleunigung, Barometer und Servos). Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 
+## Sensorfusion, Zustandsschätzung und Navigation
+
+Der Flugcomputer schätzt heute **Lage** und **Höhe**. Für eine Landung am Zielpunkt kommt die **seitliche
+Position** dazu, und aus dem Halten der Lage wird eine Führung. Die Überlegungen dazu und eine
+Monte-Carlo-Studie über Flugprofil, Wind, Schubdrossel, Regelung und Sensorik stehen in
+[docs/Navigation_und_Landung_2026-11-15.md](docs/Navigation_und_Landung_2026-11-15.md).
+
+| Ebene | Heute im Flug-Code | Für die Punktlandung (simuliert, noch nicht in der Firmware) |
+|---|---|---|
+| Lage | Gyro-Quaternion mit 250 Hz aus den gemittelten FIFO-Werten der IMU. Auf der Rampe stützen Schwerkraft und Magnetometer die Lage und lernen den Gyro-Nullpunkt, ab dem Start läuft nur der Gyro | unverändert; im Modell nach 7 s auf 0,7° genau |
+| Höhe | Kalman-Filter aus Beschleunigung und Barometer (Höhe, Steiggeschwindigkeit) mit Ausreißertor gegen Druckstöße | dazu ein Laser-Höhenmesser für die letzten Meter |
+| Position | fehlt | derselbe Filter je Achse mit einem dritten Zustand für den Beschleunigungsfehler, gestützt durch GPS relativ zum eingemessenen Startpunkt und wahlweise eine Kamera mit Zielmarke |
+| Kurs | Magnetometer, nur auf der Rampe | verbindet die GPS-Koordinaten mit den Körperachsen, in denen der Kardan stellt; auf 10° nötig |
+| Führung | Schubrichtung senkrecht halten | die Drossel führt senkrecht auf Höhe null zum Brennschluss, der Kippwinkel seitlich auf den Zielpunkt |
+
+Die Grundgedanken:
+
+- **Schnell statt glatt.** Regelung und Servos laufen mit 250 Hz. Gegen Vibrationen wird über die IMU-Werte
+  eines Takts gemittelt statt träge gefiltert; sonst faltet sich eine Schwingung des Motors zu einer
+  scheinbaren Drehung herunter, die kein Servo mehr glättet.
+- **Im Flug nur der Gyro.** Unter Schub misst der Beschleunigungssensor den Schub und nicht die Schwerkraft,
+  und das Magnetometer sitzt neben den Servoströmen. Beide stützen deshalb nur auf der Rampe.
+- **Trägheitsnavigation trägt Sekunden, nicht länger.** 0,3° Lagefehler oder 5 mg Nullpunktfehler sind nach
+  7 s gut 1 m. Für einen Hüpfer reicht die IMU, für alles Längere braucht es GPS oder Kamera.
+- **GPS relativ statt absolut.** Wird der Zielpunkt vor dem Start mit demselben Empfänger eingemessen, zählt
+  nur, wie weit sein Fehler während des Flugs wandert. Die Kamera wird mit sinkender Höhe genauer und braucht
+  keinen Kurs.
+
+<img src="docs/img/sim/pinpoint_profiles.png" width="720" alt="Aufsetzpunkte von je 500 simulierten Landungen für vier Flugprofile bei 3 m/s Wind">
+
+Was die Simulation dazu sagt (500 Flüge je Fall mit gestreuter Brennkurve, Stellgliedern, Masse,
+Aerodynamik, Wind, Sensorrauschen und Kalibrierfehlern; Erfolg = weich und aufrecht im 1-m-Kreis um das Ziel):
+
+| Flugprofil | Windstill | 3 m/s Wind | Ablage bei 3 m/s (Median / 95 %) |
+|---|---|---|---|
+| frei steigen, antriebslos über den Gipfel, Landebrennen (wie Scout F) | 7 % | 0 % | 37 m / 51 m |
+| gedrosselt auf 25 m, eine Sekunde Fall, Landebrennen | 88 % | 11 % | 2,4 m / 8,5 m |
+| Schweben in 6 m, der zweite Motor übernimmt ohne Schublücke | 98 % | 90 % | 0,30 m / 0,76 m |
+| Hüpfer auf 3 m mit einem Motor | 93 % | 90 % | 0,19 m / 0,45 m |
+
+- **Nie ohne Schub.** Die finnenlose Rakete kippt antriebslos weg; bei der Landezündung steht sie im Median
+  26 bis 34° schief. Wo der Schub nie aussetzt, hält der Kardan die Lage.
+- **Schubdrossel:** Der kleinste Schub darf höchstens das halbe Gewicht sein, das heißt Schubfaktor 0,35 bei
+  0,8 bis 1,0 kg. Mit 0,5 landet bei 0,8 kg nur noch gut die Hälfte weich.
+- **Stabilisierung:** Servo-Totzeit höchstens 30 ms (bei 50 ms 59 %, bei 80 ms 0 %), Kardan ±5 bis ±8°,
+  Nullstellung auf 1°.
+- **Zwei Motoren:** Nebeneinander ist verworfen (Platz im Rohr, Stellweg des Kardans). Hintereinander in
+  einem Magazin mit Motorwechsel geht im Modell, solange die Rakete höchstens 0,35 s ohne Schub ist; siehe
+  den nächsten Abschnitt.
+- **Sensorik:** nur IMU und Barometer 50 %, mit dem vorhandenen GPS 90 %, mit Kamera 0,11 m Ablage im Median.
+  Ohne Kalibrierung der Sensoren 39 %; ein Kursfehler von 30° kostet mit GPS ein Drittel der Landungen.
+- **Fläche und Wind:** ein Kreis mit 1 m Radius fängt 95 % der Landungen bis 3 m/s Wind; bei 5 m/s hält die
+  Rakete den Punkt nicht mehr.
+- **Für den Erstflug:** mit dem aerodynamischen Moment im Modell verliert *Kartonaut 1* ab 5 m/s Wind in 6 %
+  der Läufe die Lage. Empfehlung: nicht über 3 m/s starten.
+
+Das sind Modellwerte. Sie hängen an Annahmen, die erst Versuche prüfen: der Aerodynamik der finnenlosen
+Rakete, der Totzeit der Servos und der Kennlinie der Drossel (Abschnitt 6 des Dokuments).
+
+```bash
+cd simulation && python scripts/pinpoint_study.py     # 157 Szenarien, 2 bis 5 Minuten
+```
+
+## Motorwechsel, Schubdrossel und der Hüpfer
+
+Für die Landung mit zwei Motoren sollen die Motoren hintereinander sitzen. Die Idee ist ein Magazin mit
+„Kugelschreiber-Logik“: Der Schub des ersten Motors entriegelt die Mechanik, nach dem Brennschluss wirft eine
+Feder die leere Hülse aus und schiebt den zweiten Motor in die Brennstellung, wo er zündet. Rechnung, Bilder
+und offene Punkte in
+[docs/Motorwechsel_und_Huepfer_2026-11-15.md](docs/Motorwechsel_und_Huepfer_2026-11-15.md).
+
+![Prinzip des Motorwechsels im Magazin](docs/img/sim/motorwechsel_konzept.png)
+
+- **Das Nachrutschen dauert etwa 0,1 s** (Feder 5 N). Mit dem Zündverzug des Anzünders ist die Rakete 0,15
+  bis 0,35 s ohne Schub.
+- **Bis 0,35 s Lücke landet sie aus 6 m so gut wie ohne Lücke** (96 bis 99 % im 1-m-Kreis bei 1,5 m/s Wind,
+  79 bis 93 % bei 3 m/s). Über 0,4 s fehlt die Zeit zum Bremsen. Der Zündverzug ist nicht gemessen.
+- **Die Drossel braucht jede Variante,** und die Masse hilft: Bei 0,75 kg muss der Schubfaktor 0,35 sein, bei
+  1,05 kg reicht 0,5.
+- **Der Fallschirm entfällt bei diesen Flügen** (aus 3 bis 9 m öffnet er nicht). Das macht 94 g frei; Drossel und
+  Beine brauchen etwa 119 g.
+- **Empfehlung:** zuerst der Hüpfer mit einem Motor (94 % bei 1,5 m/s Wind, keine Wechselmechanik), das
+  Magazin parallel als Tischversuch.
+
+**Schubdrossel: Schlitzscheibe mit einem Servo** ([`cad/throttle_plate.py`](cad/throttle_plate.py), Konzept vom
+16.11.): Ein einzelnes Edelstahlblech dreht sich 15 mm unter der Düse um eine Welle neben dem Motor. Im Blech ist
+ein Schlitz, der von einem Loch Ø 27 keilförmig auf 2 mm zuläuft; Drehen schiebt eine andere Breite unter die Düse.
+
+- **Fehlerverzeihend:** Beide Kanten sind im selben Teil. Spiel im Gestänge ändert nur die Stärke der Drosselung,
+  nicht die Symmetrie. Mit 15 mm Abstand wirkt die Scheibe auf den freien Strahl und staut nicht in die Düse zurück.
+- **Passt zum Motorwechsel:** Durch das Loch Ø 27 fällt die leere Hülse (Ø 24). Fährt die Scheibe 0,3 s vor dem
+  Brennschluss auf, kostet das keine Landung (98 % bei 1,5 m/s Wind).
+- **Ein Servo, 29 g** (statt 60 g mit zwei Servos). Die Strahlkraft trägt die Welle, das Servo hat in der
+  Schubspitze 2,3-fache Reserve. Gestänge und Servo liegen über der Düse im Rohr, weg vom Abgas.
+- **Kardan:** frei bis ±5° in beiden Achsen (1,6 mm Luft zur Rohrwand); bei ±7° in beiden Achsen stößt eine
+  Servoecke an.
+- **Eigenheit des Keilschlitzes:** Der durchgelassene Strahl sitzt bei tiefer Drosselung bis 3,5 mm außermittig.
+  Das wirkt wie 1° Ablenkung, ist bei jedem Flug gleich und kostet in der Simulation höchstens 3 Prozentpunkte,
+  mit Vorsteuerung im Regler nichts.
+- **Offen:** die Kennlinie Stellung → Schub und die Querkraft (Versuch E05), die Wärme an Scheibe und Welle, und
+  dass die Scheibe 12 mm über das Rohr hinaus schwenkt (Fahrwerk).
+
+![Schlitzscheibe: Stellungen, Kennlinie, Schnitt](docs/img/cad/throttle_plate_uebersicht.png)
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/img/cad/throttle_plate_auswurf.png" height="260" alt="Schlitzscheibe beim Auswurf"><br><sub>Loch unter der Düse: die leere Hülse fällt durch</sub></td>
+<td align="center" width="33%"><img src="docs/img/cad/throttle_plate_gedrosselt.png" height="260" alt="Schlitzscheibe gedrosselt"><br><sub>gedrosselt (60°), von unten</sub></td>
+<td align="center" width="33%"><img src="docs/img/cad/throttle_plate_in_tube.png" height="260" alt="Schlitzscheibe im Rohr"><br><sub>im Rohr, Kardan 5°/5°</sub></td>
+</tr>
+</table>
+
+**Warum nicht die Pads mit Gestänge vom 15.11.** ([`cad/throttle.py`](cad/throttle.py)): Die Landung verträgt nur
+etwa 1° zufällige Querablenkung durch ungleiches Abblocken (bei 3° gelingen noch 60 bis 74 %). Pads 1,5 mm unter
+der Düse können das nach einer Abschätzung schon bei 0,5 mm Kantenfehler überschreiten. Eine Irisblende scheidet
+aus, weil ihre dünnen Lamellen im Strahl durchglühen.
+
+![Bauformen und Toleranz der Drossel](docs/img/sim/drossel_toleranz.png)
+
+![Erlaubte Schublücke beim Motorwechsel](docs/img/sim/motorwechsel_luecke.png)
+
+![Drosseltiefe gegen Masse und Massenbilanz](docs/img/sim/motorwechsel_drossel_masse.png)
+
+Das Magazin ist ein Konzept und nicht konstruiert, die Drossel ist konstruiert und nicht gebaut; alle Zahlen
+sind Modellwerte.
+
 ## Was drin ist
 
 | Teil | Inhalt | Wo |
 |---|---|---|
 | Mainboard | KiCad-Projekt aus `circuit.py` erzeugt: Schaltplan, Layout, Gerber/BOM/CPL, Datenblatt | [hardware/mainboard/](hardware/mainboard/README.md) |
-| Simulation | Python-6DOF-Modell `tvcsim` mit 1:1 portiertem Firmware-Regler, Reglerabstimmung, Landestudien | [simulation/](simulation/README.md) |
+| Simulation | Python-6DOF-Modell `tvcsim` mit 1:1 portiertem Firmware-Regler, Reglerabstimmung, Landestudien, Punktlandung mit Sensoren und Navigation | [simulation/](simulation/README.md) |
 | Firmware | PlatformIO für Teensy 4.1: Flugsoftware, Sensortreiber, Testkonsole mit Oberfläche am PC, native Tests | [firmware/](firmware/README.md) |
 | Mechanik | parametrisches CAD für Druckteile, Startrampe, Prüfstand; Massen- und Trägheitsmodelle | [cad/](cad/README.md) |
 | Bauanleitung | Module, Teileliste, Bauschritte, Kabelplan ([PDF](docs/bauanleitung/Bauanleitung_Kartonaut1.pdf)) | [docs/Bauanleitung_Kartonaut1.md](docs/Bauanleitung_Kartonaut1.md) |

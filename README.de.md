@@ -99,7 +99,7 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
-- Branch [`claude/servo-trimmen`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmen): **Servos am Kardan trimmen mit Stromwächter.**
+- [PR #17](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/17): **Servos am Kardan trimmen mit Stromwächter.**
   In der Werkbank fährst du Yaw und Pitch in Schritten von 1 bis 50 µs. Der INA239 hält den Servo an und
   fährt 30 µs zurück, sobald er gegen einen Anschlag drückt. Das getrimmte Fenster gilt danach für alle
   Servobefehle. Yaw und Pitch bekommen nirgends einen Puls außerhalb 1000–2000 µs, die Pulsrate ist auf

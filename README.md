@@ -95,7 +95,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
-- Branch [`claude/servo-trimmen`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmen): **trim the servos on the gimbal with a current guard.**
+- [PR #17](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/17): **trim the servos on the gimbal with a current guard.**
   In the Werkbank you step yaw and pitch by 1 to 50 µs. The INA239 stops the servo and backs it off by
   30 µs as soon as it pushes against an end stop. The trimmed window then applies to every servo command.
   Yaw and pitch never get a pulse outside 1000–2000 µs, and the frame rate is capped at 333 Hz (FrSky

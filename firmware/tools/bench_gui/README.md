@@ -7,8 +7,9 @@ an den Teensy. Die Bedienung läuft im Browser auf dem eigenen Rechner (kein Net
 
 ![Live-Ansicht der Werkbank](../../../docs/img/werkbank_live.jpg)
 
-Stand 14.11.2026: erste Version. Gegen die simulierte Platine getestet (18 Tests, im Browser bedient),
-die Firmware baut. **An der echten Platine ist noch nichts davon gelaufen.**
+Stand 04.12.2026: erste Version, dazu Servo-Trimmen mit Stromwächter. Gegen die simulierte Platine
+getestet (20 Tests, im Browser bedient), die Firmware baut. **An der echten Platine ist noch nichts davon
+gelaufen.**
 
 ## Starten
 
@@ -67,7 +68,7 @@ nie selbst.
 | Barometer | Bodendruck und Rauschen | Teensy (`cal baro`) | nein, Bodendruck wird vor dem Start gemessen |
 | Spannungsmessung | Teensy-Wert gegen Multimeter, Faktor je Kanal | Teensy (`cal adc`) | noch nicht |
 | Strommessung | Offset ohne Last, Verstärkung gegen bekannte Last | Teensy (`cal ina`) | noch nicht |
-| Servos | Mitte und Grenzen in µs | Teensy (`cal servo n`) | noch nicht (`Config.h`) |
+| Servos | Mitte und Grenzen in µs, von Hand angefahren, Stromwächter (siehe unten) | Teensy (`cal servo n [mA]`) | noch nicht (`Config.h`); die Testkonsole und `tvc` klemmen danach auf das getrimmte Fenster |
 | Gyro-Skala prüfen | Platine um 90°, 180° oder 360° drehen, integrierte Drehrate vergleichen | PC | nur Prüfung, nichts gespeichert |
 
 Hintergrund der Verfahren:
@@ -82,6 +83,19 @@ Hintergrund der Verfahren:
   die Umgebung der Messung, also in der fertig montierten Avionik wiederholen.
 - **Gyro-Skala**: der Kalibrierblock speichert keinen Skalenfaktor. Die Prüfung zeigt, ob einer
   nötig wäre.
+- **Servos trimmen** (`cal servo n [mA]`, `Calib.cpp`): du fährst den Servo in Schritten von 1 bis
+  50 µs oder auf einen Wert; jede Bewegung läuft als Rampe mit 100 µs/s. Mitte, min und max setzt du
+  selbst, min und max etwa 30–40 µs vor dem Anschlag. Der INA239 misst dabei den Strom des 2S-Zweigs.
+  Liegt er länger als 80 ms mehr als die Grenze (Standard 300 mA) über dem Ruhestrom, hält der Servo an
+  und fährt 30 µs zurück; drückt er danach im Stand noch einmal, wird er losgelassen. Fällt 2S unter
+  6 V (etwa an einem Vorwiderstand), lässt die Firmware beide Servos los und bricht ab. Bei Yaw und
+  Pitch hält die andere Achse ihre Mitte, weil die Anschläge des Schubstangen-Kardans von ihr abhängen.
+  Harte Grenze für Yaw und Pitch: 1000–2000 µs (`Config.h`, `SERVO_TVC_HARD_*`), auch beim Trimmen.
+  Der INA239 mittelt über 50 ms; der Servo fährt nach dem ersten Kontakt noch etwa 15 µs weiter.
+  Ohne Labornetzteil begrenzt ein Widerstand von etwa 10 Ω / 5 W vor dem 2S-Akku zusätzlich das
+  Drehmoment, falls etwas schiefgeht.
+
+  ![Servo trimmen im Simulator](../../../docs/img/werkbank_servo_trimmen.jpg)
 
 ## Aufbau
 

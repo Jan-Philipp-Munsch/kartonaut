@@ -61,6 +61,7 @@ float degForPulse(float us) {
   return (us - SERVO_PULSE_MIN_US) * 180.0f / (SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US);
 }
 void writePulse(uint8_t pin, float us) {
+  us = constrain(us, float(SERVO_TVC_HARD_MIN_US), float(SERVO_TVC_HARD_MAX_US));   // nur TVC-Pins laufen hier
   const float period_us = 1e6f / frame_hz;
   const uint32_t maxval = (1UL << PWM_BITS) - 1;
   uint32_t v = uint32_t(lroundf(us / period_us * maxval));
@@ -90,7 +91,13 @@ float defaultAmplitude(int ax) {
 }
 void centersFromCal() {
   if (!cal::has(calib, cal::SERVO)) return;
-  for (auto& a : axes) a.center_deg = degForPulse(calib.servo_center_us[a.cal_index]);
+  for (auto& a : axes) {
+    a.center_deg = degForPulse(calib.servo_center_us[a.cal_index]);
+    if (servoMeasured(a.cal_index)) {     // am Kardan getrimmtes Fenster statt Config.h
+      a.min_deg = degForPulse(calib.servo_min_us[a.cal_index]);
+      a.max_deg = degForPulse(calib.servo_max_us[a.cal_index]);
+    }
+  }
   centers_from_cal = true;
 }
 
@@ -302,7 +309,7 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   if (!strcmp(a1, "note")) { strncpy(note, rest ? rest : "", sizeof note - 1); note[sizeof note - 1] = 0; proto::info("note %s", note); return Res::OK; }
   if (!strcmp(a1, "frame")) {
     const long f = a2 ? atol(a2) : 0;
-    if (f < 40 || f > 400) { proto::info("frame: 40..400 Hz"); return Res::FEHL; }
+    if (f < 40 || f > long(SERVO_FRAME_HZ_MAX)) { proto::info("frame: 40..%lu Hz (W5652H)", (unsigned long)SERVO_FRAME_HZ_MAX); return Res::FEHL; }
     frame_hz = f; proto::info("frame_hz %lu", (unsigned long)frame_hz); return Res::OK;
   }
   if (!strcmp(a1, "center")) {
@@ -314,7 +321,11 @@ Res tvcCommand(const char* a1, const char* a2, const char* rest) {
   if (!strcmp(a1, "window")) {
     const int ax = axisIndex(a2);
     float lo = 0, hi = 0;
-    if (ax < 0 || !rest || sscanf(rest, " %*c %f %f", &lo, &hi) != 2 || lo >= hi || lo < 0 || hi > 180) { proto::info("window Y|P <min> <max>"); return Res::FEHL; }
+    const float hard_lo = degForPulse(SERVO_TVC_HARD_MIN_US), hard_hi = degForPulse(SERVO_TVC_HARD_MAX_US);
+    if (ax < 0 || !rest || sscanf(rest, " %*c %f %f", &lo, &hi) != 2 || lo >= hi || lo < hard_lo || hi > hard_hi) {
+      proto::info("window Y|P <min> <max>, innerhalb %.1f..%.1f (harte Grenze %d..%d us)", hard_lo, hard_hi, SERVO_TVC_HARD_MIN_US, SERVO_TVC_HARD_MAX_US);
+      return Res::FEHL;
+    }
     axes[ax].min_deg = lo; axes[ax].max_deg = hi;
     proto::info("window_deg %s %.1f %.1f (Anschlag von Hand prüfen)", axes[ax].name, lo, hi); return Res::OK;
   }

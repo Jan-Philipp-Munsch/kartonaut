@@ -223,3 +223,18 @@ button.chip.on { border-color: var(--good); background: var(--surface); color: v
 #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
 .toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 12px; box-shadow: var(--shadow); max-width: 440px; font-size: 13px; }
 .toast.err { border-left-color: var(--critical); }
+
+/* Servo trimmen */
+.trim-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; min-height: 64px; }
+.trim-us { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.trim-head .kv { margin: 0; }
+.trim-meter { margin: 6px 0 10px; min-height: 32px; }
+.trim-meter .bar.off { background: var(--critical); opacity: .35; }
+.trim-meter .crit { color: var(--critical); }
+.trim-foot { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.trim-meter .bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin-bottom: 4px; }
+.trim-meter .bar span { display: block; height: 100%; background: var(--good); transition: width .2s; }
+.trim-meter .bar span.hot { background: var(--critical); }
+.trim-steps button { min-width: 44px; font-variant-numeric: tabular-nums; }
+.overlay:has(.dialog.trim) { align-items: flex-start; padding-top: 8vh; }   /* oben verankert: die Knöpfe springen nicht */
+.dialog.trim.busy button, .dialog.trim.busy input { opacity: .55; cursor: progress; }

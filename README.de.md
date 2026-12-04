@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 30.11.2026*
+*English version: [README.md](README.md) · Stand: 04.12.2026*
 
 <table>
 <tr>
@@ -99,6 +99,11 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- Branch [`claude/servo-trimmen`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmen): **Servos am Kardan trimmen mit Stromwächter.**
+  In der Werkbank fährst du Yaw und Pitch in Schritten von 1 bis 50 µs. Der INA239 hält den Servo an und
+  fährt 30 µs zurück, sobald er gegen einen Anschlag drückt. Das getrimmte Fenster gilt danach für alle
+  Servobefehle. Yaw und Pitch bekommen nirgends einen Puls außerhalb 1000–2000 µs, die Pulsrate ist auf
+  333 Hz begrenzt (FrSky W5652H). Nur im Simulator getestet.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -107,7 +112,9 @@ neueren Chips:
 1. Platine in Betrieb nehmen, nach der
    [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
    ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Kabel:
+   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Die
+   Servofenster von Yaw und Pitch am Kardan trimmen (Werkbank → Kalibrierung → Servos), bevor irgendetwas
+   anderes die Servos weit bewegt; die Werte in `Config.h` sind noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 2. Proberinge Ø 72,4 / 72,6 / 72,8 drucken (die ersten drei waren zu klein, `cad/proberinge.py`), passendes
@@ -157,7 +164,7 @@ Kalibrierwerte zurück; bedient wird im Browser auf dem eigenen Rechner, ohne Ne
 | **Live** | Beschleunigung, Drehrate, Magnetfeld und Höhe als Verlauf, Lage in 3D, Akkus, ARM, Pyro-Durchgang; roh oder kalibriert, Aufzeichnung als CSV |
 | **Prüfungen** | ein Knopf je Prüfung der Testkonsole, Ergebnistabelle, Bericht als Markdown und JSON |
 | **Kalibrierung** | geführt je Sensor: Beschleunigung aus sechs oder beliebig vielen Ruhelagen, Magnetometer per Ellipsoid-Fit mit Bild der Abdeckung, Achszuordnung, Gyro, Spannungs- und Strommessung, Servos |
-| **Aktoren** | Servos, Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
+| **Aktoren** | Servos (Trimmen mit Stromwächter), Rollmotor, Pyrokanäle; gezündet wird nur mit ARM, Durchgang und von Hand getipptem `JA` |
 | **Konsole** | alle Zeilen der Testkonsole und eine Befehlszeile |
 
 ```bash
@@ -172,7 +179,12 @@ python firmware/tools/werkbank.py --sim    # ohne Hardware: simulierte Platine m
 python firmware/tools/werkbank.py          # sucht den Teensy mit der Testkonsole revb_test
 ```
 
-Erste Version: gegen die simulierte Platine getestet (18 Tests in der CI), an der echten Platine ist sie
+<img src="docs/img/werkbank_servo_trimmen.jpg" width="560" alt="Servo trimmen in der Werkbank: der Stromwächter hat am simulierten Anschlag angehalten und ist 30 µs zurückgefahren">
+
+*Servo trimmen im Simulator: bei 1792 µs drückt der Servo gegen den Anschlag, der Stromwächter hält an und
+fährt auf 1762 µs zurück.*
+
+Erste Version: gegen die simulierte Platine getestet (20 Tests in der CI), an der echten Platine ist sie
 noch nicht gelaufen. Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 

@@ -52,9 +52,12 @@ bool  armed();                  // ARM_SENSE scharf (> 5 V)
 void setLeds(CRGB c);           // beide LEDs setzen und anzeigen
 void beep(uint16_t ms);
 
-// Servos: Pulsgrenzen je Kanal (Config.h-Fenster und Kalibrierung), Puls setzen, loslassen
-void servoLimitsUs(int i, int& lo, int& hi);
-void servoWriteUs(int i, int us);   // klemmt auf servoLimitsUs
+// Servos: Pulsgrenzen je Kanal, Puls setzen, loslassen (Board.cpp erklärt die zwei Stufen)
+void servoHardLimitsUs(int i, int& lo, int& hi);   // äußerste Grenze, auch beim Trimmen
+bool servoMeasured(int i);                         // Fenster dieses Kanals am Kardan getrimmt (Kalibrierung)
+void servoLimitsUs(int i, int& lo, int& hi);       // Arbeitsfenster: gemessen, sonst Config.h
+void servoWriteUs(int i, int us);                  // klemmt auf servoLimitsUs
+void servoWriteHardUs(int i, int us);              // klemmt nur auf servoHardLimitsUs (nur cal servo)
 void servoRelease(int i);
 void servoReleaseAll();
 

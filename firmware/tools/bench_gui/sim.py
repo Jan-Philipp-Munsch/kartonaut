@@ -33,6 +33,11 @@ SIM_TRUTH = {
 FIT_NAMES = ["imu", "baro", "baro2", "ina", "mag", "sht", "adxl", "lora", "gps"]
 SERVO_NAMES = ["yaw", "pitch", "chute", "legs"]
 SERVO_LIMITS = [(1359, 1744), (1273, 1658), (760, 2300), (760, 2300)]    # Fenster aus Config.h in µs
+SERVO_HARD = [(1000, 2000), (1000, 2000), (760, 2300), (760, 2300)]       # harte Grenze (Config.h SERVO_TVC_HARD_*)
+SIM_STOPS = {0: (1262, 1781), 1: (1228, 1744)}       # mechanische Anschläge des simulierten Kardans in µs
+SIM_I_REST_A = 0.0124                                 # Ruhestrom des 2S-Zweigs
+SIM_I_PER_US_A = 0.03                                 # zusätzlicher Strom je µs hinter dem Anschlag
+TRIM_BACKOFF_US = 30
 HDR = "HDR t_ms ax ay az gx gy gz ti mx my mz p tb v1 v2 varm py1 py2 py3 py4 ia vbus rh ts n"
 
 
@@ -454,6 +459,25 @@ class SimBoard:
                 break
         return self._worst(out)
 
+    def _servo_measured(self, i):
+        c, mn, mx = self.cal["servo_us"][i]
+        lo, hi = SERVO_HARD[i]
+        return bool(self.cal["valid"] & 128) and mn < mx and (mn, mx) != (1000, 2000) and mn >= lo and mx <= hi
+
+    def _servo_limits(self, i):
+        """wie board::servoLimitsUs: getrimmtes Fenster, sonst Config.h"""
+        if self._servo_measured(i):
+            return tuple(self.cal["servo_us"][i][1:])
+        return SERVO_LIMITS[i]
+
+    def _servo_current(self):
+        """Strom des 2S-Zweigs: Ruhestrom plus Drücken gegen einen Anschlag"""
+        i_a = SIM_I_REST_A
+        for ch, (lo, hi) in SIM_STOPS.items():
+            us = self.servo_us[ch]
+            i_a += SIM_I_PER_US_A * max(0, lo - us, us - hi)
+        return i_a + self.rng.gauss(0, 0.0005)
+
     def _t_servo(self, i, mode):
         if not 0 <= i <= 3:
             self._test("servo", "FEHL", "Kanal 1..4")
@@ -462,7 +486,7 @@ class SimBoard:
         if not self.with_2s:
             self._test(name, "SKIP", "2S nicht versorgt, VSERVO fehlt")
             return "SKIP"
-        lo, hi = SERVO_LIMITS[i]
+        lo, hi = self._servo_limits(i)
         c, mn, mx = (min(max(v, lo), hi) for v in self.cal["servo_us"][i])
         self._info(f"{name}: Fenster {lo}..{hi} us (Config.h), Mitte {c}, Grenzen {mn}..{mx} us (Kalibrierung)")
         m = mode.split()
@@ -581,7 +605,7 @@ class SimBoard:
                 mag = [nan] * 3
             p_drift += self.rng.gauss(0, 0.05)
             p = 98712.0 + p_drift + self.rng.gauss(0, 1.5) if self.fit["baro"] else nan
-            ia, vbus = (0.0124 + self.rng.gauss(0, 0.0005), self._v2()) if self.fit["ina"] else (nan, nan)
+            ia, vbus = (self._servo_current(), self._v2()) if self.fit["ina"] else (nan, nan)
             rh, ts = (41.5, 23.41) if self.fit["sht"] else (nan, nan)
             py = 7.52 if self.armed and self.with_2s else 0.0
             vals = [int((now - self._t0) * 1000), *acc, *gyro, 24.3 + 0.02 * math.sin(now / 30), *mag, p, 25.1,
@@ -601,7 +625,7 @@ class SimBoard:
         if sub == "baro": return self._cal_baro(float(a[1]) if len(a) > 1 else 20.0)
         if sub == "adc": return self._cal_adc(self._int(a, 1, -1))
         if sub == "ina": return self._not_fitted("cal_ina", "ina") if not self.fit["ina"] else "SKIP"
-        if sub == "servo": return self._cal_servo(self._int(a, 1, 0) - 1)
+        if sub == "servo": return self._cal_servo(self._int(a, 1, 0) - 1, float(a[2]) if len(a) > 2 else 0.0)
         if sub == "set": return self._cal_set(a[1:])
         if sub == "save":
             self.saved_count += 1
@@ -771,7 +795,8 @@ class SimBoard:
             out.append("OK" if ok else "FEHL")
         return self._worst(out)
 
-    def _cal_servo(self, i):
+    def _cal_servo(self, i, trip_ma=0.0):
+        """wie Calib.cpp calServo: Schritte von Hand, Rampe, Stromwächter auf dem simulierten INA239"""
         if not 0 <= i <= 3:
             self._test("cal_servo", "FEHL", "Kanal 1..4")
             return "FEHL"
@@ -779,33 +804,94 @@ class SimBoard:
         if not self.with_2s:
             self._test(name, "SKIP", "2S nicht versorgt")
             return "SKIP"
-        lo, hi = SERVO_LIMITS[i]
+        lo, hi = SERVO_HARD[i]
         c, mn, mx = (min(max(v, lo), hi) for v in self.cal["servo_us"][i])
         us = c
-        self._info(f"Servo {i + 1} trimmen, Fenster {lo}..{hi} us. Befehle: + - (10 us), ++ -- (50 us), <zahl> us, c = Mitte, a = min, b = max, ok, q")
+        guard = self.fit["ina"]
+        trip = min(max(trip_ma, 50.0), 1500.0) / 1000 if trip_ma > 0 else 0.30
+        other = 1 - i if i in (0, 1) else None
+        if other is not None:
+            self.servo_us[other] = self.cal["servo_us"][other][0]
+        self._info(f"Servo {i + 1} trimmen, harte Grenze {lo}..{hi} us, Rampe 100 us/s. Befehle: +N -N (1..50 us), + - (10), ++ -- (50), "
+                   "<zahl> = anfahren, c = Mitte, a = min, b = max, r = Ruhestrom neu, i <mA> = Grenze, ok, q")
+        if other is not None:
+            self._info(f"Servo {other + 1} hält seine Mitte (Anschläge hängen von der anderen Achse ab)")
+        if not guard:
+            self._info("WARNUNG ohne Stromwächter: INA239 nicht bereit (fit ina on, dann ina). Nur in kleinen Schritten fahren.")
+        self.servo_us[i] = us
+        base = self._servo_current()
+        last = peak = base
+
+        def status():
+            if guard:
+                self._info(f"servo{i + 1} {us} us (Mitte {c}, min {mn}, max {mx}), Strom {last * 1000:.0f} mA "
+                           f"(Ruhe {base * 1000:.0f}, Spitze {peak * 1000:.0f}, Grenze +{trip * 1000:.0f})")
+            else:
+                self._info(f"servo{i + 1} {us} us (Mitte {c}, min {mn}, max {mx}), ohne Stromwächter")
+
         while True:
-            self._info(f"servo{i + 1} {us} us (Mitte {c}, min {mn}, max {mx})")
+            status()
             self._p("WAIT Befehl")
             line = self._readline(120.0)
             if line is None or line[:1] == "q":
                 self._test(name, "SKIP", "abgebrochen")
                 return "SKIP"
-            if line == "++": us += 50
-            elif line == "--": us -= 50
-            elif line[:1] == "+": us += 10
-            elif line[:1] == "-": us -= 10
-            elif line[:1] == "c": c = us
-            elif line[:1] == "a": mn = us
-            elif line[:1] == "b": mx = us
-            elif line in ("ok", ""): break
-            elif line[:1].isdigit(): us = int(float(line))
-            us = min(max(us, lo), hi)
+            if line in ("ok", ""):
+                break
+            if line[:1] in "cabri":
+                if line[0] == "c": c = us
+                elif line[0] == "a": mn = us
+                elif line[0] == "b": mx = us
+                elif line[0] == "r": base = last = peak = self._servo_current()
+                else:
+                    try:
+                        v = float(line[1:])
+                    except ValueError:
+                        v = 0
+                    if 50 <= v <= 1500: trip = v / 1000
+                    else: self._info("i <mA>: 50..1500")
+                continue
+            if line == "++": target = us + 50
+            elif line == "--": target = us - 50
+            elif line in ("+", "-"): target = us + (10 if line == "+" else -10)
+            elif line[:1] in "+-":
+                try:
+                    d = min(max(abs(int(line[1:])), 1), 50)
+                except ValueError:
+                    self._info(f"unbekannt: {line}")
+                    continue
+                target = us + (d if line[0] == "+" else -d)
+            elif line[:1].isdigit(): target = int(float(line))
+            else:
+                self._info(f"unbekannt: {line}")
+                continue
+            target = min(max(target, lo), hi)
+            step = 1 if target > us else -1
+            tripped = False
+            while us != target:
+                us += step
+                self.servo_us[i] = us
+                if guard:
+                    last = self._servo_current()
+                    peak = max(peak, last)
+                    if last > base + trip:
+                        tripped = True
+                        break
+            self._sleep(abs(target - us) / 100.0 if not tripped else 0.2)
+            if tripped:
+                stop_us = us
+                us -= step * TRIM_BACKOFF_US
+                self.servo_us[i] = us
+                self._info(f"STROMWAECHTER {last * 1000:.0f} mA (Ruhe {base * 1000:.0f}, Grenze +{trip * 1000:.0f}) bei {stop_us} us "
+                           f"auf dem Weg nach {target}: angehalten, zurück auf {us} us")
+                last = self._servo_current()
         mn, mx = min(mn, mx), max(mn, mx)
         c = min(max(c, mn), mx)
+        self.servo_us[i] = c
         self.cal["servo_us"][i] = [c, mn, mx]
         self.cal["valid"] |= 128
         self._cal("servo_us", f"{i + 1} {c} {mn} {mx}")
-        self._test(name, "OK", f"Mitte {c}, min {mn}, max {mx} us")
+        self._test(name, "OK", f"Mitte {c}, min {mn}, max {mx} us" + ("" if guard else " (ohne Stromwächter)"))
         return "OK"
 
     def _cal_set(self, a):
@@ -859,9 +945,9 @@ class SimBoard:
             else: c[name], bit = v[0], 64
         elif name == "servo_us":
             ch = int(v[0]) - 1 if len(v) == 4 else -1
-            lo, hi = SERVO_LIMITS[ch] if 0 <= ch <= 3 else (0, 0)
+            lo, hi = SERVO_HARD[ch] if 0 <= ch <= 3 else (0, 0)
             if not 0 <= ch <= 3 or not all(lo <= x <= hi for x in v[1:]) or not v[2] <= v[1] <= v[3]:
-                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, im Fenster aus Config.h"
+                err = "<kanal 1..4> <mitte> <min> <max> in us, min <= mitte <= max, innerhalb der harten Grenze (TVC 1000..2000)"
             else:
                 c["servo_us"][ch] = [int(x) for x in v[1:]]
                 bit = 128

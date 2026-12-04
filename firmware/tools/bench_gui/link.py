@@ -194,6 +194,7 @@ class BoardLink:
             self._write(text.strip())
             self.hub.publish("line", kind="tx", text=text.strip() or "(Enter)")
             self.prompt = None
+            self.context.clear()            # der nächste Dialog zeigt nur, was seit dieser Antwort kam
             self.last_rx = time.time()
         self.publish_state()
 

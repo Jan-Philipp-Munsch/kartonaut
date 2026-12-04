@@ -17,7 +17,7 @@ import pytest
 from bench_gui import calmath as cm
 from bench_gui.link import FIELDS, BoardLink, Hub
 from bench_gui.server import App, serve
-from bench_gui.sim import HDR, SIM_TRUTH, SimBoard
+from bench_gui.sim import HDR, SIM_STOPS, SIM_TRUTH, SimBoard
 
 
 # ---------------------------------------------------------------- Rechenteil
@@ -211,6 +211,31 @@ def test_guided_calibration_and_save(client):
     client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
     assert not client.link.state()["cal_dirty"]
     assert client.link.write_report().endswith(".md")
+
+
+def test_servo_trim_current_guard_stops_at_the_gimbal(client):
+    """Trimmen: Schritte von Hand, der Stromwächter hält am simulierten Anschlag an und fährt zurück."""
+    lo_stop, hi_stop = SIM_STOPS[0]
+    answers = ["c", "1700", "+50", "+50", "b", "1300", "-50", "a", "+1", "ok"]
+    assert client.run("cal servo 1 300", answers=answers) == "OK"
+    infos = [e["text"] for e in client.events if e["type"] == "line" and e.get("kind") == "info"]
+    trips = [t for t in infos if t.startswith("INFO STROMWAECHTER")]
+    assert len(trips) == 2                                                 # einmal je Anschlag
+    tripped_at = [int(t.split(" bei ")[1].split()[0]) for t in trips]
+    assert hi_stop < tripped_at[0] <= hi_stop + 15 and lo_stop - 15 <= tripped_at[1] < lo_stop
+    client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
+    c, mn, mx = client.link.cal["servo_us"][0]
+    assert c == 1500 and lo_stop < mn < lo_stop + 40 and hi_stop - 40 < mx < hi_stop
+    # danach gilt das getrimmte Fenster auch für "servo 1 us"
+    assert client.run("servo 1 us 1900", answers=[""]) == "OK"
+    assert any(f"geklemmt auf {mn}..{mx}" in e["detail"] for e in client.events if e["type"] == "test")
+
+
+def test_servo_trim_keeps_hard_limit(client):
+    assert client.run("cal servo 2", answers=["2400", "b", "ok"]) == "OK"   # Pitch: Anschlag des Sims bei 1744
+    client.wait(lambda e: e["type"] == "done" and e["cmd"] == "cal show")
+    assert client.link.cal["servo_us"][1][2] <= 2000                       # nie über der harten Grenze
+    assert client.run("cal set servo_us 1 1500 900 2100") == "FEHL"
 
 
 def test_cal_set_validates(client):

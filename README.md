@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 30 Nov 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 4 Dec 2026*
 
 <table>
 <tr>
@@ -95,6 +95,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- Branch [`claude/servo-trimmen`](https://github.com/Jan-Philipp-Munsch/kartonaut/tree/claude/servo-trimmen): **trim the servos on the gimbal with a current guard.**
+  In the Werkbank you step yaw and pitch by 1 to 50 µs. The INA239 stops the servo and backs it off by
+  30 µs as soon as it pushes against an end stop. The trimmed window then applies to every servo command.
+  Yaw and pitch never get a pulse outside 1000–2000 µs, and the frame rate is capped at 333 Hz (FrSky
+  W5652H). Tested in the simulator only.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -104,6 +109,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
    against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
    and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
+   Trim the yaw and pitch windows on the gimbal (Werkbank → Kalibrierung → Servos) before anything else
+   moves the servos far; the values in `Config.h` are still SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Print the test rings Ø 72.4 / 72.6 / 72.8 (the first three were too small, `cad/proberinge.py`), enter
@@ -154,7 +161,7 @@ Its labels are in German.
 | **Live** | acceleration, angular rate, magnetic field and altitude as plots, attitude in 3D, batteries, ARM, pyro continuity; raw or calibrated, recording to CSV |
 | **Prüfungen** (checks) | one button per check of the bench console, result table, report as Markdown and JSON |
 | **Kalibrierung** (calibration) | guided per sensor: accelerometer from six or any number of rest positions, magnetometer by ellipsoid fit with a coverage plot, axis mapping, gyro, voltage and current measurement, servos |
-| **Aktoren** (actuators) | servos, roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
+| **Aktoren** (actuators) | servos (trimming with current guard), roll motor, pyro channels; firing needs ARM, continuity and the word `JA` typed by hand |
 | **Konsole** (console) | every line of the bench console and a command line |
 
 ```bash
@@ -169,7 +176,12 @@ python firmware/tools/werkbank.py --sim    # no hardware: simulated board with k
 python firmware/tools/werkbank.py          # looks for the Teensy running the revb_test console
 ```
 
-First version: tested against the simulated board (18 tests in CI), it has not run on the real board
+<img src="docs/img/werkbank_servo_trimmen.jpg" width="560" alt="Trimming a servo in the Werkbank: the current guard stopped at the simulated end stop and backed off by 30 µs">
+
+*Trimming a servo in the simulator: at 1792 µs the servo pushes against the end stop, the current guard
+stops it and backs off to 1762 µs.*
+
+First version: tested against the simulated board (20 tests in CI), it has not run on the real board
 yet. Methods, structure and limits are in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md) (German).
 

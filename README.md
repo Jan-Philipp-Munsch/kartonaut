@@ -143,7 +143,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
-- Branch `claude/kardan-v2`: **gimbal v2 for the reprint** (6 Dec), after a stalled servo softened the PLA mount
+- [PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24): **gimbal v2 for the reprint** (6 Dec), after a stalled servo softened the PLA mount
   ([note](docs/Kardan_v2_2026-12-06.md), German). PETG, M3 screws as axles, pivot 80 mm above the nozzle, ready
   for the later two-motor magazine; tube A ends 8 mm below it. Linkage as on the old gimbal: **straight 2 mm steel
   wire with Z-bends**, no ball links. For that it is a gimbal within a gimbal: servo A sits in the outer frame and

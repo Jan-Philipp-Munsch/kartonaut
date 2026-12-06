@@ -147,7 +147,7 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
-- Branch `claude/kardan-v2`: **Kardan v2 für den Nachdruck** (06.12.), nachdem ein blockierender Servo die
+- [PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24): **Kardan v2 für den Nachdruck** (06.12.), nachdem ein blockierender Servo die
   PLA-Halterung aufgeweicht hatte ([Notiz](docs/Kardan_v2_2026-12-06.md)). PETG, M3-Schrauben als Achsen,
   Drehpunkt 80 mm über der Düse, passend für das spätere Magazin mit zwei Motoren; Rohr A endet 8 mm darunter.
   Gestänge wie am alten Kardan: **gerader Stahldraht Ø 2 mit Z-Biegung**, keine Kugelgelenke. Dafür ist es ein

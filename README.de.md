@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 04.12.2026*
+*English version: [README.md](README.md) · Stand: 06.12.2026*
 
 <table>
 <tr>
@@ -73,7 +73,8 @@ neueren Chips:
 - **Kardan** mit beiden Servos gebaut; Rohr A und B des Rumpfs gebaut. Nachgerechnet am 04.12.: Er kippt
   symmetrisch **±5,25° bzw. ±8,25°** (Kollisionsprüfung der Druckdateien, nicht schlechter als der K-9 Gen 2),
   und sein Kardanpunkt liegt 41,5 mm über der Düse statt der bisher angenommenen 69,5 mm. Der Hebelarm zum
-  Schwerpunkt ist damit **218 statt 190 mm** ([Notiz](docs/Kardan_Anschlaege_2026-12-04.md)). Der Kardan bleibt.
+  Schwerpunkt ist damit **218 statt 190 mm** ([Notiz](docs/Kardan_Anschlaege_2026-12-04.md)). Danach hat ein
+  blockierender Servo die PLA-Halterung aufgeweicht; Kardan v2 ist entworfen (unten, wartet auf Review).
 - **Mainboard rev B1** als Code entworfen (Python → KiCad, vier Lagen, DRC fehlerfrei), begutachtet,
   am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Bis auf den XT30 fertig gelötet: Stand 30.11. sind
   41 von 42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
@@ -146,6 +147,18 @@ neueren Chips:
 
 **Wartet auf Review und Merge**
 
+- Branch `claude/kardan-v2`: **Kardan v2 für den Nachdruck** (06.12.), nachdem ein blockierender Servo die
+  PLA-Halterung aufgeweicht hatte ([Notiz](docs/Kardan_v2_2026-12-06.md)). PETG, M3-Schrauben als Achsen,
+  Drehpunkt 80 mm über der Düse, passend für das spätere Magazin mit zwei Motoren; Rohr A endet 8 mm darunter.
+  Gestänge wie am alten Kardan: **gerader Stahldraht Ø 2 mit Z-Biegung**, keine Kugelgelenke. Dafür ist es ein
+  Kardan im Kardan: Servo A sitzt im Außenrahmen und kippt den Innenrahmen, Servo B sitzt auf dem Innenrahmen und
+  kippt das Motorrohr. Jedes Gestänge bleibt in seiner Ebene, die Achsen sind unabhängig
+  ([Bild](docs/img/cad/kardan_v2_gestaenge_z.png)). Übersetzung 4,0 an beiden Achsen, Anschläge bei ±10,5°,
+  das Firmware-Fenster ±9° bleibt überall mindestens 0,55 mm frei. Gedruckt 27,1 g, mit Servos und Kaufteilen
+  56 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
+  Schraubenkopf liegt in den Rampenführungen. Dazu eine [Bau- und Druckanleitung](docs/Bauanleitung_Kardan_v2.md)
+  mit Messskizze, zwei Probestücken für die Servos und
+  [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A. Noch nicht gedruckt.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -170,9 +183,10 @@ neueren Chips:
    kleineren Punkte aus Befund 29 abarbeiten.
 4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
    250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
-   Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
-   Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
-   am Außenrahmen freischneiden.
+   Vorher Kardan v2 drucken, nach der [Bauanleitung](docs/Bauanleitung_Kardan_v2.md): Servo, Motor und Rohr A
+   nachmessen ([Messskizze](docs/img/cad/kardan_v2_messen.png)), die beiden Probestücke drucken, Stahldraht
+   und Schrauben besorgen; entscheiden, ob Rohr A gekürzt wird (neues Rohr) oder der Kardan tiefer sitzt (altes Rohr; Hebelarm
+   218 oder etwa 245 mm), dann das Fenster mit dem Stromwächter neu trimmen.
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
    höchstens 3 m/s Wind.
 6. Danach die Landung, voraussichtlich zuerst als Hüpfer mit einem Motor (3 m hoch, ohne Fallschirm): Servos
@@ -204,6 +218,17 @@ Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUI
 <tr>
 <td align="center" colspan="2"><img src="docs/img/sim/compare_gains_preload.png" width="95%" alt="Reglervergleich in der Simulation"><br><sub>Simulation: alte Verstärkungen (Kardan am Anschlag) gegen die abgestimmten</sub></td>
 <td align="center"><img src="docs/img/bauanleitung/Z1_uebersicht.png" width="95%" alt="Übersichtszeichnung"><br><sub>Übersichtszeichnung aus der Bauanleitung</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/img/cad/kardan_v2_iso.png" height="300" alt="Kardan v2"><br><sub>Kardan v2 (Entwurf): Servo A im Außenrahmen, Servo B auf dem Innenrahmen</sub></td>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_pruefung.png" width="90%" alt="Prüfung Kardan v2"><br><sub>Kardan v2: kleinster Spalt je Lage, Anschläge bei ±10,5°</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="70%" alt="Gestänge Kardan v2"><br><sub>Kardan v2: gerade Stahldrähte mit Z-Biegung, wie am alten Kardan</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_messen.png" width="95%" alt="Messskizze Kardan v2"><br><sub>Kardan v2: vor dem Druck nachmessen (Servo, Motor, Rohr A)</sub></td>
+<td align="center"><img src="docs/img/cad/kardan_v2_montage.png" width="95%" alt="Einbau Kardan v2"><br><sub>Kardan v2: Motorrohr und Innenrahmen verdreht einsetzen, dann zurückdrehen</sub></td>
 </tr>
 <tr>
 <td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Anschläge des gebauten Kardans und des K-9 Gen 2"><br><sub>Wo die Kardane anschlagen: oben der gebaute (±5,25° / ±8,25°), unten K-9 Gen 2 zum Vergleich (±6,25° / ±4,0°); rot die erste Berührung</sub></td>

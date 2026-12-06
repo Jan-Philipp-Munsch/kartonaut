@@ -22,3 +22,5 @@ export/modular/*.step
 __pycache__/
 # Proberinge für die Zapfenpassung (cad/proberinge.py)
 !export/proberinge/
+# Kardan v2 (cad/kardan_v2.py): Druckteile und Prüfergebnis
+!export/kardan_v2/

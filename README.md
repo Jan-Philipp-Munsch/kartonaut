@@ -85,8 +85,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   ([PROJECT.md](PROJECT.md) §5, findings 24–28); this has not been checked on the board yet.
 - **Bench console** `revb_test` for the board, plus the **[Werkbank](#werkbank-the-board-on-your-pc)**:
   a browser front end with live plots, checks and guided calibration. In use on the real board since
-  4 Dec 2026: gyro, accelerometer (six positions), barometer and servos 1 and 2 are calibrated and saved
-  to EEPROM (values in [docs/BUILD.md](docs/BUILD.md) §3a, German).
+  4 Dec 2026; since 6 Dec the **calibration is complete** in EEPROM (gyro, accelerometer, magnetometer, axes,
+  barometer, ADC, current sensing, servos 1 and 2; values in [docs/BUILD.md](docs/BUILD.md) §3a, German),
+  and every check that needs no extra parts passes (IMU, barometer, magnetometer, SHT40, INA239, SD card,
+  watchdog, PSRAM, flash, loop timing 490 µs at 250 Hz, LoRa configuration).
 - **Soldering and measurement guide** for rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf),
   German) and a build guide for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md)** (German) for the soldered board:
@@ -147,7 +149,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   pyro 1, triggered by an authenticated radio command from a laptop.
 - [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **test plan** with every open test on the
   board (V02–V12, E02 runs 2–6, CO₂ ejection, radio range, test rig, later E05) and the equipment each one
-  needs, plus a shopping list.
+  needs, plus a shopping list and an order by effort. Also the Werkbank session of 6 Dec in
+  [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 
 **Next**
 
@@ -169,11 +172,12 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 3. Firmware: verify the fixes from the 14 Nov code review on the board (CO₂ release, pyro pulse, flight
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller
    items in finding 29.
-4. Ground tests: continue E02 (run 2 with the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at
-   100 and 250 Hz), then enter the servo ratio in `Config.h` and `ServoParams`; CO₂ ejection, TVC test rig with a propeller motor, radio range.
-   Which tests are still open (including the bench tests V02, V04, V06, V07, V09–V12) and what equipment they need
-   (two 2S batteries, motor dummy, bulbs, load resistor, cable sets …) is listed in the
-   [test plan](docs/experiments/Versuchsplan_2026-12-06.md) (German).
+4. Ground tests: next check the magnetometer (reads 0.75 instead of 0.48 gauss at the desk), pyro with a
+   bulb, servo 3 with the CO₂ mechanism, GPS, LoRa with a second station; then CO₂ ejection, radio range,
+   TVC test rig with a propeller motor. **E02 is on hold until the gimbal has been replaced** (then run 2 with
+   the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at 100 and 250 Hz, then the servo ratio in
+   `Config.h` and `ServoParams`). The equipment each test needs (2S batteries, bulbs, cable sets …) and
+   the order by effort are in the [test plan](docs/experiments/Versuchsplan_2026-12-06.md) (German).
    On the gimbal, measure the height of the pivot pins above the lower edge of tube A (expected 41–42 mm)
    and check the stops by hand (model: ±5.25° / ±8.25°); if more angle is needed, trim the one tight spot
    on the outer frame.
@@ -254,7 +258,7 @@ stops it and backs off to 1762 µs.*
 Spitze down, Spitze up.*
 
 Tested against the simulated board (25 tests in CI) and in use on the real board since 4 Dec 2026
-(calibration of gyro, accelerometer, barometer and servos). Methods, structure and limits are in
+(calibration complete since 6 Dec 2026). Methods, structure and limits are in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md) (German).
 
 ## Sensor fusion, state estimation and navigation

@@ -92,7 +92,7 @@ def table(ax):
         ("(1)", "Gehäuse L × H × D (ohne Laschen)", f"{fmt(S['L'])} × {fmt(S['H'])} × {fmt(S['T'])}", ""),
         ("(2)", "Wellenmitte bis Ende des Gehäuses", fmt(S["shaft_off"]), ""),
         ("(3)", "Verzahnung: Überstand über der Stirnseite", fmt(S["spline"]), ""),
-        ("(4)", "Laschenplatte: Abstand zur Stirnseite; Dicke", f"{fmt(TB['front'])}; {fmt(TB['t'])}", ""),
+        ("(4)", "Laschen: Abstand zur Stirnseite; Dicke (Zeichnung: 10,5 über dem Boden)", f"{fmt(TB['front'])}; {fmt(TB['t'])}", ""),
         ("(5)", "Laschen: Lochabstand; Loch Ø; Schrauben dabei?", f"{fmt(S['L'] + 2 * TB['hole_off'])}; M2", ""),
         ("(6)", "Laschenplatte: Breite; mittig in der Dicke?", f"{fmt(TB['w'])}; ja", ""),
         ("(7)", "Welle mittig in der Dicke?", "ja", ""),
@@ -111,7 +111,7 @@ def table(ax):
         ax.text(0.88, y, r[3] if (i == 0 or r[3]) else "______", fontsize=9, weight=w, va="top", color=INK if (i == 0 or r[3]) else "#999")
         y -= 0.068
     ax.text(0.0, y - 0.01,
-            "Schwarz = aus der FrSky-Zeichnung der W5600-Reihe, rot = geschätzt; davon hängen Halter und Tasche ab.\n"
+            "Blau = aus der FrSky-Zeichnung des W5652, rot = geschätzt; davon hängen Halter und Tasche ab.\n"
             "Wenn (1)–(9) passen, zuerst die beiden Probestücke drucken (Halter A, Tasche B).\n"
             "(8): Loch im Hebel für den Draht auf Ø 2,1–2,2 aufbohren, Abstand zur Wellenmitte wie angegeben.\n"
             "(10) passt: Bohrung 24,5 mit Quetschrippen auf 23,9 hält Motoren von etwa 23,9 bis 24,4 mm.",

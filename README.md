@@ -149,8 +149,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   wire with Z-bends**, no ball links. For that it is a gimbal within a gimbal: servo A sits in the outer frame and
   tilts the inner ring, servo B sits on the inner ring and tilts the motor tube. Each linkage stays in its plane
   and the axes are independent ([picture](docs/img/cad/kardan_v2_gestaenge_z.png)). Ratio 4.0 on both axes,
-  stops at ±10.5°; the ±9° firmware window keeps at least 0.55 mm clearance everywhere. 27.1 g printed, 56 g with
-  servos and hardware. Checked in the model, including the assembly path
+  stops at ±10.5°; the ±9° firmware window keeps at least 1.05 mm clearance everywhere. Each servo is screwed down
+  with two M2 through its mounting tabs, parallel to the shaft as in FrSky's W5652 drawing
+  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 27.4 g printed, 56 g with servos and hardware. Checked in the model, including the assembly path
   ([check plot](docs/img/cad/kardan_v2_pruefung.png)); no screw head sits in the launch rail guides. Comes with a
   [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
   pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A. Not
@@ -221,7 +222,8 @@ Details and changelog in [PROJECT.md](PROJECT.md), build log in [docs/BUILD.md](
 <td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_pruefung.png" width="90%" alt="Gimbal v2 check"><br><sub>Gimbal v2: smallest gap per pose, stops at ±10.5°</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="70%" alt="Gimbal v2 linkage"><br><sub>Gimbal v2: straight steel wires with Z-bends, as on the old gimbal</sub></td>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="95%" alt="Gimbal v2 linkage"><br><sub>Gimbal v2: straight steel wires with Z-bends, as on the old gimbal</sub></td>
+<td align="center"><img src="docs/img/cad/kardan_v2_servohalter.png" width="95%" alt="Gimbal v2 servo mounts"><br><sub>Gimbal v2: each servo held by two M2 screws (yellow)</sub></td>
 </tr>
 <tr>
 <td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_messen.png" width="95%" alt="Gimbal v2 measuring sketch"><br><sub>Gimbal v2: measure before printing (servo, motor, tube A)</sub></td>

@@ -13,9 +13,9 @@ Designziele (Gespräch mit Jan, 06.12.2026, Studien in cad/tools/kardan_v2_*.py)
     Servo A sitzt fest im Außenrahmen, Welle parallel zu x, und kippt den Innenrahmen um x. Servo B sitzt auf dem
     Innenrahmen, Welle parallel zu y, schwenkt mit ihm und kippt das Motorrohr um y. Die Laschen mit dem Drahtloch liegen
     in der Hebelebene; Hebel, Draht und Lasche bilden ein ebenes Viergelenk.
-  * Servos (FrSky W5652H, Maße aus der Zeichnung der W5600-Reihe) mit der Breitseite an der Wand, lange Kante senkrecht,
-    Welle oben aus der schmalen Stirnseite (Jan, 06.12.). Befestigt an den Laschen (Platten parallel zur Stirnseite,
-    9,6 mm vor der Rückseite, Löcher parallel zur Welle) auf einer Halteplatte; dazu Wände und Boden am Gehäuse.
+  * Servos (FrSky W5652H, Maße aus der Zeichnung des W5652, Jan 07.12.) mit der Breitseite an der Wand, lange Kante
+    senkrecht, Welle oben aus der schmalen Stirnseite (Jan, 06.12.). Fest verschraubt: je zwei M2 × 8 durch die Laschen
+    (Unterseite 10,5 über dem Boden), parallel zur Welle, in eine 3 mm dicke Halteplatte; dazu Wände und Boden am Gehäuse.
   * Übersetzung ≈ 4 (Abstand Drahtloch–Kippachse / Hebelradius).
   * Servos, Hebel und Drähte bleiben außerhalb der Hülle des späteren Magazins (r 16, 205 mm), solange Rohr A es
     kippen lässt (9°).
@@ -24,7 +24,7 @@ Designziele (Gespräch mit Jan, 06.12.2026, Studien in cad/tools/kardan_v2_*.py)
   * Schub über einen Kragen unter der Rohrkante direkt in die Pappe, nicht über die Schrauben.
   * PETG, alle Teile stützenfrei druckbar (Überhänge mit 45°-Fasen, Brücken nur über Fenster und Schlitze).
 Koordinaten: Ursprung im Kardanpunkt, z zur Spitze. Düse bei z = -80, Rohrkante bei z = -8.
-Alle Maße Entwurf; Servo 23,5 × 18,2 × 8, Lage der Welle und der Kabelaustritt geschätzt (Messskizze)."""
+Alle Maße Entwurf; Servo 23,5 × 18,8 × 8, Lage der Welle, Dicke der Laschen und Kabelaustritt geschätzt (Messskizze)."""
 import json
 import math
 import sys
@@ -79,16 +79,18 @@ SCREW_PHI = (135.0, 225.0)              # Befestigung im Rohr, M3 von außen (da
 SCREW_Z = -3.5
 
 # --------------------------------------------------------------------------- Servos und Gestänge
-# FrSky W5652H (W5600-Reihe, Zeichnung der Anleitung): 23,5 lang × 18,2 hoch (entlang der Welle) × 8 dick, 10 g,
-# Verzahnung Ø 4, 15 Zähne, 4,5 mm über der Stirnseite. Laschen: 29,5 über alles, Lochabstand 26,5, Platten parallel zur
-# Stirnseite, 9,6 mm vor der Rückseite. Welle ca. 7 mm vom Ende [geschätzt, nachmessen], Kabel aus der Rückseite am
-# wellenfernen Ende [geschätzt].
-SERVO = dict(L=23.5, H=18.2, T=8.0, shaft_off=7.0, spline=3.0, m=10.0)
-TAB = dict(front=7.0, t=1.6, out=3.0, w=7.0, hole_off=1.5, hole=1.6)   # Laschenplatte 7,0…8,6 hinter der Stirnseite
+# FrSky W5652 (Zeichnung des W5652, Jan 07.12.): 23,5 lang × 18,8 hoch (entlang der Welle) × 8 dick, 10 g, Verzahnung
+# bis 22,4 über der Unterseite (3,6 über der Stirnseite), Ø 4, 15 Zähne. Laschen: 29,5 über alles, Lochabstand 26,5,
+# Löcher parallel zur Welle; Unterseite der Laschen 10,5 über der Unterseite des Gehäuses, Dicke 1,6 [geschätzt].
+# Welle ca. 7 mm vom Ende [geschätzt, nachmessen], Kabel aus der Rückseite am wellenfernen Ende [geschätzt].
+# Befestigung: je zwei M2 durch die Laschen, parallel zur Welle, in eine 3 mm dicke Halteplatte (Kernloch Ø 1,6).
+SERVO = dict(L=23.5, H=18.8, T=8.0, shaft_off=7.0, spline=3.6, m=10.0)
+TAB = dict(front=6.7, t=1.6, out=3.0, w=7.0, hole_off=1.5, hole=1.6)   # Laschen 6,7…8,3 hinter der Stirnseite
+SCREW_M2 = dict(l=8.0, head_d=3.0, head_h=1.4)                         # Laschenschrauben M2 × 8 (beim Servo dabei)
 HORN_T, HORN_W = 1.5, 4.5
 HUB_R = 3.5                             # Nabe des Alu-Hebels (Radius) [Annahme]
 GAP = SERVO["spline"] + HORN_T / 2     # Stirnseite bis Hebelebene
-TAB_S = (-GAP - TAB["front"] - TAB["t"], -GAP - TAB["front"])          # Laschen in Wellenrichtung (s), -12,35…-10,75
+TAB_S = (-GAP - TAB["front"] - TAB["t"], -GAP - TAB["front"])          # Laschen in Wellenrichtung (s), -12,65…-11,05
 WIRE_D, LUG_T, LUG_HOLE, TAIL = 2.0, 2.4, 2.2, 3.0     # Stahldraht Ø 2, Lasche 2,4 dick mit Loch Ø 2,2, Z-Ende 3 mm
 ROD_S = LUG_T / 2 + WIRE_D / 2 + 0.5   # Draht 2,7 mm vor der Hebelebene (0,5 mm Luft zur Lasche)
 PLATE_T = 3.0                           # Halteplatte für die Laschen
@@ -107,9 +109,10 @@ S_A = max((x / 50 for x in range(250, 1000)), key=_n_s)
 N_A = _n_s(S_A)
 R_A, ROD_A, J_A = 6.0, 16.0, 5.0        # Hebelloch, Drahtlänge (Loch bis Loch), Höhe des Laschenlochs am Innenrahmen
 # Servo B (auf dem Innenrahmen): schwenkt ±10,5° um x mit; Gehäuse so weit innen und in y mittig, dass Ecken und Nabe
-# dabei 0,3 mm vor der Rohrwand bleiben
-N_B, S_B = 27.3, 11.0
-R_B, ROD_B, J_B = 5.5, 12.0, 18.0
+# dabei vor der Rohrwand bleiben (am Anschlag ~0,7 mm) und die Hülle des Magazins frei bleibt (scratchpad-Abschätzung
+# servo_b_fit: Ecken, Laschen, Kabel und Nabe beim Kippen um x)
+N_B, S_B = 26.8, 12.0
+R_B, ROD_B, J_B = 5.4, 12.0, 18.0
 A_A, A_B = N_A - R_A, N_B - R_B          # Drahtloch der Lasche bis zur Kippachse
 RATIO_A, RATIO_B = A_A / R_A, A_B / R_B
 
@@ -324,11 +327,30 @@ def cradle_a(sv=SV_A):
         c = c.union(q)
     c = c.intersect(cyl(2 * (R_T - 0.2), z0 - 1, 60))
     c = tab_holes(c, sv, TAB_S[0], -4.0)
+    # Durchgang für den Schraubendreher zur unteren Laschenschraube (von hinten, durch den Steg unter dem Gehäuse)
+    zl = zb - TAB["hole_off"]
+    c = c.cut(cyl_between(4.0, spt(sv, TAB_S[0] - SCREW_M2["head_h"] - 0.3, 0.0, zl), spt(sv, -GAP - H - 8.0, 0.0, zl)))
     # M3 durch Rohr A radial in die obere Leiste
     p0 = tube_screw_a()
     radial = Vector(p0.x, p0.y, 0).normalized()
     c = c.cut(cyl_between(2.6, Vector(0, 0, p0.z) + radial * (R_T + 2.0), Vector(0, 0, p0.z) + radial * (R_T - 6.0)))
     return c
+
+
+def servo_screws(sv, head_side):
+    """Die beiden Laschenschrauben M2 × 8, parallel zur Welle. head_side -1: Kopf hinter der Lasche (Servo A, von hinten
+    geschraubt), +1: Kopf vor der Lasche (Servo B, von vorn geschraubt)."""
+    L, D, h = SCREW_M2["l"], SCREW_M2["head_d"], SCREW_M2["head_h"]
+    out = None
+    for z in (sv["z_bot"] - TAB["hole_off"], sv["z_top"] + TAB["hole_off"]):
+        if head_side < 0:
+            s_seat, s_tip, s_head = TAB_S[0], TAB_S[0] + L, TAB_S[0] - h
+        else:
+            s_seat, s_tip, s_head = TAB_S[1], TAB_S[1] - L, TAB_S[1] + h
+        sc = cyl_between(2.0, spt(sv, s_seat, 0.0, z), spt(sv, s_tip, 0.0, z))
+        sc = sc.union(cyl_between(D, spt(sv, s_head, 0.0, z), spt(sv, s_seat, 0.0, z)))
+        out = sc if out is None else out.union(sc)
+    return out
 
 
 def tube_screw_a():
@@ -350,7 +372,7 @@ def pocket_b(sv=SV_B):
     S, N, T = sv["Ss"], sv["N"], SERVO["T"]
     y1 = S + TAB_S[0]                    # Rückseite der Laschen = Vorderseite der Platte (-1,35)
     y0 = y1 - PLATE_T
-    yr = -11.2                           # hinter der Rückseite des Gehäuses (-10,95)
+    yr = S - GAP - SERVO["H"] - 0.25     # hinter der Rückseite des Gehäuses
     xi, xo, X1 = N - T / 2 - 0.2, N + T / 2 + 0.2, N + T / 2 + 1.5
     YW = (-7.4, -5.8)                    # Wand vom Bett: neben dem Lagerbock (|y| <= 3,75), 1,6 dick
     parts = [box_from(15.0, X1, yr, y1, IR_Z[0], zb - 0.2),                                   # Block (wird gefast)
@@ -428,6 +450,8 @@ def inner_ring():
     for phi in (0, 90, 180, 270):
         b = box_from(IR_RI, IR_RO, -IR_LUG_W / 2, IR_LUG_W / 2, *IR_LUG_Z).intersect(cyl(2 * IR_RO, -10, 10))
         r = r.union(rot(b, (0, 0, 1), phi))     # Ecken rund (r ≤ IR_RO): beim Einschwenken frei vom Lagerbock
+    # Fase 2 × 2 innen oben bei 52°: dort schwenkt die untere 45°-Kante von Lasche B beim Kippen um y vorbei
+    r = r.cut(prism_rz([(IR_RI - 1.0, IR_Z[1] - 3.0), (IR_RI + 3.5, IR_Z[1] + 1.5), (IR_RI - 1.0, IR_Z[1] + 1.5)], 12.0, 52.0))
     # Finger x-Anschlag (bei 225°), über die ganze Ringhöhe
     fz0, fz1 = XF["z"]
     prof = [(IR_RI + 1.0, IR_Z[0]), (IR_RO, IR_Z[0]), (XFORK_R0 - 0.6, fz0), (XF["r"][1], fz0), (XF["r"][1], fz1), (IR_RI + 1.0, fz1)]
@@ -571,6 +595,8 @@ class Model:
         self.pocket = pocket_b().val()          # nur für die Prüfung (steckt auch im Innenrahmen)
         self.lug_a = lug_a().val()
         self.lug_b = lug_b().val()
+        self.screws_a = servo_screws(SV_A, -1).val()
+        self.screws_b = servo_screws(SV_B, +1).val()
         print(f"  gebaut in {time.time() - t0:.1f} s")
 
     def pose(self, tx=0.0, ty=0.0):
@@ -583,7 +609,8 @@ class Model:
              "Innenrahmen": (pose_ring(self.ring, tx), "ring"), "Tasche B": (pose_ring(self.pocket, tx), "ring"),
              "Lasche A": (pose_ring(self.lug_a, tx), "ring"), "Servo B": (pose_ring(self.servo_b, tx), "ring"),
              "Motorrohr": (pose_tube(self.tube, tx, ty), "rohr"), "Motor": (pose_tube(self.motor, tx, ty), "rohr"),
-             "Lasche B": (pose_tube(self.lug_b, tx, ty), "rohr")}
+             "Lasche B": (pose_tube(self.lug_b, tx, ty), "rohr"),
+             "Schrauben A": (self.screws_a, "fest"), "Schrauben B": (pose_ring(self.screws_b, tx), "ring")}
         for k, s in linkage(SV_A, pa, fa).items():
             d[f"{k} A"] = (s, "gestänge A")
         for k, s in linkage(SV_B, pb, fb).items():
@@ -773,7 +800,7 @@ def stop_angles(model):
     out = {}
     for axis in ("x", "y"):
         for sgn in (1, -1):
-            lo, hi = 0.0, 16.0
+            lo, hi = 0.0, STOP_DEG + 2.0       # nicht weiter: dort dreht sich der Finger im Modell an der Gabel vorbei
 
             def dist(a):
                 tx, ty = (sgn * a, 0.0) if axis == "x" else (0.0, sgn * a)
@@ -834,7 +861,17 @@ def strength():
         rows.append((f"Draht {tag} im Spitzenmoment", f"{F:.0f} N; Servomoment {F * r * 1e-3:.3f} N·m "
                      f"({F * r * 1e-3 / 0.41 * 100:.0f} % des Blockiermoments); Knicklast {euler:.0f} N; "
                      f"Lochleibung Lasche {F / (WIRE_D * LUG_T):.1f} MPa"))
-    rows.append(("Servolaschen M2", "Drahtkraft verteilt auf zwei Laschen, je ~12 N"))
+    # Servobefestigung: Drahtkraft (parallel zur Rohrachse) greift in der Hebelebene an, GAP + front vor den Laschen. Das
+    # kippt das Servo um die Laschen; die beiden M2 (26,5 auseinander) nehmen das als Zug/Druck parallel zur Welle auf.
+    F = 0.52 / (min(A_A, A_B) * 1e-3)
+    pull = F * (GAP + TAB["front"]) / (SERVO["L"] + 2 * TAB["hole_off"])
+    thread = math.pi * TAB["hole"] * PLATE_T                     # Scherfläche des Gewindes in der Platte (nur Platte)
+    rows.append(("Laschenschrauben M2", f"Querkraft {F / 2:.0f} N je Schraube, Zug {pull:.0f} N; Gewinde in 3 mm PETG "
+                 f"{pull / thread:.1f} MPa Scherung (gedruckt ~15). Wand zwischen Loch und Fenster "
+                 f"{TAB['hole_off'] - TAB['hole'] / 2 - 0.2:.1f} mm, vom Gehäuse hinterlegt"))
+    lig = 2.5 - LUG_HOLE / 2
+    rows.append(("Laschen am Draht, Steg über dem Loch", f"{lig:.1f} mm; Ausscheren {F / (2 * lig * LUG_T):.1f} MPa "
+                 f"(zwischen den Schichten ~15–20)"))
     return rows
 
 
@@ -873,7 +910,8 @@ def manifest(parts, name):
 
 
 COL = {"Außenrahmen": (0.45, 0.62, 0.38), "Innenrahmen": (0.66, 0.48, 0.40), "Motorrohr": (0.25, 0.45, 0.75),
-       "Motor": (0.65, 0.35, 0.20), "Servo": (0.15, 0.15, 0.15), "Gestänge": (0.80, 0.80, 0.85), "Rohr A": (0.93, 0.90, 0.82)}
+       "Motor": (0.65, 0.35, 0.20), "Servo": (0.15, 0.15, 0.15), "Gestänge": (0.80, 0.80, 0.85), "Rohr A": (0.93, 0.90, 0.82),
+       "Schrauben": (0.85, 0.75, 0.30)}
 
 
 def colour(name):
@@ -935,6 +973,8 @@ def main():
         skip = ("Rohr A", "Tasche B", "Lasche A", "Motorrohr", "Motor")
         parts = [(k, s, colour("Motorrohr" if k == "Lasche B" else k)) for k, (s, g) in d.items() if k not in skip]
         build.render(manifest(parts, "kardan_v2_gestaenge_z"), IMG / "kardan_v2_gestaenge_z.png", "kardan_link")
+        # Servohalter von -x/+y: Servo A wird von hinten verschraubt, Servo B von vorn (Schrauben gelb)
+        build.render(manifest(parts, "kardan_v2_servohalter"), IMG / "kardan_v2_servohalter.png", "kardan_back")
     print(f"fertig in {time.time() - t0:.0f} s")
 
 

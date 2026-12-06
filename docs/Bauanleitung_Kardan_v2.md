@@ -9,7 +9,7 @@ in einer Ebene senkrecht zu seiner Kippachse, und die beiden Achsen sind voneina
 
 | Datei | Inhalt |
 |---|---|
-| `cad/export/kardan_v2/Kardan_v2_Probe_Halter_A.stl` | Probestück: Halter für Servo A mit einem Stück Außenrahmen (3,6 g) |
+| `cad/export/kardan_v2/Kardan_v2_Probe_Halter_A.stl` | Probestück: Halter für Servo A mit einem Stück Außenrahmen (3,8 g) |
 | `cad/export/kardan_v2/Kardan_v2_Probe_Tasche_B.stl` | Probestück: Tasche für Servo B mit einem Stück Innenrahmen (3,1 g) |
 | `cad/export/kardan_v2/Kardan_v2_Aussenrahmen.stl` | Außenrahmen mit Halter für Servo A |
 | `cad/export/kardan_v2/Kardan_v2_Innenrahmen.stl` | Innenrahmen mit Tasche für Servo B und Lasche für Draht A |
@@ -27,6 +27,8 @@ python cad/tools/kardan_v2_montage_skizze.py     # Skizze der Einbaudrehungen
 ```
 
 ![Kardan v2 in Mittellage](img/cad/kardan_v2_iso.png)
+
+![Die beiden Probestücke mit Servo und Laschenschrauben](img/cad/kardan_v2_probestuecke.png)
 
 ![Beide Gestänge: Hebel, Draht mit Z-Enden, Laschen](img/cad/kardan_v2_gestaenge_z.png)
 
@@ -49,14 +51,15 @@ genügt.
 
 ![Messskizze](img/cad/kardan_v2_messen.png)
 
-- **Servo (1–9)**: Gehäuse (23,5 × 18,2 × 8), Lochabstand der Laschen (26,5) und ihre Lage (9,6 mm vor der
-  Rückseite) stehen in der FrSky-Zeichnung der W5600-Reihe. Geschätzt (rot) sind: wie weit die Welle vom Ende sitzt
-  (7 mm), Dicke und Breite der Laschenplatte, wo das Kabel herauskommt. Danach richten sich Fenster und Schraublöcher
-  in Halter und Tasche. Die beiden Probestücke zeigen es, bevor die großen Teile gedruckt werden.
+- **Servo (1–9)**: Aus der FrSky-Zeichnung des W5652 stammen: Gehäuse 23,5 × 18,8 × 8, Verzahnung bis 22,4 über
+  der Unterseite, Laschen 29,5 über alles mit Lochabstand 26,5, Unterseite der Laschen 10,5 über der Unterseite.
+  Geschätzt (rot) sind: wie weit die Welle vom Ende sitzt (7 mm), Dicke und Breite der Laschen, wo das Kabel
+  herauskommt. Danach richten sich Fenster und Schraublöcher in Halter und Tasche. Die beiden Probestücke zeigen es,
+  bevor die großen Teile gedruckt werden.
 - **Schrauben der Laschen (5)**: Die Löcher liegen 1,5 mm neben dem Gehäuseende, ein M2-Kopf mit 3,8 mm stößt dort
   ans Gehäuse. Die beim Servo mitgelieferten Schrauben nehmen, sonst Köpfe bis Ø 3.
-- **Hebel (8)**: Loch für den Draht bei **6,0 mm** (Servo A) und **5,5 mm** (Servo B) von der Wellenmitte, auf Ø 2,1
-  aufbohren. Damit ist die Übersetzung an beiden Achsen 4 (Abstand Laschenloch zur Kippachse 24,2 bzw. 21,8 mm).
+- **Hebel (8)**: Loch für den Draht bei **6,0 mm** (Servo A) und **5,4 mm** (Servo B) von der Wellenmitte, auf Ø 2,1
+  aufbohren. Damit ist die Übersetzung an beiden Achsen 4 (Abstand Laschenloch zur Kippachse 24,0 bzw. 21,4 mm).
 - **Motor (10)**: gemessen 24 mm (Jan), passt.
 
 Wenn ein Maß abweicht: Wert in `cad/kardan_v2.py` (`SERVO`, `TAB`, `HUB_R`, `MOTOR_D`) eintragen und
@@ -69,16 +72,32 @@ Wenn ein Maß abweicht: Wert in `cad/kardan_v2.py` (`SERVO`, `TAB`, `HUB_R`, `MO
 | M3 × 20 | 2 | x-Achse: von außen durch Rohr A in den Außenrahmen (Gewinde), Spitze läuft im Innenrahmen |
 | M3 × 8 | 2 | y-Achse: durch den Innenrahmen (Gewinde), Spitze läuft im Motorrohr |
 | M3 × 8 | 2 + 1 | Außenrahmen in Rohr A; obere Leiste des Halters A durch Rohr A |
-| M2 (beim Servo dabei) | 4 | Laschen der Servos |
+| M2 × 8 (beim Servo dabei) | 4 | Laschen der Servos, je zwei parallel zur Welle |
 | Stahldraht Ø 2 (Federstahl oder Schweißdraht) | 2 × ca. 50 mm | Draht A 16 mm, Draht B 12 mm von Loch zu Loch, Z-Biegung an beiden Enden |
-| Servohebel Alu 15T | 2 | Loch bei 6,0 (A) und 5,5 mm (B) von der Welle, Ø 2,1 |
+| Servohebel Alu 15T | 2 | Loch bei 6,0 (A) und 5,4 mm (B) von der Welle, Ø 2,1 |
 | 2 × FrSky W5652H | vorhanden | aus dem alten Kardan |
 
 Keine Kugelköpfe, Kugelpfannen oder Gabelköpfe. Die Köpfe der M3 von außen dürfen höchstens 1,5 mm aufbauen
 (Rampenführung). Linsen- oder Zylinderköpfe liegen bei 1,7 bis 3 mm; sie sitzen deshalb alle außerhalb der Führungen
-(Abschnitt 6).
+(Abschnitt 7).
 
-## 4. Drucken
+## 4. So sitzen die Servos
+
+Jedes Servo ist mit seinen beiden Laschen fest verschraubt, so wie es die FrSky-Zeichnung vorsieht: zwei M2 × 8,
+parallel zur Welle, durch die Laschen in eine 3 mm dicke Halteplatte (Kernloch Ø 1,6). Die Platte hat ein Fenster, durch
+das das Gehäuse gesteckt wird, bis die Laschen anliegen. Wände an beiden Seiten und unter dem Gehäuse halten es
+zusätzlich quer.
+
+- **Servo A** (Halter am Außenrahmen): von hinten durchs Fenster, Schrauben von hinten. Für die untere Schraube hat der
+  Steg unter dem Gehäuse eine Bohrung Ø 4, durch die der Schraubendreher geht.
+- **Servo B** (Tasche am Innenrahmen): von vorn durchs Fenster, Schrauben von vorn.
+
+Die Schrauben schneiden sich ihr Gewinde im PETG selbst. Die Drahtkraft im Spitzenmoment verteilt sich mit etwa 12 N auf
+jede Schraube.
+
+![Servohalter mit den Laschenschrauben (gelb)](img/cad/kardan_v2_servohalter.png)
+
+## 5. Drucken
 
 PETG, Düse 0,4, Schicht 0,2 mm, 4 Wände, 5 Böden und Decken, 40 % Gyroid. Keine Stützen: Alle Überhänge haben
 45°-Fasen oder steilere Kanten, gebrückt wird nur über die Servofenster (8,4 mm) und die Anschlagschlitze. In der
@@ -92,10 +111,10 @@ Vorschau des Slicers trotzdem den Boden der Tasche B und die Brücken über den 
 | 4 | Innenrahmen | Unterseite aufs Bett | erst wenn Probestück B passt |
 | 5 | Außenrahmen | Kragen aufs Bett | erst wenn Probestück A passt |
 
-Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,1 g, Innenrahmen 7,0 g,
-Motorrohr 9,0 g, voll gedruckt gerechnet).
+Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 6,9 g,
+Motorrohr 9,2 g, voll gedruckt gerechnet).
 
-## 5. Nacharbeit
+## 6. Nacharbeit
 
 1. **Gewinde M3** (Kernloch Ø 2,5–2,6): Außenrahmen ±x und Befestigung, Innenrahmen ±y, obere Leiste des Halters A.
    Jeweils einmal eine M3 ganz eindrehen und wieder heraus.
@@ -106,7 +125,7 @@ Motorrohr 9,0 g, voll gedruckt gerechnet).
 4. **Kernlöcher M2** (Ø 1,6) in Halter A und Tasche B: mit der Laschenschraube einmal vorschneiden.
 5. **Motor einstecken**: Er soll mit leichtem Druck in die Quetschrippen gehen und am Kragen oben anliegen.
 
-## 6. Rohr A
+## 7. Rohr A
 
 **Erst entscheiden** (offener Punkt 2 in der Notiz): Rohr A endet 8 mm unter dem Drehpunkt.
 
@@ -125,7 +144,7 @@ Innenrahmen und hat deshalb keine Schraube ins Rohr.
 |---|---|---|---|
 | x-Achse | 90°, 270° | 8,0 | M3 × 20 |
 | Befestigung | 225°, 315° | 4,5 | M3 × 8 |
-| Halter A | 176,6° | 38,3 | M3 × 8 |
+| Halter A | 176,1° | 38,3 | M3 × 8 |
 
 So geht es:
 
@@ -138,7 +157,7 @@ So geht es:
 
 ![Bohrschablone K1, neues Rohr A](img/bauanleitung/K1_schablone.png)
 
-## 7. Zusammenbau
+## 8. Zusammenbau
 
 Die Anschlagfinger sitzen in Gabeln, die zu einer Seite offen sind. Motorrohr und Innenrahmen werden deshalb verdreht
 eingesetzt und dann zurückgedreht. Das Modell prüft diesen Weg mit den echten Körpern: Das Motorrohr bleibt
@@ -150,7 +169,8 @@ mindestens 0,30 mm frei, der Innenrahmen mit Motorrohr und Servo B 0,50 mm (`mon
    1 mm, Ende 3 mm). Draht A misst von Loch zu Loch 16 mm, Draht B 12 mm; das zweite Ende erst beim Einbau biegen
    (Schritt 8).
 2. **Servo B in die Tasche** am Innenrahmen: von vorn (von +y) mit dem hinteren Ende voran durch das Fenster der
-   Halteplatte schieben, bis die Laschen anliegen. Beide Laschen von vorn anschrauben. Noch keinen Hebel aufstecken.
+   Halteplatte schieben, bis die Laschen anliegen. Beide Laschen von vorn mit M2 × 8 anschrauben. Noch keinen Hebel
+   aufstecken.
 3. **Motorrohr in den Innenrahmen**: von oben gesehen 35° gegen den Uhrzeigersinn verdreht von oben in den
    Innenrahmen stecken, bis die Lageraugen auf Höhe der y-Löcher sind. Die Augen gehen mit 0,3 mm Luft durch die
    Bohrung, Lasche B schwenkt über Lasche A. Dann 35° im Uhrzeigersinn zurückdrehen, bis der Finger in der Gabel bei
@@ -161,7 +181,7 @@ mindestens 0,30 mm frei, der Innenrahmen mit Motorrohr und Servo B 0,50 mm (`mon
    Lageraugen auf Höhe der Lagerböcke sind. Dann 20° gegen den Uhrzeigersinn zurückdrehen, bis der Finger in der
    Gabel bei 225° sitzt und die Löcher ±x fluchten. Zum Halten zwei M3 × 20 provisorisch durch die Lagerböcke drehen.
 6. **Servo A in den Halter**: von hinten (von −x) durch das Fenster schieben, bis die Laschen an der Halteplatte
-   anliegen, von hinten anschrauben.
+   anliegen, von hinten mit M2 × 8 anschrauben (die untere durch die Bohrung im Steg).
 7. **Hebel**: Servos auf Mitte (1500 µs) stellen. Alu-Hebel so auf die Verzahnung stecken, dass er waagrecht zur
    Rohrmitte zeigt.
 8. **Drähte einhängen**: Z-Ende durch das Hebelloch, Draht senkrecht nach unten an der Lasche anlegen, die Stelle
@@ -178,7 +198,7 @@ mindestens 0,30 mm frei, der Innenrahmen mit Motorrohr und Servo B 0,50 mm (`mon
     Spitze läuft im Innenrahmen, nicht anknallen), dann die M3 × 8 in die obere Leiste des Halters A.
 13. **Motor** von unten ins Motorrohr stecken.
 
-## 8. Nach dem Bau
+## 9. Nach dem Bau
 
 1. **Fenster trimmen**: mit dem Stromwächter (`revb_test` oder Werkbank, PR #17/#22) die Servos langsam bis kurz vor
    den Anschlag fahren. Das Firmware-Fenster soll ±9° am Kardan sein, das sind 28° bis 42° am Servo, je nach Achse und Richtung. Die Werte
@@ -187,7 +207,7 @@ mindestens 0,30 mm frei, der Innenrahmen mit Motorrohr und Servo B 0,50 mm (`mon
 3. Kardan **wiegen**, ins Massenmodell eintragen (`cad/mass_stand2b.py`), Hebelarm und Schwerpunkt neu.
 4. Fotos und Messwerte in `docs/BUILD.md` eintragen.
 
-## 9. Wenn etwas nicht passt
+## 10. Wenn etwas nicht passt
 
 | Befund | was tun |
 |---|---|

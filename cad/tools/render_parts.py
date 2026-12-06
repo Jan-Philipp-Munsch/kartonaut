@@ -84,6 +84,13 @@ elif view == "kardan_top":
 elif view == "kardan_link":
     # Kardan v2 von +x/+y: beide Gestänge (Hebel, Draht mit Z-Enden, Laschen)
     aim((0.8, 1.0, 0.4), ctr, max(ext.x, ext.y) * 1.3, 1200, 1000)
+elif view in ("kardan_probe_a", "kardan_probe_b"):
+    # Probestücke der Servohalter mit Servo und Schrauben (höher als breit: Maßstab nach der größten Ausdehnung)
+    d = (-0.9, 0.8, 0.45) if view == "kardan_probe_a" else (0.8, 1.0, 0.4)
+    aim(d, ctr, max(ext.x, ext.y, ext.z) * 1.35, 1000, 1100)
+elif view == "kardan_back":
+    # Kardan v2 von -x/+y: Servohalter mit den Laschenschrauben
+    aim((-0.9, 0.8, 0.45), ctr, max(ext.x, ext.y) * 1.3, 1200, 1000)
 elif view == "avionics":
     # von +y (Bestückungsseite mit Teensy), schräg
     aim((0.7, 1.0, 0.45), ctr, ext.z * 1.12, 1000, 1400)

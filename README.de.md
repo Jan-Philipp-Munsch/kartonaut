@@ -154,8 +154,9 @@ neueren Chips:
   Kardan im Kardan: Servo A sitzt im Außenrahmen und kippt den Innenrahmen, Servo B sitzt auf dem Innenrahmen und
   kippt das Motorrohr. Jedes Gestänge bleibt in seiner Ebene, die Achsen sind unabhängig
   ([Bild](docs/img/cad/kardan_v2_gestaenge_z.png)). Übersetzung 4,0 an beiden Achsen, Anschläge bei ±10,5°,
-  das Firmware-Fenster ±9° bleibt überall mindestens 0,55 mm frei. Gedruckt 27,1 g, mit Servos und Kaufteilen
-  56 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
+  das Firmware-Fenster ±9° bleibt überall mindestens 1,05 mm frei. Die Servos sind mit je zwei M2 durch ihre Laschen
+  verschraubt, parallel zur Welle wie in der FrSky-Zeichnung des W5652
+  ([Bild](docs/img/cad/kardan_v2_servohalter.png)). Gedruckt 27,4 g, mit Servos und Kaufteilen 56 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
   Schraubenkopf liegt in den Rampenführungen. Dazu eine [Bau- und Druckanleitung](docs/Bauanleitung_Kardan_v2.md)
   mit Messskizze, zwei Probestücken für die Servos und
   [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A. Noch nicht gedruckt.
@@ -224,7 +225,8 @@ Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUI
 <td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_pruefung.png" width="90%" alt="Prüfung Kardan v2"><br><sub>Kardan v2: kleinster Spalt je Lage, Anschläge bei ±10,5°</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="70%" alt="Gestänge Kardan v2"><br><sub>Kardan v2: gerade Stahldrähte mit Z-Biegung, wie am alten Kardan</sub></td>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="95%" alt="Gestänge Kardan v2"><br><sub>Kardan v2: gerade Stahldrähte mit Z-Biegung, wie am alten Kardan</sub></td>
+<td align="center"><img src="docs/img/cad/kardan_v2_servohalter.png" width="95%" alt="Servohalter Kardan v2"><br><sub>Kardan v2: Servos mit je zwei M2 verschraubt (gelb)</sub></td>
 </tr>
 <tr>
 <td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_messen.png" width="95%" alt="Messskizze Kardan v2"><br><sub>Kardan v2: vor dem Druck nachmessen (Servo, Motor, Rohr A)</sub></td>

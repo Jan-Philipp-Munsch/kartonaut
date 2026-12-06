@@ -145,6 +145,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **test plan** with every open test on the
+  board (V02–V12, E02 runs 2–6, CO₂ ejection, radio range, test rig, later E05) and the equipment each one
+  needs, plus a shopping list.
 
 **Next**
 

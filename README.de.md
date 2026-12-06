@@ -148,6 +148,9 @@ neueren Chips:
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **Versuchsplan** mit allen offenen Versuchen an
+  der Platine (V02–V12, E02 Läufe 2–6, CO₂-Ausstoß, Funkreichweite, Prüfstand, später E05) und dem Material,
+  das jeweils bereitliegen muss, dazu eine Beschaffungsliste.
 
 **Als Nächstes**
 

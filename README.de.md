@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 04.12.2026*
+*English version: [README.md](README.md) · Stand: 06.12.2026*
 
 <table>
 <tr>
@@ -170,6 +170,9 @@ neueren Chips:
    kleineren Punkte aus Befund 29 abarbeiten.
 4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
    250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
+   Welche Versuche (auch die Tischversuche V02, V04, V06, V07, V09–V12) noch offen sind und welches Material dafür
+   bereitliegen muss (zwei 2S-Akkus, Motor-Dummy, Glühlampen, Lastwiderstand, Kabelsätze …), steht im
+   [Versuchsplan](docs/experiments/Versuchsplan_2026-12-06.md).
    Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
    Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
    am Außenrahmen freischneiden.

@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 4 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 6 Dec 2026*
 
 <table>
 <tr>
@@ -168,6 +168,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    items in finding 29.
 4. Ground tests: continue E02 (run 2 with the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at
    100 and 250 Hz), then enter the servo ratio in `Config.h` and `ServoParams`; CO₂ ejection, TVC test rig with a propeller motor, radio range.
+   Which tests are still open (including the bench tests V02, V04, V06, V07, V09–V12) and what equipment they need
+   (two 2S batteries, motor dummy, bulbs, load resistor, cable sets …) is listed in the
+   [test plan](docs/experiments/Versuchsplan_2026-12-06.md) (German).
    On the gimbal, measure the height of the pivot pins above the lower edge of tube A (expected 41–42 mm)
    and check the stops by hand (model: ±5.25° / ±8.25°); if more angle is needed, trim the one tight spot
    on the outer frame.

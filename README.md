@@ -165,7 +165,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
 2. Weigh the sled. Print the coupler test rings K69.8, K70.0, K70.2; if K70.0 fits, print lower disc and screw
    ring right away, otherwise enter the fitting size as `COUPLER_ID` and re-export. Print the ground radio bridge
-   ([print list](docs/Druckteile_2026-12-07.md), German). The switch panel becomes a
+   ([print list](docs/Druckteile_2026-12-07.md), German). Buy: 2 × 2S battery 450 mAh, XT30 connector for J1 and
+   small parts for the switch panel ([shopping list](docs/Einkauf_2026-12-07.md), German; Reichelt cart ready). The switch panel becomes a
    piece of perfboard with upright parts in a snap-in frame once the parts are bought and measured. Then
    assemble the rocket following the
    [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.

@@ -168,7 +168,8 @@ neueren Chips:
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 2. Schlitten wiegen. Kuppler-Proberinge K69.8, K70.0, K70.2 drucken; passt K70.0, gleich untere Scheibe und
    Schraubring drucken, sonst das passende Maß als `COUPLER_ID` eintragen und neu exportieren. Funkbrücke
-   drucken ([Druckliste](docs/Druckteile_2026-12-07.md)). Das Schalterbrett kommt als
+   drucken ([Druckliste](docs/Druckteile_2026-12-07.md)). Kaufen: 2 × 2S-Akku 450 mAh, XT30-Stecker für J1 und
+   Kleinteile fürs Schalterbrett ([Einkaufsliste](docs/Einkauf_2026-12-07.md), Reichelt-Korb liegt bereit). Das Schalterbrett kommt als
    Lochraster mit stehenden Bauteilen in einen Rastrahmen, sobald die Teile gekauft und gemessen sind. Dann Rakete nach der
    [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,

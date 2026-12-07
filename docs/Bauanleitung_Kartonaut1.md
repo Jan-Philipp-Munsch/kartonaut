@@ -190,6 +190,9 @@ Verfügbarkeit ändert sich.
 
 ### 3.1 Bestellen
 
+**Aktueller Stand: [Einkauf_2026-12-07.md](Einkauf_2026-12-07.md)** (Bestand vom 07.12.2026, Reichelt-Korb). Die Liste
+unten ist der Stand vom 22.10.2026.
+
 **Reichelt**
 
 | ✓ | Art.-Nr. | Teil | Stück | Preis | Hinweis |

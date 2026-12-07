@@ -2,7 +2,7 @@
 
 Bestandsaufnahme aller 3D-Druckteile aus `cad/`, `cad/export/`, `docs/BUILD.md`, der Bauanleitung und den READMEs,
 mit Jan abgestimmt am 07.12.2026. Massen aus dem STL-Volumen (75 % × 1,27 g/cm³ PETG, Kardan v2 voll gerechnet).
-Bild: `python cad/tools/druckteile_uebersicht.py`.
+Bild: `python cad/tools/druckteile_uebersicht.py`. Kaufteile: [Einkauf_2026-12-07.md](Einkauf_2026-12-07.md).
 
 ![Druckteile, Stand 07.12.2026](img/cad/druckteile_2026-12-07.png)
 

@@ -147,7 +147,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
-- [PR #PRNUM](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/PRNUM): **list of all printed parts**
+- [PR #25](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/25): **list of all printed parts**
   ([picture](docs/img/cad/druckteile_2026-12-07.png), [list](docs/Druckteile_2026-12-07.md), German): still to
   print are the coupler test rings, now K69.8 / K70.0 / K70.2 (the series from 69.4 was too small), lower disc and
   screw ring (exported ahead with a 70.0 coupler) and the ground radio bridge. The switch panel waits for the

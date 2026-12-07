@@ -150,7 +150,7 @@ neueren Chips:
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
-- [PR #PRNUM](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/PRNUM): **Liste aller Druckteile**
+- [PR #25](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/25): **Liste aller Druckteile**
   ([Bild](docs/img/cad/druckteile_2026-12-07.png), [Liste](docs/Druckteile_2026-12-07.md)): offen sind die
   Kuppler-Proberinge, jetzt K69.8 / K70.0 / K70.2 (die Reihe ab 69,4 lag zu tief), untere Scheibe und Schraubring
   (vorab mit Kuppler 70,0 exportiert) und die Funkbrücke. Das Schalterbrett wartet auf die Kaufteile, der

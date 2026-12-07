@@ -155,7 +155,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   ([check plot](docs/img/cad/kardan_v2_pruefung.png)); no screw head sits in the launch rail guides. Comes with a
   [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
   pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A; the whole
-  assembly for a 3D viewer as [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP next to it. Not printed yet.
+  assembly for a 3D viewer as [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP next to it. **Printed** (Jan, 7 Dec), not yet assembled.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 
@@ -181,9 +181,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    items in finding 29.
 4. Ground tests: continue E02 (run 2 with the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at
    100 and 250 Hz), then enter the servo ratio in `Config.h` and `ServoParams`; CO₂ ejection, TVC test rig with a propeller motor, radio range.
-   Print gimbal v2 first, following the [guide](docs/Bauanleitung_Kardan_v2.md) (German): measure servo, motor
-   and tube A ([measuring sketch](docs/img/cad/kardan_v2_messen.png)), print the two test pieces, get steel wire
-   and screws; decide whether tube A gets shorter (new tube) or the gimbal sits lower (old tube; moment arm 218
+   Assemble gimbal v2 first (printed 7 Dec), following the [guide](docs/Bauanleitung_Kardan_v2.md) (German): weigh the
+   parts, fit the servos, get steel wire and screws; decide whether tube A gets shorter (new tube) or the gimbal sits lower (old tube; moment arm 218
    or about 245 mm), then re-trim the window with the current guard.
 5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery**, in at most 3 m/s wind according
    to the simulation.

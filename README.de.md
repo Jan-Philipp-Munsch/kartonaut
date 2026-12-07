@@ -160,7 +160,7 @@ neueren Chips:
   Schraubenkopf liegt in den Rampenführungen. Dazu eine [Bau- und Druckanleitung](docs/Bauanleitung_Kardan_v2.md)
   mit Messskizze, zwei Probestücken für die Servos und
   [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A; das ganze Modell zusammengebaut
-  zum Drehen im 3D-Viewer: [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP daneben. Noch nicht gedruckt.
+  zum Drehen im 3D-Viewer: [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP daneben. **Gedruckt** (Jan, 07.12.), noch nicht zusammengebaut.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
@@ -185,9 +185,8 @@ neueren Chips:
    kleineren Punkte aus Befund 29 abarbeiten.
 4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
    250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
-   Vorher Kardan v2 drucken, nach der [Bauanleitung](docs/Bauanleitung_Kardan_v2.md): Servo, Motor und Rohr A
-   nachmessen ([Messskizze](docs/img/cad/kardan_v2_messen.png)), die beiden Probestücke drucken, Stahldraht
-   und Schrauben besorgen; entscheiden, ob Rohr A gekürzt wird (neues Rohr) oder der Kardan tiefer sitzt (altes Rohr; Hebelarm
+   Vorher Kardan v2 zusammenbauen (gedruckt 07.12.), nach der [Bauanleitung](docs/Bauanleitung_Kardan_v2.md):
+   Teile wiegen, Servos einpassen, Stahldraht und Schrauben besorgen; entscheiden, ob Rohr A gekürzt wird (neues Rohr) oder der Kardan tiefer sitzt (altes Rohr; Hebelarm
    218 oder etwa 245 mm), dann das Fenster mit dem Stromwächter neu trimmen.
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei
    höchstens 3 m/s Wind.

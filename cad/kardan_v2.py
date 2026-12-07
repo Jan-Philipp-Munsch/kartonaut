@@ -75,7 +75,9 @@ XBOSS = dict(ri=IR_RO + 0.5, w=7.5, z=(-4.5, 3.5))
 # Rampenführungen bei 45°/135°/250° (modular_params.RAMP_GUIDE_PHI, je ±14,4° plus Kopf), und die Kippachsen bleiben
 # auf den Linien 0°/90°/180°/270° wie die Achsen der Platine.
 PHI_ROCKET = 90.0
-SCREW_PHI = (135.0, 225.0)              # Befestigung im Rohr, M3 von außen (dazu die beiden M3 der x-Achse bei 0°/180°)
+# Befestigung im Rohr: die beiden M3 der x-Achse und die M3 in die obere Leiste von Halter A (drei Punkte, nicht auf
+# einer Linie); den Schub trägt der Kragen. Eigene Befestigungsaugen gibt es nicht mehr (Jan, 07.12.).
+SCREW_PHI = ()
 SCREW_Z = -3.5
 
 # --------------------------------------------------------------------------- Servos und Gestänge
@@ -837,7 +839,7 @@ def masses(model):
             ("Motorrohr (PETG)", model.tube.Volume() * RHO_PETG),
             ("2 × Servo W5652H", 2 * SERVO["m"]),
             ("2 Alu-Hebel", 1.6),
-            ("Schrauben M3 (2 × 20, 5 × 8), 4 × M2 (Servolaschen)", 5.6),
+            ("Schrauben M3 (2 × 20, 3 × 8), 4 × M2 (Servolaschen)", 4.4),
             (f"Stahldraht Ø 2 ({WIRE_LEN:.0f} mm)", wire)]
     return rows
 
@@ -925,6 +927,27 @@ def export(model):
     return [i[0] for i in items]
 
 
+def export_assembly(model, tx=0.0, ty=0.0, exts=("glb", "step")):
+    """Ganzer Kardan zusammengebaut (Lage tx/ty) als farbige Baugruppe: GLB für 3D-Viewer, STEP für CAD. Rohr A halb
+    durchsichtig. Tasche B, Lasche A und Lasche B stecken schon in Innenrahmen bzw. Motorrohr und fehlen deshalb."""
+    d, _ = model.pose(tx, ty)
+    assy = cq.Assembly(name="Kardan_v2")
+    for k, (shape, _g) in d.items():
+        if k in ("Tasche B", "Lasche A", "Lasche B"):
+            continue
+        r, g, b = colour(k)
+        a = 0.25 if k == "Rohr A" else 1.0
+        assy.add(shape, name=k.replace(" ", "_").replace("ß", "ss").replace("ä", "ae").replace("Ä", "Ae"),
+                 color=cq.Color(r, g, b, a))
+    out = []
+    tag = "" if (tx, ty) == (0.0, 0.0) else f"_{tx:+.0f}_{ty:+.0f}"
+    for ext in exts:
+        f = OUT / f"Kardan_v2_Baugruppe{tag}.{ext}"
+        assy.save(str(f))
+        out.append(f.name)
+    return out
+
+
 def manifest(parts, name):
     import build
     d = build.EXPORT / "render" / name
@@ -972,6 +995,7 @@ def main():
         print(f"  {n:42s} {v}")
     files = export(m)
     print("STL:", ", ".join(files))
+    print("Baugruppe:", ", ".join(export_assembly(m) + export_assembly(m, WINDOW_DEG, WINDOW_DEG, ("glb",))))
     if "--quick" in sys.argv:
         return
     sa = stop_angles(m)

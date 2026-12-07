@@ -24,12 +24,12 @@
  "window_min_mm": 0.49999999999999645,
  "stop_min_mm": 0.49999999999999645,
  "masses_g": {
-  "Außenrahmen mit Halter A (PETG)": 11.309236401604974,
+  "Außenrahmen mit Halter A (PETG)": 11.121717386639745,
   "Innenrahmen mit Tasche B (PETG)": 7.485207992819757,
   "Motorrohr (PETG)": 9.168010044073363,
   "2 × Servo W5652H": 20.0,
   "2 Alu-Hebel": 1.6,
-  "Schrauben M3 (2 × 20, 5 × 8), 4 × M2 (Servolaschen)": 5.6,
+  "Schrauben M3 (2 × 20, 3 × 8), 4 × M2 (Servolaschen)": 4.4,
   "Stahldraht Ø 2 (63 mm)": 1.548742346366696
  },
  "servo": [

@@ -156,10 +156,11 @@ neueren Chips:
   ([Bild](docs/img/cad/kardan_v2_gestaenge_z.png)). Übersetzung 4,0 an beiden Achsen, Anschläge bei ±10,5°,
   das Firmware-Fenster ±9° bleibt überall mindestens 1,05 mm frei. Die Servos sind mit je zwei M2 durch ihre Laschen
   verschraubt, parallel zur Welle wie in der FrSky-Zeichnung des W5652
-  ([Bild](docs/img/cad/kardan_v2_servohalter.png)). Gedruckt 28,0 g, mit Servos und Kaufteilen 57 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
+  ([Bild](docs/img/cad/kardan_v2_servohalter.png)). Gedruckt 27,8 g, mit Servos und Kaufteilen 55 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
   Schraubenkopf liegt in den Rampenführungen. Dazu eine [Bau- und Druckanleitung](docs/Bauanleitung_Kardan_v2.md)
   mit Messskizze, zwei Probestücken für die Servos und
-  [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A. Noch nicht gedruckt.
+  [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A; das ganze Modell zusammengebaut
+  zum Drehen im 3D-Viewer: [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP daneben. Noch nicht gedruckt.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 

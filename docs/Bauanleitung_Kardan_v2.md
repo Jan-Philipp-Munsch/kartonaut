@@ -14,6 +14,7 @@ in einer Ebene senkrecht zu seiner Kippachse, und die beiden Achsen sind voneina
 | `cad/export/kardan_v2/Kardan_v2_Aussenrahmen.stl` | Außenrahmen mit Halter für Servo A |
 | `cad/export/kardan_v2/Kardan_v2_Innenrahmen.stl` | Innenrahmen mit Tasche für Servo B und Lasche für Draht A |
 | `cad/export/kardan_v2/Kardan_v2_Motorrohr_E12_E20.stl` | Motorrohr für TSP E12 / E20 (Ø 24) mit Lasche für Draht B |
+| `cad/export/kardan_v2/Kardan_v2_Baugruppe.glb` | ganzer Kardan zusammengebaut, zum Anschauen im 3D-Viewer (`.step` für CAD; `_+9_+9.glb` gekippt) |
 | `docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf` | Bohrschablone für Rohr A: K1 neues Rohr, K2 altes Rohr |
 | `docs/img/cad/kardan_v2_messen.png` | was vor dem Druck nachzumessen ist |
 
@@ -71,7 +72,7 @@ Wenn ein Maß abweicht: Wert in `cad/kardan_v2.py` (`SERVO`, `TAB`, `HUB_R`, `MO
 |---|---|---|
 | M3 × 20 | 2 | x-Achse: von außen durch Rohr A in den Außenrahmen (Gewinde), Spitze läuft im Innenrahmen |
 | M3 × 8 | 2 | y-Achse: durch den Innenrahmen (Gewinde), Spitze läuft im Motorrohr |
-| M3 × 8 | 2 + 1 | Außenrahmen in Rohr A; obere Leiste des Halters A durch Rohr A |
+| M3 × 8 | 1 | obere Leiste des Halters A durch Rohr A; hält zusammen mit der x-Achse den Außenrahmen |
 | M2 × 8 (beim Servo dabei) | 4 | Laschen der Servos, je zwei parallel zur Welle |
 | Stahldraht Ø 2 (Federstahl oder Schweißdraht) | 2 × ca. 50 mm | Draht A 16 mm, Draht B 12 mm von Loch zu Loch, Z-Biegung an beiden Enden |
 | Servohebel Alu 15T | 2 | Loch bei 6,0 (A) und 5,4 mm (B) von der Welle, Ø 2,1 |
@@ -115,12 +116,12 @@ werden müssen.
 | 4 | Innenrahmen | Unterseite aufs Bett | Servo B wie beim Probestück anprobieren |
 | 5 | Außenrahmen | Kragen aufs Bett | Servo A wie beim Probestück anprobieren |
 
-Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 7,5 g,
+Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,1 g, Innenrahmen 7,5 g,
 Motorrohr 9,2 g, voll gedruckt gerechnet).
 
 ## 6. Nacharbeit
 
-1. **Gewinde M3** (Kernloch Ø 2,5–2,6): Außenrahmen ±x und Befestigung, Innenrahmen ±y, obere Leiste des Halters A.
+1. **Gewinde M3** (Kernloch Ø 2,5–2,6): Außenrahmen ±x, Innenrahmen ±y, obere Leiste des Halters A.
    Jeweils einmal eine M3 ganz eindrehen und wieder heraus.
 2. **Lager Ø 3,2**: Innenrahmen ±x und Motorrohr ±y mit einem 3,2er-Bohrer von Hand nachreiben. Eine M3 muss sich
    darin leicht drehen.
@@ -147,7 +148,6 @@ Innenrahmen und hat deshalb keine Schraube ins Rohr.
 | Loch | Winkel | Höhe über der Unterkante | Schraube |
 |---|---|---|---|
 | x-Achse | 90°, 270° | 8,0 | M3 × 20 |
-| Befestigung | 225°, 315° | 4,5 | M3 × 8 |
 | Halter A | 176,1° | 38,3 | M3 × 8 |
 
 So geht es:
@@ -157,7 +157,7 @@ So geht es:
 2. Streifen um Rohr A legen, rote Kante bündig an die Unterkante, Klebelasche überlappen, festkleben.
 3. Längslinie 0° auf das Rohr übertragen und über den Stoß nach oben verlängern (Platine und Rohr B richten sich
    danach).
-4. Fünf Löcher Ø 3,4 von außen bohren, mit scharfem Bohrer oder Locheisen und einem Holzklotz innen.
+4. Drei Löcher Ø 3,4 von außen bohren, mit scharfem Bohrer oder Locheisen und einem Holzklotz innen.
 
 ![Bohrschablone K1, neues Rohr A](img/bauanleitung/K1_schablone.png)
 
@@ -198,8 +198,8 @@ mindestens 0,30 mm frei, der Innenrahmen mit Motorrohr und Servo B 0,50 mm (`mon
 11. **In Rohr A**: Servokabel durch Rohr A nach oben ziehen, das Kabel von Servo B mit einer Schlaufe (es schwenkt
     ±10,5° mit). Den Kardan von unten einschieben, bis der Kragen an der Rohrkante anliegt. Servo B zur Linie 90°
     drehen, bis die Löcher fluchten.
-12. **Schrauben durch Rohr A**: zuerst die beiden M3 × 8 der Befestigung, dann die beiden M3 × 20 der x-Achse (die
-    Spitze läuft im Innenrahmen, nicht anknallen), dann die M3 × 8 in die obere Leiste des Halters A.
+12. **Schrauben durch Rohr A**: zuerst die beiden M3 × 20 der x-Achse (die Spitze läuft im Innenrahmen, nicht
+    anknallen), dann die M3 × 8 in die obere Leiste des Halters A. Mehr Schrauben hat der Kardan im Rohr nicht.
 13. **Motor** von unten ins Motorrohr stecken.
 
 ## 9. Nach dem Bau

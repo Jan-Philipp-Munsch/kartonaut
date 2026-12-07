@@ -151,11 +151,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   and the axes are independent ([picture](docs/img/cad/kardan_v2_gestaenge_z.png)). Ratio 4.0 on both axes,
   stops at ±10.5°; the ±9° firmware window keeps at least 1.05 mm clearance everywhere. Each servo is screwed down
   with two M2 through its mounting tabs, parallel to the shaft as in FrSky's W5652 drawing
-  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 28.0 g printed, 57 g with servos and hardware. Checked in the model, including the assembly path
+  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 27.8 g printed, 55 g with servos and hardware. Checked in the model, including the assembly path
   ([check plot](docs/img/cad/kardan_v2_pruefung.png)); no screw head sits in the launch rail guides. Comes with a
   [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
-  pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A. Not
-  printed yet.
+  pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A; the whole
+  assembly for a 3D viewer as [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP next to it. Not printed yet.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 

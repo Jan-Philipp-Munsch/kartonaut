@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 04.12.2026*
+*English version: [README.md](README.md) · Stand: 07.12.2026*
 
 <table>
 <tr>
@@ -148,6 +148,10 @@ neueren Chips:
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #26](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/26): Plan für die neue Bauanleitung
+  (Stand 3, mit Kardan v2): 12 Kapitel in Bauordnung, jedes mit Prüfkasten. Die Anleitung ersetzt die alte von
+  Stand 2. Entschieden (Jan, 07.12.): Rohr A bleibt das alte mit 125 mm, Kardan v2 sitzt an der Unterkante,
+  der Hebelarm wird ≈ 245 mm.
 
 **Als Nächstes**
 

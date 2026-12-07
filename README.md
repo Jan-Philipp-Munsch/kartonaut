@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 4 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 7 Dec 2026*
 
 <table>
 <tr>
@@ -145,6 +145,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #26](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/26): plan for the new build guide
+  (version 3, with gimbal v2): 12 chapters in build order, each with a check box. The guide replaces the old
+  version 2. Decided (Jan, 7 Dec): tube A stays the old 125 mm tube, gimbal v2 sits at its lower edge, and
+  the lever arm becomes ≈ 245 mm.
 
 **Next**
 

@@ -8,13 +8,14 @@ dass es sitzt.
 
 Kuppler (Schraubring J1 Ø 69,8 und untere Scheibe Ø 69,6) im halben Klima-Kuppler: die Teile gehen vom Nennmaß innen
 70,2 aus, gemessen ist es nicht. Der Schraubring wird eingeklebt (0,2 mm Spalt gewollt), die Scheibe sitzt lose.
-Der Schlitten braucht das Kupplermaß nicht; COUPLER_ID bleibt vorerst 70,2. Jan hält 70,0 für richtig, entschieden
-wird mit den Kuppler-Proberingen K69.4, K69.6 und K69.8 (stehen noch aus).
+Der Schlitten braucht das Kupplermaß nicht. Jan hält 70,0 für richtig; COUPLER_ID steht seit 07.12.2026 vorläufig auf
+70,0 (Scheibe und Schraubring vorab exportiert), entschieden wird mit den Kuppler-Proberingen K69.8, K70.0 und K70.2.
+Die erste Reihe 69,4/69,6/69,8 lag zu tief (beim Zapfen passte 0,1 unter dem gemessenen Maß) und ist gelöscht.
 
 Jeder Ring trägt sein Maß als Prägung auf einer Lasche innen, Kupplerringe zusätzlich ein „K“.
 
     python cad/proberinge.py                          # erster Tipp: Zapfen Ø 72,6 und Kuppler Ø 70,3 (04.12.2026)
-    python cad/proberinge.py kuppler 69.4 69.6 69.8   # Kuppler-Reihe, steht noch aus
+    python cad/proberinge.py kuppler 69.8 70.0 70.2   # Kuppler-Reihe (07.12.2026), steht noch aus
     python cad/proberinge.py zapfen 72.4 72.6 72.8    # eigene Reihe
     python cad/proberinge.py kuppler 70.1 70.3
 

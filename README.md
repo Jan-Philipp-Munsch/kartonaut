@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 4 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 7 Dec 2026*
 
 <table>
 <tr>
@@ -140,11 +140,18 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   Since then `tvc move` and `tvc run` have a current guard (aborts on a stall), the CSV carries the 2S current,
   and the windows are 3–4° narrower where the holding current rose. The external IMU now reads ±2000 °/s and
   ±16 g (±4 g saturated).
+- **Sled with bulkhead printed** (the board mount, 7 Dec), as are the three PETG parts of gimbal v2
+  ([PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24)).
 
 **In review**
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #PRNUM](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/PRNUM): **list of all printed parts**
+  ([picture](docs/img/cad/druckteile_2026-12-07.png), [list](docs/Druckteile_2026-12-07.md), German): still to
+  print are the coupler test rings, now K69.8 / K70.0 / K70.2 (the series from 69.4 was too small), lower disc and
+  screw ring (exported ahead with a 70.0 coupler) and the ground radio bridge. The switch panel waits for the
+  bought parts, the test rig needs adapting to gimbal v2. Gimbal v2 stays 4–5 mm below coupler J1.
 
 **Next**
 
@@ -156,10 +163,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    `Config.h`, which still holds SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the
    GPS and two U.FL pigtails for the [LoRa antenna](docs/Bauanleitung_LoRa_Antenne.md).
-2. Print and weigh the sled with bulkhead (spigots Ø 72.4, the test ring fits) and print the coupler test
-   rings K69.4, K69.6, K69.8 (`python cad/proberinge.py kuppler 69.4 69.6 69.8`); enter the fitting coupler
-   size, then print lower disc and screw ring. Sled with bulkhead (since 4 Dec with clips for the CO₂ module; spigot C on the bed, **supports from the build plate
-   only**, [picture](docs/img/cad/schlitten_drucklage.png)). The switch panel becomes a
+2. Weigh the sled. Print the coupler test rings K69.8, K70.0, K70.2; if K70.0 fits, print lower disc and screw
+   ring right away, otherwise enter the fitting size as `COUPLER_ID` and re-export. Print the ground radio bridge
+   ([print list](docs/Druckteile_2026-12-07.md), German). The switch panel becomes a
    piece of perfboard with upright parts in a snap-in frame once the parts are bought and measured. Then
    assemble the rocket following the
    [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.

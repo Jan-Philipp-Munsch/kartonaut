@@ -24,7 +24,9 @@ TUBE_G_PER_MM = TUBE_M / TUBE_L   # 0,24 g/mm [Klima]
 TUBE_BOTTOM_Z = 20.0      # [Annahme] Unterkante des unteren Rohrs über der Düsenebene: der Motor ragt 20 mm heraus
 
 COUPLER_OD = 72.4         # [BUILD] Kuppler 207315000; der Klima-Shop nennt 72,6 mm, nachmessen
-COUPLER_ID = 70.2         # [Klima]
+COUPLER_ID = 70.0         # [Jan 07.12.2026] vorläufig (Klima nennt 70,2, nie gemessen); entschieden wird mit den Kuppler-
+                          # Proberingen K69.8/K70.0/K70.2 (cad/proberinge.py): passenden Ring hier eintragen, dann
+                          # `MS_CONFIG=erstflug python cad/modular.py` (Schraubring = Maß − 0,4, untere Scheibe = Maß − 0,6)
 COUPLER_L = 150.0         # [Klima]
 COUPLER_M = 34.0          # [Klima]
 

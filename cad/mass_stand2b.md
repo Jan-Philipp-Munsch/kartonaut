@@ -22,7 +22,7 @@ Schub-Gewichts-Verhältnis mit 12 N mittlerem Schub des TSP E12: **1.73** (Spitz
 | Treibstoff | 28 g | 4 % |
 | Kardan, Servos, Adapter | 88 g | 12 % |
 | Rohre und Kuppler | 136 g | 19 % |
-| neue Druckteile | 74 g | 11 % |
+| neue Druckteile | 74 g | 10 % |
 | Flugcomputer, Akkus, Antennen, Schalterbrett | 115 g | 16 % |
 | CO₂-Ausstoß | 44 g | 6 % |
 | Fallschirm | 50 g | 7 % |
@@ -63,16 +63,16 @@ Jeder Hebel einzeln gegen die Ausgangslage, dann drei Pakete. Masse, Schwerpunkt
 | Hebel | Start | Δ | Schwerpunkt | Hebelarm | Ixx | Schub/Gewicht | Bewertung |
 |---|---|---|---|---|---|---|---|
 | Stand 2d (Druckteile Leichtbau, GPS NEO-6M), Ausgangslage | 705 g | +0 g | 260 mm | 218 mm | 0.0211 | 1.73 |  |
-| 2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme] | 696 g | -9 g | 260 mm | 219 mm | 0.0211 | 1.76 | reicht für 2 Servos und das CO₂-Servo über Stunden; 35C × 0,3 Ah = 10 A Spitze |
+| 2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme] | 696 g | -9 g | 260 mm | 219 mm | 0.0210 | 1.76 | reicht für 2 Servos und das CO₂-Servo über Stunden; 35C × 0,3 Ah = 10 A Spitze |
 | Motoradapter 29→24 als drei Ringe statt Vollrohr (7 statt 15 g) [Annahme] | 697 g | -8 g | 262 mm | 221 mm | 0.0207 | 1.75 | neu drucken; der Motor sitzt weiter im gebauten Motorrohr |
 | Mikroservo 4,5 g statt SG90 (9 g) für die CO₂-Auslösung [Annahme] | 701 g | -4 g | 259 mm | 218 mm | 0.0211 | 1.75 | Stellkraft für den Anstecher prüfen |
-| Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm | 694 g | -12 g | 252 mm | 211 mm | 0.0190 | 1.76 | Schnurraum 97 statt 194 cm³; 1 m Kevlar und 1,8 m Gummischnur brauchen ca. 30 cm³ |
-| Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme] | 686 g | -20 g | 252 mm | 211 mm | 0.0193 | 1.78 | Sinkrate 3,4 → 4,3 m/s (Cd 0,75), Aufprallenergie +60 %; muss gekauft werden |
+| Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm | 693 g | -12 g | 252 mm | 211 mm | 0.0190 | 1.76 | Schnurraum 97 statt 194 cm³; 1 m Kevlar und 1,8 m Gummischnur brauchen ca. 30 cm³ |
+| Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme] | 685 g | -20 g | 252 mm | 211 mm | 0.0193 | 1.79 | Sinkrate 3,4 → 4,3 m/s (Cd 0,75), Aufprallenergie +60 %; muss gekauft werden |
 | Federausstoß mit Servoriegel statt CO₂ (Feder 5 g + Riegel 3 g + Mikroservo 4,5 g statt 44 g) [Konzept] | 674 g | -31 g | 256 mm | 215 mm | 0.0209 | 1.82 | Konzeptänderung (Jan 22.10.: CO₂); Feder muss Spitze und Schirm 100 mm weit schieben, am Tisch beliebig testbar |
 | Spitze gedruckt, dünnwandig (45 statt 83 g) [Annahme] | 667 g | -38 g | 242 mm | 200 mm | 0.0169 | 1.83 | nimmt Masse ganz oben weg: Schwerpunkt und Hebelarm sinken deutlich |
 | **P1** ohne Konzeptänderung: Akku, Adapter, Mikroservo, kurzer Spitzen-Kuppler | 672 g | -33 g | 255 mm | 213 mm | 0.0186 | 1.82 | akku300+adapter+mikroservo+kuppler50 |
 | **P2** P1 + Federausstoß + 100-cm-Schirm | 631 g | -74 g | 246 mm | 204 mm | 0.0171 | 1.94 | akku300+adapter+kuppler50+feder+schirm100 |
-| **P3** P2 + gedruckte Spitze | 593 g | -112 g | 227 mm | 186 mm | 0.0137 | 2.06 | akku300+adapter+kuppler50+feder+schirm100+spitze_druck |
+| **P3** P2 + gedruckte Spitze | 593 g | -112 g | 227 mm | 186 mm | 0.0136 | 2.06 | akku300+adapter+kuppler50+feder+schirm100+spitze_druck |
 
 Was nicht in der Tabelle steht, weil es fest oder schon minimal ist: Motor 64 g, Platine mit Teensy 45 g (Schätzung), Rohre A/B 72 g (gebaut), Kardan mit Servos 73 g (gebaut, wiegen), GPS 6 g und LoRa 5 g (für die Suche in abgelegenem Gelände nötig), 1S 14 g.
 
@@ -92,7 +92,7 @@ Was nicht in der Tabelle steht, weil es fest oder schon minimal ist: Motor 64 g,
 | Hebel + Drahtbügel (Innenrahmen) | 1.5 g | 70 mm | [Annahme] 1,5 g je Servo, Hebel nach oben (Jans Fotos) |
 | Rohr A 125 (Kardan) | 30.0 g | 62 mm | [Klima] 0,24 g/mm, Länge [Jan] |
 | Kuppler J1 75 mm (in B verklebt) | 17.0 g | 125 mm | [Klima] halber Kuppler 17 g |
-| Schraubring J1 (gedruckt) | 5.5 g | 110 mm | masses.json, 75 % Volumen PETG |
+| Schraubring J1 (gedruckt) | 5.2 g | 110 mm | masses.json, 75 % Volumen PETG |
 | Rohr B 176 (Avionik) | 42.2 g | 213 mm | [Klima] 0,24 g/mm, Länge [Jan] |
 | Untere Scheibe (gedruckt) | 7.3 g | 156 mm | masses.json |
 | Schlitten: Band, Spantplatte, beide Zapfen | 36.5 g | 302 mm | [CAD] 62 % der 59 g (Volumenanteil Stand 2d, Slicer-Modell) |

@@ -10,7 +10,7 @@ in einer Ebene senkrecht zu seiner Kippachse, und die beiden Achsen sind voneina
 | Datei | Inhalt |
 |---|---|
 | `cad/export/kardan_v2/Kardan_v2_Probe_Halter_A.stl` | Probestück: Halter für Servo A mit einem Stück Außenrahmen (3,8 g) |
-| `cad/export/kardan_v2/Kardan_v2_Probe_Tasche_B.stl` | Probestück: Tasche für Servo B mit einem Stück Innenrahmen (3,3 g) |
+| `cad/export/kardan_v2/Kardan_v2_Probe_Tasche_B.stl` | Probestück: Tasche für Servo B mit einem Stück Innenrahmen (3,7 g) |
 | `cad/export/kardan_v2/Kardan_v2_Aussenrahmen.stl` | Außenrahmen mit Halter für Servo A |
 | `cad/export/kardan_v2/Kardan_v2_Innenrahmen.stl` | Innenrahmen mit Tasche für Servo B und Lasche für Draht A |
 | `cad/export/kardan_v2/Kardan_v2_Motorrohr_E12_E20.stl` | Motorrohr für TSP E12 / E20 (Ø 24) mit Lasche für Draht B |
@@ -37,8 +37,8 @@ python cad/tools/kardan_v2_montage_skizze.py     # Skizze der Einbaudrehungen
 | Teil | bereit? | vorher |
 |---|---|---|
 | Motorrohr | ja | Motor ist gemessen (24 mm, Jan); Bohrung 24,5 mit Quetschrippen auf 23,9 |
-| Innenrahmen | erst nach dem Probestück B | Servo messen, Probestück Tasche B drucken und anprobieren |
-| Außenrahmen | erst nach dem Probestück A | Probestück Halter A drucken und anprobieren |
+| Innenrahmen | ja, oder erst das Probestück B | geschätzte Servomaße (Welle, Laschendicke) zeigt das Probestück oder der Druck selbst |
+| Außenrahmen | ja, oder erst das Probestück A | wie beim Innenrahmen |
 | Rohr A | nach der Entscheidung (a) oder (b) | Außendurchmesser messen, Schablone drucken |
 | Kaufteile | fast alles da | Stahldraht Ø 2, Schrauben (Abschnitt 3) |
 
@@ -103,15 +103,19 @@ PETG, Düse 0,4, Schicht 0,2 mm, 4 Wände, 5 Böden und Decken, 40 % Gyroid. Kei
 45°-Fasen oder steilere Kanten, gebrückt wird nur über die Servofenster (8,4 mm) und die Anschlagschlitze. In der
 Vorschau des Slicers trotzdem den Boden der Tasche B und die Brücken über den Fenstern ansehen.
 
+Der ganze Kardan sind zusammen 28 g PETG. Statt erst die Probestücke zu drucken, kann man auch gleich alle drei Teile
+drucken und am echten Teil sehen, was nicht passt; die Probestücke lohnen sich, wenn nur Halter oder Tasche geändert
+werden müssen.
+
 | Reihenfolge | Teil | Lage auf dem Bett | Hinweis |
 |---|---|---|---|
 | 1 | Probestück Halter A | wie in der STL (Kragen unten) | Servo von hinten durchs Fenster schieben, Laschen anschrauben: sitzt es, ohne zu wackeln? |
 | 2 | Probestück Tasche B | wie in der STL (Unterseite unten) | Servo von vorn einschieben, Laschen anschrauben |
 | 3 | Motorrohr | stehend, Düsenende unten | mit Brim, das Rohr ist hoch und schlank |
-| 4 | Innenrahmen | Unterseite aufs Bett | erst wenn Probestück B passt |
-| 5 | Außenrahmen | Kragen aufs Bett | erst wenn Probestück A passt |
+| 4 | Innenrahmen | Unterseite aufs Bett | Servo B wie beim Probestück anprobieren |
+| 5 | Außenrahmen | Kragen aufs Bett | Servo A wie beim Probestück anprobieren |
 
-Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 7,1 g,
+Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 7,5 g,
 Motorrohr 9,2 g, voll gedruckt gerechnet).
 
 ## 6. Nacharbeit

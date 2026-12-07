@@ -379,8 +379,12 @@ def pocket_b(sv=SV_B):
     parts = [box_from(15.0, X1, yr, y1, IR_Z[0], zb - 0.2),                                   # Block (wird gefast)
              box_from(15.0, X1p, y0, y1, IR_Z[0], zt + 4.0).cut(box_from(xi, xo, y0 - 1, y1 + 1, zb - 0.2, zt + 0.2)),
              prism_yz([(y1, zt + 0.2), (y0, zt + 0.2), (y0 - 2.3, zt + 2.5), (y0 - 2.3, zt + 4.0), (y1, zt + 4.0)], 15.0, xo),
-             box_from(15.0, xi, yr, y1, zb - 0.2, 26.0),                                     # Innenwand
-             box_from(xo, X1p, -6.0, y1, zb - 0.2, 24.0)]                                     # Außenwand
+             # Innenwand bis an die obere Leiste: hält die obere Laschenschraube (der Kegel der Magazin-Hülle lässt
+             # hinten, bei y -8…-11, auch oben noch 1–3 mm stehen; vorn neben dem Fenster fast nichts)
+             box_from(15.0, xi, yr, y1, zb - 0.2, zt + 4.0),
+             # Außenwand bis oben, nach oben schmaler (am Anschlag frei von Rohr A), unten 45° unter dem Überstand
+             prism_yz([(y1, zb - 0.2), (-6.0, zb - 0.2), (-6.0, 24.0), (-4.2, zt + 4.0), (y1, zt + 4.0)], xo, X1p),
+             prism_xz([(X1, zb - 0.2 - (X1p - X1)), (X1p, zb - 0.2), (X1, zb - 0.2)], -6.0, y1)]
     c = parts[0]
     for q in parts[1:]:
         c = c.union(q)
@@ -870,6 +874,32 @@ def strength():
     rows.append(("Laschenschrauben M2", f"Querkraft {F / 2:.0f} N je Schraube, Zug {pull:.0f} N; Gewinde in 3 mm PETG "
                  f"{pull / thread:.1f} MPa Scherung (gedruckt ~15). Wand zwischen Loch und Fenster "
                  f"{TAB['hole_off'] - TAB['hole'] / 2 - 0.2:.1f} mm, vom Gehäuse hinterlegt"))
+    # Tasche B oben: die obere Laschenschraube zieht/drückt mit `pull` quer (y) auf die obere Leiste; die Wände tragen das
+    # als Biegung quer zu den Druckschichten. Querschnitt der Tasche auf halber Höhe zwischen z 26 und der Schraube,
+    # numerisch über ein Raster (Platte mit Fenster, Innen- und Außenwand, beschnitten auf den Kegel der Magazin-Hülle)
+    sv = SV_B
+    N, S, T, zt, zb = sv["N"], sv["Ss"], SERVO["T"], sv["z_top"], sv["z_bot"]
+    y1, xi, xo, X1p = S + TAB_S[0], N - T / 2 - 0.2, N + T / 2 + 0.2, N + T / 2 + 2.6
+    y0, yr = y1 - PLATE_T, S - GAP - SERVO["H"] - 0.25
+    zs = 30.0
+    rc = 16.6 + zs * math.tan(math.radians(9.0))
+    yb = -6.0 + (zs - 24.0) / (zt + 4.0 - 24.0) * 1.8
+    pts, h = [], 0.05
+    for i in range(int((X1p - 15.0) / h)):
+        x = 15.0 + (i + 0.5) * h
+        for j in range(int((y1 - yr) / h)):
+            y = yr + (j + 0.5) * h
+            if math.hypot(x, y) < rc:
+                continue
+            if (x <= xi) or (x >= xo and y >= yb) or (y >= y0 and not xi < x < xo):
+                pts.append(y)
+    A = len(pts) * h * h
+    yc = sum(pts) / len(pts)
+    I = sum((y - yc) ** 2 for y in pts) * h * h
+    Wb = I / max(y1 - yc, yc - yr)
+    lever = zt + TAB["hole_off"] - 26.0
+    rows.append(("Tasche B oben (z 30), Biegung quer", f"{A:.0f} mm², W {Wb:.0f} mm³; {pull:.0f} N × {lever:.1f} mm → "
+                 f"{pull * lever / Wb:.1f} MPa quer zu den Schichten (~15–20)"))
     lig = 2.5 - LUG_HOLE / 2
     rows.append(("Laschen am Draht, Steg über dem Loch", f"{lig:.1f} mm; Ausscheren {F / (2 * lig * LUG_T):.1f} MPa "
                  f"(zwischen den Schichten ~15–20)"))

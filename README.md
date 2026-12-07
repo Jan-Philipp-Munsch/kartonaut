@@ -230,6 +230,9 @@ Details and changelog in [PROJECT.md](PROJECT.md), build log in [docs/BUILD.md](
 <td align="center"><img src="docs/img/cad/kardan_v2_montage.png" width="95%" alt="Gimbal v2 assembly"><br><sub>Gimbal v2: insert motor tube and inner ring rotated, then turn back</sub></td>
 </tr>
 <tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_drucklage.png" width="80%" alt="Gimbal v2 print orientation"><br><sub>Gimbal v2: how the three parts go on the print bed (the STLs already lie this way), PETG, no supports</sub></td>
+</tr>
+<tr>
 <td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Stops of the built gimbal and the K-9 Gen 2"><br><sub>Where the gimbals hit their stops: top the built one (±5.25° / ±8.25°), bottom the K-9 Gen 2 for comparison (±6.25° / ±4.0°); red marks first contact</sub></td>
 </tr>
 </table>

@@ -88,6 +88,9 @@ elif view in ("kardan_probe_a", "kardan_probe_b", "kardan_probe_back"):
     # Probestücke der Servohalter mit Servo und Schrauben (höher als breit: Maßstab nach der größten Ausdehnung)
     d = {"kardan_probe_a": (-0.9, 0.8, 0.45), "kardan_probe_b": (0.8, 1.0, 0.4), "kardan_probe_back": (0.35, -1.0, 0.55)}[view]
     aim(d, ctr, max(ext.x, ext.y, ext.z) * 1.35, 1000, 1100)
+elif view == "kardan_print":
+    # Drucklage: Teil auf dem Druckbett, schräg von vorn oben
+    aim((0.75, -1.0, 0.8), ctr, max(ext.x, ext.y, ext.z) * 1.3, 1000, 1000)
 elif view == "kardan_back":
     # Kardan v2 von -x/+y: Servohalter mit den Laschenschrauben
     aim((-0.9, 0.8, 0.45), ctr, max(ext.x, ext.y) * 1.3, 1200, 1000)

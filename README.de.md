@@ -234,6 +234,9 @@ Details und Änderungsprotokoll in [PROJECT.md](PROJECT.md), Baulog in [docs/BUI
 <td align="center"><img src="docs/img/cad/kardan_v2_montage.png" width="95%" alt="Einbau Kardan v2"><br><sub>Kardan v2: Motorrohr und Innenrahmen verdreht einsetzen, dann zurückdrehen</sub></td>
 </tr>
 <tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_drucklage.png" width="80%" alt="Drucklage Kardan v2"><br><sub>Kardan v2: so liegen die drei Teile auf dem Druckbett (die STLs liegen schon so), PETG, ohne Stützen</sub></td>
+</tr>
+<tr>
 <td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Anschläge des gebauten Kardans und des K-9 Gen 2"><br><sub>Wo die Kardane anschlagen: oben der gebaute (±5,25° / ±8,25°), unten K-9 Gen 2 zum Vergleich (±6,25° / ±4,0°); rot die erste Berührung</sub></td>
 </tr>
 </table>

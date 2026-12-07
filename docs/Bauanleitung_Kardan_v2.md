@@ -108,6 +108,13 @@ Der ganze Kardan sind zusammen 28 g PETG. Statt erst die Probestücke zu drucken
 drucken und am echten Teil sehen, was nicht passt; die Probestücke lohnen sich, wenn nur Halter oder Tasche geändert
 werden müssen.
 
+![Drucklage der drei Teile](img/cad/kardan_v2_drucklage.png)
+
+*So kommen die drei Teile aufs Bett. Die STLs liegen schon so, im Slicer also nichts drehen.*
+
+Alle Schraubenlöcher sind schon im Modell (M3 als Kernloch Ø 2,5, M2 als Ø 1,6), im PETG wird nichts gebohrt.
+Gebohrt werden nur die drei Löcher in Rohr A, nach der Bohrschablone (Abschnitt 7).
+
 | Reihenfolge | Teil | Lage auf dem Bett | Hinweis |
 |---|---|---|---|
 | 1 | Probestück Halter A | wie in der STL (Kragen unten) | Servo von hinten durchs Fenster schieben, Laschen anschrauben: sitzt es, ohne zu wackeln? |

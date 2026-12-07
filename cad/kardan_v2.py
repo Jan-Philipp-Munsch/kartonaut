@@ -374,12 +374,13 @@ def pocket_b(sv=SV_B):
     y0 = y1 - PLATE_T
     yr = S - GAP - SERVO["H"] - 0.25     # hinter der Rückseite des Gehäuses
     xi, xo, X1 = N - T / 2 - 0.2, N + T / 2 + 0.2, N + T / 2 + 1.5
+    X1p = N + T / 2 + 2.6                # Platte und Außenwand: Steg außen 2,4 (oben bleibt beim Schwenken Platz zur Rohrwand)
     YW = (-7.4, -5.8)                    # Wand vom Bett: neben dem Lagerbock (|y| <= 3,75), 1,6 dick
     parts = [box_from(15.0, X1, yr, y1, IR_Z[0], zb - 0.2),                                   # Block (wird gefast)
-             box_from(15.0, X1, y0, y1, IR_Z[0], zt + 4.0).cut(box_from(xi, xo, y0 - 1, y1 + 1, zb - 0.2, zt + 0.2)),
+             box_from(15.0, X1p, y0, y1, IR_Z[0], zt + 4.0).cut(box_from(xi, xo, y0 - 1, y1 + 1, zb - 0.2, zt + 0.2)),
              prism_yz([(y1, zt + 0.2), (y0, zt + 0.2), (y0 - 2.3, zt + 2.5), (y0 - 2.3, zt + 4.0), (y1, zt + 4.0)], 15.0, xo),
              box_from(15.0, xi, yr, y1, zb - 0.2, 26.0),                                     # Innenwand
-             box_from(xo, X1, -6.0, y1, zb - 0.2, 24.0)]                                      # Außenwand
+             box_from(xo, X1p, -6.0, y1, zb - 0.2, 24.0)]                                     # Außenwand
     c = parts[0]
     for q in parts[1:]:
         c = c.union(q)

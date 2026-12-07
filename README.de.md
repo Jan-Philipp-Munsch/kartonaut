@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 06.12.2026*
+*English version: [README.md](README.md) · Stand: 07.12.2026*
 
 <table>
 <tr>
@@ -156,7 +156,7 @@ neueren Chips:
   ([Bild](docs/img/cad/kardan_v2_gestaenge_z.png)). Übersetzung 4,0 an beiden Achsen, Anschläge bei ±10,5°,
   das Firmware-Fenster ±9° bleibt überall mindestens 1,05 mm frei. Die Servos sind mit je zwei M2 durch ihre Laschen
   verschraubt, parallel zur Welle wie in der FrSky-Zeichnung des W5652
-  ([Bild](docs/img/cad/kardan_v2_servohalter.png)). Gedruckt 27,4 g, mit Servos und Kaufteilen 56 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
+  ([Bild](docs/img/cad/kardan_v2_servohalter.png)). Gedruckt 27,6 g, mit Servos und Kaufteilen 56 g. Am Modell geprüft, auch der Einbauweg ([Prüfbild](docs/img/cad/kardan_v2_pruefung.png)); kein
   Schraubenkopf liegt in den Rampenführungen. Dazu eine [Bau- und Druckanleitung](docs/Bauanleitung_Kardan_v2.md)
   mit Messskizze, zwei Probestücken für die Servos und
   [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A. Noch nicht gedruckt.

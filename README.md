@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 6 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 7 Dec 2026*
 
 <table>
 <tr>
@@ -151,7 +151,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   and the axes are independent ([picture](docs/img/cad/kardan_v2_gestaenge_z.png)). Ratio 4.0 on both axes,
   stops at ±10.5°; the ±9° firmware window keeps at least 1.05 mm clearance everywhere. Each servo is screwed down
   with two M2 through its mounting tabs, parallel to the shaft as in FrSky's W5652 drawing
-  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 27.4 g printed, 56 g with servos and hardware. Checked in the model, including the assembly path
+  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 27.6 g printed, 56 g with servos and hardware. Checked in the model, including the assembly path
   ([check plot](docs/img/cad/kardan_v2_pruefung.png)); no screw head sits in the launch rail guides. Comes with a
   [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
   pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A. Not

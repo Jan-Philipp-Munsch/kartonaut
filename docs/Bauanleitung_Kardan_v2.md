@@ -10,7 +10,7 @@ in einer Ebene senkrecht zu seiner Kippachse, und die beiden Achsen sind voneina
 | Datei | Inhalt |
 |---|---|
 | `cad/export/kardan_v2/Kardan_v2_Probe_Halter_A.stl` | Probestück: Halter für Servo A mit einem Stück Außenrahmen (3,8 g) |
-| `cad/export/kardan_v2/Kardan_v2_Probe_Tasche_B.stl` | Probestück: Tasche für Servo B mit einem Stück Innenrahmen (3,1 g) |
+| `cad/export/kardan_v2/Kardan_v2_Probe_Tasche_B.stl` | Probestück: Tasche für Servo B mit einem Stück Innenrahmen (3,3 g) |
 | `cad/export/kardan_v2/Kardan_v2_Aussenrahmen.stl` | Außenrahmen mit Halter für Servo A |
 | `cad/export/kardan_v2/Kardan_v2_Innenrahmen.stl` | Innenrahmen mit Tasche für Servo B und Lasche für Draht A |
 | `cad/export/kardan_v2/Kardan_v2_Motorrohr_E12_E20.stl` | Motorrohr für TSP E12 / E20 (Ø 24) mit Lasche für Draht B |
@@ -111,7 +111,7 @@ Vorschau des Slicers trotzdem den Boden der Tasche B und die Brücken über den 
 | 4 | Innenrahmen | Unterseite aufs Bett | erst wenn Probestück B passt |
 | 5 | Außenrahmen | Kragen aufs Bett | erst wenn Probestück A passt |
 
-Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 6,9 g,
+Nach dem Druck wiegen und ins Massenmodell eintragen (Modell: Außenrahmen 11,3 g, Innenrahmen 7,1 g,
 Motorrohr 9,2 g, voll gedruckt gerechnet).
 
 ## 6. Nacharbeit

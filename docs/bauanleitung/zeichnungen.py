@@ -548,12 +548,15 @@ def template(pdf, nr, title, C, feats, h_range, ref, note, gh):
             ax.add_patch(Circle((x, y), d / 2, fill=False, ec=col, lw=0.5))
             ax.plot([x - 6, x + 6], [y, y], lw=0.3, c=col); ax.plot([x, x], [y - 6, y + 6], lw=0.3, c=col)
             ax.add_patch(Circle((x, y), 0.35, fc="#000"))
-            ax.text(x + 2.5, y + 2.5, f"{txt}\nØ {fmt(d)}" + (" (vorhanden: Lage prüfen)" if kind == "old" else ""), fontsize=5.0, color=col)
+            if kind == "old":     # links unten, damit neue Löcher daneben lesbar bleiben
+                ax.text(x - 2.5, y - 2.5, f"{txt}\nØ {fmt(d)} (vorhanden: Lage prüfen)", fontsize=5.0, color=col, ha="right", va="top")
+            else:
+                ax.text(x + 2.5, y + 2.5, f"{txt}\nØ {fmt(d)}", fontsize=5.0, color=col)
         elif kind in ("win", "oldwin"):
             lo, hi = max(a, h0), min(b, h1)
             if hi > lo:
                 ax.add_patch(Rectangle(P_(s - d / 2, lo), d, hi - lo, fill=True, fc="#fbe3cf", ec="#e67e22", lw=0.7, hatch="////"))
-                ax.text(*P_(s, (lo + hi) / 2), f"{txt}\nausschneiden\n{fmt(d)} × {fmt(b - a)}", ha="center", va="center", fontsize=5.0,
+                ax.text(*P_(s, (lo + hi) / 2), f"{txt}\n{'ausschneiden' if kind == 'win' else 'vorhanden'}\n{fmt(d)} × {fmt(b - a)}", ha="center", va="center", fontsize=5.0,
                         color="#8a4a12", bbox=dict(fc="white", ec="none", pad=0.4))
     for h in range(int(math.ceil(h0 / 10) * 10), int(h1) + 1, 10):
         x, y = P_(0, h)

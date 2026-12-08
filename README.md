@@ -12,7 +12,7 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 6 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 7 Dec 2026*
 
 <table>
 <tr>
@@ -71,7 +71,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   **±5.25° and ±8.25°** symmetrically (collision check of the print files, no worse than the K-9 Gen 2),
   and its pivot sits 41.5 mm above the nozzle instead of the 69.5 mm assumed so far. The lever arm to the
   centre of gravity is therefore **218 mm, not 190 mm** ([note](docs/Kardan_Anschlaege_2026-12-04.md), German).
-  The gimbal stays.
+  Since then a stalled servo softened the PLA mount; gimbal v2 is designed (below, in review).
 - **Mainboard rev B1** designed as code (Python → KiCad, four layers, DRC clean), reviewed, ordered
   from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Soldered except for the XT30: as of 30 Nov, 41 of
   the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
@@ -145,6 +145,19 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **In review**
 
+- [PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24): **gimbal v2 for the reprint** (6 Dec), after a stalled servo softened the PLA mount
+  ([note](docs/Kardan_v2_2026-12-06.md), German). PETG, M3 screws as axles, pivot 80 mm above the nozzle, ready
+  for the later two-motor magazine; tube A ends 8 mm below it. Linkage as on the old gimbal: **straight 2 mm steel
+  wire with Z-bends**, no ball links. For that it is a gimbal within a gimbal: servo A sits in the outer frame and
+  tilts the inner ring, servo B sits on the inner ring and tilts the motor tube. Each linkage stays in its plane
+  and the axes are independent ([picture](docs/img/cad/kardan_v2_gestaenge_z.png)). Ratio 4.0 on both axes,
+  stops at ±10.5°; the ±9° firmware window keeps at least 1.05 mm clearance everywhere. Each servo is screwed down
+  with two M2 through its mounting tabs, parallel to the shaft as in FrSky's W5652 drawing
+  ([picture](docs/img/cad/kardan_v2_servohalter.png)). 27.8 g printed, 55 g with servos and hardware. Checked in the model, including the assembly path
+  ([check plot](docs/img/cad/kardan_v2_pruefung.png)); no screw head sits in the launch rail guides. Comes with a
+  [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
+  pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A; the whole
+  assembly for a 3D viewer as [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP next to it. **Printed** (Jan, 7 Dec), not yet assembled.
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
   pyro 1, triggered by an authenticated radio command from a laptop.
 - [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **test plan** with every open test on the
@@ -174,13 +187,13 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    items in finding 29.
 4. Ground tests: next check the magnetometer (reads 0.75 instead of 0.48 gauss at the desk), pyro with a
    bulb, servo 3 with the CO₂ mechanism, GPS, LoRa with a second station; then CO₂ ejection, radio range,
-   TVC test rig with a propeller motor. **E02 is on hold until the gimbal has been replaced** (then run 2 with
-   the 64 g motor dummy, runs 3/4 with full and low battery, run 5 at 100 and 250 Hz, then the servo ratio in
-   `Config.h` and `ServoParams`). The equipment each test needs (2S batteries, bulbs, cable sets …) and
+   TVC test rig with a propeller motor. The equipment each test needs (2S batteries, bulbs, cable sets …) and
    the order by effort are in the [test plan](docs/experiments/Versuchsplan_2026-12-06.md) (German).
-   On the gimbal, measure the height of the pivot pins above the lower edge of tube A (expected 41–42 mm)
-   and check the stops by hand (model: ±5.25° / ±8.25°); if more angle is needed, trim the one tight spot
-   on the outer frame.
+   **E02 is on hold until the gimbal has been replaced:** assemble gimbal v2 first (printed 7 Dec), following the
+   [guide](docs/Bauanleitung_Kardan_v2.md) (German): weigh the parts, fit the servos, get steel wire and screws;
+   decide whether tube A gets shorter (new tube) or the gimbal sits lower (old tube; moment arm 218 or about
+   245 mm), then re-trim the window with the current guard. Then E02 run 2 with the 64 g motor dummy, runs 3/4
+   with full and low battery, run 5 at 100 and 250 Hz, then the servo ratio in `Config.h` and `ServoParams`.
 5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery**, in at most 3 m/s wind according
    to the simulation.
 6. After that the landing, probably first as a hop on one motor (3 m high, no parachute): characterise
@@ -212,6 +225,21 @@ Details and changelog in [PROJECT.md](PROJECT.md), build log in [docs/BUILD.md](
 <tr>
 <td align="center" colspan="2"><img src="docs/img/sim/compare_gains_preload.png" width="95%" alt="Controller comparison in the simulation"><br><sub>Simulation: old gains (gimbal saturated) against tuned gains</sub></td>
 <td align="center"><img src="docs/img/bauanleitung/Z1_uebersicht.png" width="95%" alt="Overview drawing"><br><sub>Overview drawing from the build manual</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/img/cad/kardan_v2_iso.png" height="300" alt="Gimbal v2"><br><sub>Gimbal v2 (draft): servo A in the outer frame, servo B on the inner ring</sub></td>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_pruefung.png" width="90%" alt="Gimbal v2 check"><br><sub>Gimbal v2: smallest gap per pose, stops at ±10.5°</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_gestaenge_z.png" width="95%" alt="Gimbal v2 linkage"><br><sub>Gimbal v2: straight steel wires with Z-bends, as on the old gimbal</sub></td>
+<td align="center"><img src="docs/img/cad/kardan_v2_servohalter.png" width="95%" alt="Gimbal v2 servo mounts"><br><sub>Gimbal v2: each servo held by two M2 screws (yellow)</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/img/cad/kardan_v2_messen.png" width="95%" alt="Gimbal v2 measuring sketch"><br><sub>Gimbal v2: measure before printing (servo, motor, tube A)</sub></td>
+<td align="center"><img src="docs/img/cad/kardan_v2_montage.png" width="95%" alt="Gimbal v2 assembly"><br><sub>Gimbal v2: insert motor tube and inner ring rotated, then turn back</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="3"><img src="docs/img/cad/kardan_v2_drucklage.png" width="80%" alt="Gimbal v2 print orientation"><br><sub>Gimbal v2: how the three parts go on the print bed (the STLs already lie this way), PETG, no supports</sub></td>
 </tr>
 <tr>
 <td align="center" colspan="3"><img src="docs/img/cad/kardan_anschlaege.png" width="100%" alt="Stops of the built gimbal and the K-9 Gen 2"><br><sub>Where the gimbals hit their stops: top the built one (±5.25° / ±8.25°), bottom the K-9 Gen 2 for comparison (±6.25° / ±4.0°); red marks first contact</sub></td>

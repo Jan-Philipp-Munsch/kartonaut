@@ -12,21 +12,30 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 07.12.2026*
+*English version: [README.md](README.md) · Stand: 08.12.2026*
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg" alt="Mainboard rev B1 am 30.11.2026, fertig gelötet bis auf den XT30; grün markiert, was seit dem 21.11. dazugekommen ist, rot, was fehlt"></td>
+<td width="50%"><img src="docs/img/foto/2026-12-08_mainboard_revB1_bestueckt.jpg" alt="Mainboard rev B1 am 08.12.2026, voll bestückt mit Teensy 4.1, microSD-Karte und LoRa-Modul"></td>
 <td width="50%"><img src="hardware/mainboard/kicad/img/render_iso.png" alt="Mainboard rev B1, KiCad-Rendering mit Teensy und Modulen"><br><br>
-<b>Der Flugcomputer rev B1 ist gelötet.</b> Links: die Platine am 30.11.2026. JLCPCB hat 106 Teile
-maschinell bestückt, von den 42 Handlötteilen sind 41 drauf; grün ist, was seit dem 21.11. dazugekommen ist
-(5-V-Wandler-Teile, Logik, Teensy-Sockel, 2S-Pfad, LEDs, Lader, Leistungsmessung, GPS-Buchse). Es fehlt
-nur der XT30-Stecker für den 2S-Akku (rot). Jetzt folgt die
-<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">Inbetriebnahme</a>. Oben: dieselbe Platine als Rendering aus dem KiCad-Projekt, das
-vollständig aus einer Python-Beschreibung der Schaltung erzeugt wird. Danach kommt der Tischtest mit der
-<a href="#werkbank-die-platine-am-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-30_mainboard_revB1_loetstand.jpg">Foto ohne Markierungen</a></td>
+<b>Der Flugcomputer rev B1 ist bestückt und läuft.</b> Links: die Platine am 08.12.2026 mit gestecktem
+Teensy 4.1 und microSD-Karte, im Funktionstest geprüft. JLCPCB hat 106 Teile maschinell bestückt, die
+übrigen sind von Hand gelötet; nur der XT30-Stecker für den 2S-Akku (unten rechts neben „2S“) ist noch
+nicht drauf. Oben: dieselbe Platine als Rendering aus dem KiCad-Projekt, das vollständig aus einer
+Python-Beschreibung der Schaltung erzeugt wird. Gemessen und kalibriert wird mit der
+<a href="#werkbank-die-platine-am-pc">Werkbank</a>; der Weg dahin steht in der
+<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">Inbetriebnahme-Anleitung</a>.</td>
 </tr>
 </table>
+
+<img src="docs/img/foto/mainboard_revB1_vorher_nachher.jpg" width="100%" alt="Dieselbe Platine in drei Stufen: geliefert mit den Maschinenteilen, am 30.11. von Hand gelötet, am 08.12. mit Teensy bestückt">
+
+*So ist die Platine entstanden. Links, wie sie von JLCPCB kam (Foto einer Schwesterplatine aus derselben
+Lieferung, Nr. 0004), in der Mitte am 30.11. nach dem Handlöten mit Flussmittelresten, rechts am 08.12.
+gewaschen, mit Teensy und SD-Karte. Mitte und rechts sind dieselbe Platine, Nr. 0002. Zwischenstände mit
+Bauteilabgleich: [21.11.](docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg),
+[30.11.](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
+[Servostecker](docs/img/foto/2026-12-04_mainboard_revB1_servostecker.jpg).*
 
 ## Vom Breakout-Aufbau zur Platine
 
@@ -76,9 +85,11 @@ neueren Chips:
   Schwerpunkt ist damit **218 statt 190 mm** ([Notiz](docs/Kardan_Anschlaege_2026-12-04.md)). Danach hat ein
   blockierender Servo die PLA-Halterung aufgeweicht; Kardan v2 ist entworfen (unten, wartet auf Review).
 - **Mainboard rev B1** als Code entworfen (Python → KiCad, vier Lagen, DRC fehlerfrei), begutachtet,
-  am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Bis auf den XT30 fertig gelötet: Stand 30.11. sind
-  41 von 42 Handlötteilen drauf ([Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
-  Liste in [docs/BUILD.md](docs/BUILD.md) §3a).
+  am 26.10. bei JLCPCB bestellt und **am 5.11.2026 geliefert**. Bis auf den XT30 fertig gelötet (Stand 30.11.:
+  41 von 42 Handlötteilen, [Foto](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg), Liste in
+  [docs/BUILD.md](docs/BUILD.md) §3a). **Am 08.12.2026 voll bestückt** mit Teensy 4.1 und microSD-Karte und
+  im Funktionstest geprüft (Jan; [Foto](docs/img/foto/2026-12-08_mainboard_revB1_bestueckt.jpg),
+  [vorher/nachher](docs/img/foto/mainboard_revB1_vorher_nachher.jpg)).
 - **6DOF-Simulation** in Python: Schubkurve, gemessene Servodynamik, Sensorrauschen, Monte Carlo; sie
   hat die Rakete von 981 g auf 705 g gebracht und Verstärkungen gefunden, bei denen der Kardan nicht am
   Anschlag hängt.
@@ -183,10 +194,9 @@ neueren Chips:
 
 **Als Nächstes**
 
-1. Platine in Betrieb nehmen, nach der
-   [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md): Flussmittel abwaschen, Schienen
-   ohne Spannung gegen GND messen, 1S mit Strombegrenzung ohne Teensy, dann Teensy mit `revb_test` und der
-   Werkbank; XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Yaw und
+1. Platine fertig in Betrieb nehmen, nach der
+   [Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md) (bestückt und im Funktionstest
+   geprüft seit 08.12.): XT30 (J1) einlöten und den 2S-Zweig, Servos, Pyro (Lämpchen) prüfen, danach kalibrieren. Yaw und
    Pitch sind am Kardan getrimmt (04.12., PR #22); das gemessene Fenster kommt mit den E02-Kennwerten in
    `Config.h`, dort stehen noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und

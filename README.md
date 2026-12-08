@@ -12,21 +12,30 @@ is a 75 mm cardboard tube, the motor sits in a servo-driven gimbal, and a home-d
 holds the rocket upright during the burn. Everything from the circuit board to the control gains is
 designed, simulated and documented in this repository.
 
-*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 4 Dec 2026*
+*Deutsche Fassung: [README.de.md](README.de.md) · detailed documents are in German · last updated: 8 Dec 2026*
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg" alt="Mainboard rev B1 on 30 Nov 2026, soldered except for the XT30; green marks what was added since 21 Nov, red what is missing"></td>
+<td width="50%"><img src="docs/img/foto/2026-12-08_mainboard_revB1_bestueckt.jpg" alt="Mainboard rev B1 on 8 Dec 2026, fully assembled with Teensy 4.1, microSD card and LoRa module"></td>
 <td width="50%"><img src="hardware/mainboard/kicad/img/render_iso.png" alt="Mainboard rev B1, KiCad render with Teensy and modules"><br><br>
-<b>Flight computer rev B1 is soldered.</b> Left: the board on 30 Nov 2026. JLCPCB placed 106 parts by
-machine; 41 of the 42 hand-soldered parts are on; green marks what was added since 21 Nov (5 V converter
-parts, logic, Teensy sockets, 2S path, LEDs, charger, power monitor, GPS socket). Only the XT30 connector
-for the 2S battery is missing (red). Next is
-<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">bring-up</a> (German). Above: the same board as rendered from the KiCad
-project, which is generated entirely from a Python description of the circuit. Then comes the bench test
-with the <a href="#werkbank-the-board-on-your-pc">Werkbank</a>. <a href="docs/img/foto/2026-11-30_mainboard_revB1_loetstand.jpg">Photo without markings</a></td>
+<b>Flight computer rev B1 is assembled and running.</b> Left: the board on 8 Dec 2026 with the Teensy 4.1
+and microSD card plugged in, checked in a function test. JLCPCB placed 106 parts by machine, the rest are
+hand-soldered; only the XT30 connector for the 2S battery (bottom right, next to "2S") is not on yet.
+Above: the same board as rendered from the KiCad project, which is generated entirely from a Python
+description of the circuit. Measuring and calibrating is done with the
+<a href="#werkbank-the-board-on-your-pc">Werkbank</a>; the steps to get there are in the
+<a href="hardware/mainboard/INBETRIEBNAHME_revB1.md">bring-up guide</a> (German).</td>
 </tr>
 </table>
+
+<img src="docs/img/foto/mainboard_revB1_before_after.jpg" width="100%" alt="The same board in three stages: delivered with the machine-placed parts, hand-soldered on 30 Nov, assembled with the Teensy on 8 Dec">
+
+*How the board came together. Left, as it arrived from JLCPCB (photo of a sister board from the same
+delivery, no. 0004); middle, on 30 Nov after hand soldering, with flux residue; right, on 8 Dec, washed,
+with Teensy and SD card. Middle and right are the same board, no. 0002. Intermediate states with parts
+overlay: [21 Nov](docs/img/foto/2026-11-21_mainboard_revB1_loetstand.jpg),
+[30 Nov](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
+[servo connectors](docs/img/foto/2026-12-04_mainboard_revB1_servostecker.jpg).*
 
 ## From breakout stack to circuit board
 
@@ -73,9 +82,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   centre of gravity is therefore **218 mm, not 190 mm** ([note](docs/Kardan_Anschlaege_2026-12-04.md), German).
   The gimbal stays.
 - **Mainboard rev B1** designed as code (Python → KiCad, four layers, DRC clean), reviewed, ordered
-  from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Soldered except for the XT30: as of 30 Nov, 41 of
-  the 42 hand-soldered parts are on ([photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg),
-  list in [docs/BUILD.md](docs/BUILD.md) §3a).
+  from JLCPCB on 26 Oct and **delivered on 5 Nov 2026**. Soldered except for the XT30 (as of 30 Nov:
+  41 of 42 hand-soldered parts, [photo](docs/img/foto/2026-11-30_mainboard_revB1_abgleich.jpg), list in
+  [docs/BUILD.md](docs/BUILD.md) §3a). **Fully assembled on 8 Dec 2026** with the Teensy 4.1 and microSD card,
+  and checked in a function test (Jan; [photo](docs/img/foto/2026-12-08_mainboard_revB1_bestueckt.jpg),
+  [before/after](docs/img/foto/mainboard_revB1_before_after.jpg)).
 - **6DOF simulation** in Python: thrust curve, identified servo dynamics, sensor noise, Monte Carlo;
   it cut the rocket from 981 g to 705 g and found gains that keep the gimbal off its stop.
 - **Flight firmware** (state machine, attitude, Kalman altitude, pyro, telemetry, watchdog) at 250 Hz
@@ -148,10 +159,9 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
 
 **Next**
 
-1. Bring up the board, following the
-   [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German): wash off the flux, check the rails
-   against GND without power, apply 1S with current limit and no Teensy, then the Teensy with `revb_test`
-   and the Werkbank; solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
+1. Finish bringing up the board, following the
+   [bring-up guide](hardware/mainboard/INBETRIEBNAHME_revB1.md) (German; assembled and function-tested
+   since 8 Dec): solder the XT30 (J1) and check the 2S path, servos and pyro (bulb), then calibrate.
    Yaw and pitch are trimmed on the gimbal (4 Dec, PR #22); the measured window and the E02 figures go into
    `Config.h`, which still holds SG90 numbers.
    Cables: no crimp tool at hand, so ready-made JST PH and XH leads (or a crimper), one JST GH lead for the

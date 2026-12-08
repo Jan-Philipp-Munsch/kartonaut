@@ -108,7 +108,7 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   [exploded view](docs/img/bauanleitung/explosion.png) of the rocket ([PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14)).
 - **Build manual** with drawings and 1:1 drilling templates; launch stand, TVC test rig and the radio
   bridge of the ground station designed in parametric CAD.
-- CI on GitHub Actions for firmware (58 native tests), simulation, Werkbank and pin check against the
+- CI on GitHub Actions for firmware (81 native tests), simulation, Werkbank and pin check against the
   board.
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[navigation and pinpoint landing](#sensor-fusion-state-estimation-and-navigation)**
   (15 Nov): simulation of the whole flight with wind, aerodynamics, GPS, magnetometer, camera and navigation
@@ -181,11 +181,17 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   (version 3, with gimbal v2): 12 chapters in build order, each with a check box. The guide replaces the old
   version 2. Decided (Jan, 7 Dec): tube A stays the old 125 mm tube, gimbal v2 sits at its lower edge, and
   the lever arm becomes ≈ 245 mm.
-
-**In review**
-
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
-  pyro 1, triggered by an authenticated radio command from a laptop.
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): **on-board motor start** (27 Oct, brought
+  up to date with `main` on 8 Dec), implemented per [`Plan_Bordzuendung_2026-10-27.md`](docs/Plan_Bordzuendung_2026-10-27.md)
+  (German): states ARMED, COUNTDOWN, IGNITION, MISFIRE; ARM and LAUNCH with HMAC-SHA256 over a TRNG random number
+  that is valid only once; heartbeat, preconditions shown in plain words on the laptop, servo self-test; launch pulse
+  on pyro 1 (ends on thrust, when the igniter burns through, or after 300 ms), continuity measured in a short gap,
+  IGN frame with timestamps and voltage sag. Laptop tool [`tools/ground/`](tools/ground/README.md) with the radio
+  bridge firmware (Pico + E22, [`bridge_pico/`](tools/ground/bridge_pico/README.md)), 23 Python tests sharing the
+  firmware's test vectors. Plus part II of the build manual
+  ([assembling and testing the board](docs/Platine_revB1_Bestueckung_Pruefung.md), German, as of 28 Oct). The merge
+  kept `main`'s IMU driver and flight log (proven on the board); the pre-launch log now runs through the PSRAM
+  buffer until the launch pulse starts. Builds and passes the native tests, **not yet run on hardware**.
 
 **Next**
 
@@ -205,7 +211,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    [exploded view](docs/img/bauanleitung/explosion.png), balance the centre of gravity.
 3. Firmware: verify the fixes from the 14 Nov code review on the board (CO₂ release, pyro pulse, flight
    log, pins, state store; [PROJECT.md](PROJECT.md) §5, findings 24–28) and work through the smaller
-   items in finding 29.
+   items in finding 29. Bench-test the on-board ignition with a dummy load (bulb on pyro 1, key in
+   `src/Secrets.h`, radio bridge on the laptop), plan §9.
 4. Ground tests: next check the magnetometer (reads 0.75 instead of 0.48 gauss at the desk), pyro with a
    bulb, servo 3 with the CO₂ mechanism, GPS, LoRa with a second station; then CO₂ ejection, radio range,
    TVC test rig with a propeller motor. The equipment each test needs (2S batteries, bulbs, cable sets …) and

@@ -112,7 +112,7 @@ neueren Chips:
   [Explosionszeichnung](docs/img/bauanleitung/explosion.png) der Rakete ([PR #14](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/14)).
 - **Bauanleitung** mit Zeichnungen und 1:1-Bohrschablonen; Startrampe, TVC-Prüfstand und die
   Funkbrücke der Bodenstation in parametrischem CAD.
-- CI auf GitHub Actions für Firmware (58 native Tests), Simulation, Werkbank und Pin-Abgleich mit der
+- CI auf GitHub Actions für Firmware (81 native Tests), Simulation, Werkbank und Pin-Abgleich mit der
   Platine.
 - [PR #16](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/16): **[Navigation und Punktlandung](#sensorfusion-zustandsschätzung-und-navigation)**
   (15.11.): Simulation des ganzen Flugs mit Wind, Aerodynamik, GPS, Magnetometer, Kamera und Navigationsfilter;
@@ -186,11 +186,18 @@ neueren Chips:
   (Stand 3, mit Kardan v2): 12 Kapitel in Bauordnung, jedes mit Prüfkasten. Die Anleitung ersetzt die alte von
   Stand 2. Entschieden (Jan, 07.12.): Rohr A bleibt das alte mit 125 mm, Kardan v2 sitzt an der Unterkante,
   der Hebelarm wird ≈ 245 mm.
-
-**Wartet auf Review und Merge**
-
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
-  ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): **Motorstart an Bord** (27.10., am 08.12.
+  nach `main` nachgezogen), umgesetzt nach [`Plan_Bordzuendung_2026-10-27.md`](docs/Plan_Bordzuendung_2026-10-27.md):
+  Zustände ARMED, COUNTDOWN, IGNITION, MISFIRE; ARM und LAUNCH mit HMAC-SHA256 über eine TRNG-Zufallszahl, die nur
+  einmal gilt; Heartbeat, Vorbedingungen mit Klartext am Laptop, Servo-Selbsttest; Startpuls auf Pyro 1 (endet bei
+  Schub, wenn der Anzünder durchbrennt, oder nach 300 ms), Durchgangsmessung in einer Messlücke, IGN-Rahmen mit
+  Zeitmarken und Spannungseinbruch. Laptop-Werkzeug [`tools/ground/`](tools/ground/README.md) mit Firmware der
+  Funkbrücke (Pico + E22, [`bridge_pico/`](tools/ground/bridge_pico/README.md)), 23 Python-Tests mit denselben
+  Testvektoren wie die Firmware. Dazu Teil II der Bauanleitung
+  ([Platine bestücken und prüfen](docs/Platine_revB1_Bestueckung_Pruefung.md), Stand 28.10.). Beim Nachziehen
+  blieben der IMU-Treiber und das Flug-Log von `main` (am Gerät erprobt); der Vorlauf vor dem Start läuft jetzt
+  über den PSRAM-Puffer bis zum Beginn des Startpulses. Gebaut und in den nativen Tests geprüft, **am Gerät noch
+  nicht gelaufen**.
 
 **Als Nächstes**
 
@@ -209,7 +216,8 @@ neueren Chips:
    [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
-   kleineren Punkte aus Befund 29 abarbeiten.
+   kleineren Punkte aus Befund 29 abarbeiten. Bordzündung am Tisch mit Ersatzlast prüfen (Glühlampe an Pyro 1,
+   Schlüssel in `src/Secrets.h`, Funkbrücke am Laptop), Plan §9.
 4. Bodentests: als Nächstes Magnetometer prüfen (zeigt am Schreibtisch 0,75 statt 0,48 gauss), Pyro mit
    Glühlampe, Servo 3 mit der CO₂-Mechanik, GPS, LoRa mit Gegenstelle; dann CO₂-Ausstoß, Funkreichweite,
    TVC-Prüfstand mit Propellermotor. Was jeweils bereitliegen muss (2S-Akkus, Glühlampen, Kabelsätze …) und

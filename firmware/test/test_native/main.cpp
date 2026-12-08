@@ -11,6 +11,8 @@ void run_tests_landing();
 void run_tests_throttle();
 void run_tests_filters();
 void run_tests_logring();
+void run_tests_launch();
+void run_tests_radio_vectors();
 
 int main() {
   run_tests_attitude();
@@ -23,5 +25,7 @@ int main() {
   run_tests_throttle();
   run_tests_filters();
   run_tests_logring();
+  run_tests_launch();
+  run_tests_radio_vectors();
   return minitest::summary();
 }

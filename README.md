@@ -171,6 +171,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   print are the coupler test rings, now K69.8 / K70.0 / K70.2 (the series from 69.4 was too small), lower disc and
   screw ring (exported ahead with a 70.0 coupler) and the ground radio bridge. The switch panel waits for the
   bought parts, the test rig needs adapting to gimbal v2. Gimbal v2 stays 4–5 mm below coupler J1.
+- [PR #26](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/26): plan for the new build guide
+  (version 3, with gimbal v2): 12 chapters in build order, each with a check box. The guide replaces the old
+  version 2. Decided (Jan, 7 Dec): tube A stays the old 125 mm tube, gimbal v2 sits at its lower edge, and
+  the lever arm becomes ≈ 245 mm.
 
 **Next**
 

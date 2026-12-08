@@ -176,6 +176,10 @@ neueren Chips:
   Kuppler-Proberinge, jetzt K69.8 / K70.0 / K70.2 (die Reihe ab 69,4 lag zu tief), untere Scheibe und Schraubring
   (vorab mit Kuppler 70,0 exportiert) und die Funkbrücke. Das Schalterbrett wartet auf die Kaufteile, der
   Prüfstand muss an Kardan v2 angepasst werden. Kardan v2 bleibt 4–5 mm unter dem Kuppler J1.
+- [PR #26](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/26): Plan für die neue Bauanleitung
+  (Stand 3, mit Kardan v2): 12 Kapitel in Bauordnung, jedes mit Prüfkasten. Die Anleitung ersetzt die alte von
+  Stand 2. Entschieden (Jan, 07.12.): Rohr A bleibt das alte mit 125 mm, Kardan v2 sitzt an der Unterkante,
+  der Hebelarm wird ≈ 245 mm.
 
 **Als Nächstes**
 

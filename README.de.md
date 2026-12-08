@@ -12,7 +12,7 @@ Durchmesser, der Motor sitzt in einer Kardanaufhängung mit zwei Servos, und ein
 Flugcomputer hält die Rakete während des Brennens aufrecht. Von der Platine bis zu den Reglerparametern
 ist alles in diesem Repository entworfen, simuliert und dokumentiert.
 
-*English version: [README.md](README.md) · Stand: 04.12.2026*
+*English version: [README.md](README.md) · Stand: 06.12.2026*
 
 <table>
 <tr>
@@ -88,8 +88,10 @@ neueren Chips:
   ([PROJECT.md](PROJECT.md) §5, Befunde 24–28); an der Platine ist das noch nicht geprüft.
 - **Testkonsole** `revb_test` für die Platine, dazu die **[Werkbank](#werkbank-die-platine-am-pc)**:
   eine Oberfläche im Browser mit Live-Verläufen, Prüfungen und geführter Kalibrierung. Seit 4.12.2026
-  an der echten Platine: Gyro, Beschleunigung (sechs Lagen), Barometer und die Servos 1 und 2 sind
-  kalibriert und im EEPROM gespeichert (Werte in [docs/BUILD.md](docs/BUILD.md) §3a).
+  an der echten Platine; seit 6.12. ist die **Kalibrierung vollständig** im EEPROM (Gyro, Beschleunigung,
+  Magnetometer, Achsen, Barometer, ADC, Strommessung, Servos 1 und 2; Werte in [docs/BUILD.md](docs/BUILD.md) §3a),
+  und alle Prüfungen, die ohne Zusatzteile gehen, laufen fehlerfrei (IMU, Barometer, Magnetometer, SHT40,
+  INA239, SD-Karte, Watchdog, PSRAM, Flash, Schleifentakt 490 µs bei 250 Hz, LoRa-Konfiguration).
 - **Löt- und Messanleitung** für rev B1 ([PDF](hardware/mainboard/LOETANLEITUNG_revB1.pdf)) und
   Bauanleitung der [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
 - **[Inbetriebnahme-Anleitung](hardware/mainboard/INBETRIEBNAHME_revB1.md)** für die fertig gelötete
@@ -148,6 +150,10 @@ neueren Chips:
 
 - [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
   ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
+- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **Versuchsplan** mit allen offenen Versuchen an
+  der Platine (V02–V12, E02 Läufe 2–6, CO₂-Ausstoß, Funkreichweite, Prüfstand, später E05) und dem Material,
+  das jeweils bereitliegen muss, dazu eine Beschaffungsliste und eine Reihenfolge nach Aufwand. Dazu die
+  Werkbank-Sitzung vom 6.12. in [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 
 **Als Nächstes**
 
@@ -168,8 +174,12 @@ neueren Chips:
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,
    Pins, Zustandsspeicher; [PROJECT.md](PROJECT.md) §5, Befunde 24–28) an der Platine prüfen und die
    kleineren Punkte aus Befund 29 abarbeiten.
-4. Bodentests: E02 weiter (Lauf 2 mit Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und
-   250 Hz), danach die Servo-Umrechnung in `Config.h` und `ServoParams` eintragen; CO₂-Ausstoß, TVC-Prüfstand mit Propellermotor, Funkreichweite.
+4. Bodentests: als Nächstes Magnetometer prüfen (zeigt am Schreibtisch 0,75 statt 0,48 gauss), Pyro mit
+   Glühlampe, Servo 3 mit der CO₂-Mechanik, GPS, LoRa mit Gegenstelle; dann CO₂-Ausstoß, Funkreichweite,
+   TVC-Prüfstand mit Propellermotor. **E02 ist zurückgestellt, bis der Kardan getauscht ist** (dann Lauf 2 mit
+   Motor-Dummy 64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und 250 Hz, danach die Servo-Umrechnung in
+   `Config.h` und `ServoParams`). Was jeweils bereitliegen muss (2S-Akkus, Glühlampen, Kabelsätze …) und
+   die Reihenfolge nach Aufwand stehen im [Versuchsplan](docs/experiments/Versuchsplan_2026-12-06.md).
    Am Kardan dabei die Höhe der Lagerbolzen über der Unterkante von Rohr A messen (erwartet 41–42 mm) und die
    Anschläge von Hand prüfen (Modell: ±5,25° / ±8,25°); wenn mehr Winkel gebraucht wird, die eine Engstelle
    am Außenrahmen freischneiden.
@@ -249,7 +259,7 @@ fährt auf 1762 µs zurück.*
 Spitze unten, Spitze oben.*
 
 Gegen die simulierte Platine getestet (25 Tests in der CI), seit 4.12.2026 auch an der echten Platine
-im Einsatz (Kalibrierung von Gyro, Beschleunigung, Barometer und Servos). Verfahren, Aufbau und Grenzen stehen in
+im Einsatz (Kalibrierung seit 6.12.2026 vollständig). Verfahren, Aufbau und Grenzen stehen in
 [`firmware/tools/bench_gui/`](firmware/tools/bench_gui/README.md).
 
 ## Sensorfusion, Zustandsschätzung und Navigation

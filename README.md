@@ -155,9 +155,10 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   ±16 g (±4 g saturated).
 - **Sled with bulkhead printed** (the board mount, 7 Dec), as are the three PETG parts of gimbal v2
   ([PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24)).
-
-**In review**
-
+- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **test plan** with every open test on the
+  board (V02–V12, E02 runs 2–6, CO₂ ejection, radio range, test rig, later E05) and the equipment each one
+  needs, plus a shopping list and an order by effort. Also the Werkbank session of 6 Dec in
+  [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 - [PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24): **gimbal v2 for the reprint** (6 Dec), after a stalled servo softened the PLA mount
   ([note](docs/Kardan_v2_2026-12-06.md), German). PETG, M3 screws as axles, pivot 80 mm above the nozzle, ready
   for the later two-motor magazine; tube A ends 8 mm below it. Linkage as on the old gimbal: **straight 2 mm steel
@@ -171,12 +172,6 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   [build and print guide](docs/Bauanleitung_Kardan_v2.md) (German) with a measuring sketch, two servo test
   pieces and a [1:1 drilling template](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) for tube A; the whole
   assembly for a 3D viewer as [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP next to it. **Printed** (Jan, 7 Dec), not yet assembled.
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
-  pyro 1, triggered by an authenticated radio command from a laptop.
-- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **test plan** with every open test on the
-  board (V02–V12, E02 runs 2–6, CO₂ ejection, radio range, test rig, later E05) and the equipment each one
-  needs, plus a shopping list and an order by effort. Also the Werkbank session of 6 Dec in
-  [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 - [PR #25](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/25): **list of all printed parts**
   ([picture](docs/img/cad/druckteile_2026-12-07.png), [list](docs/Druckteile_2026-12-07.md), German): still to
   print are the coupler test rings, now K69.8 / K70.0 / K70.2 (the series from 69.4 was too small), lower disc and
@@ -186,6 +181,11 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
   (version 3, with gimbal v2): 12 chapters in build order, each with a check box. The guide replaces the old
   version 2. Decided (Jan, 7 Dec): tube A stays the old 125 mm tube, gimbal v2 sits at its lower edge, and
   the lever arm becomes ≈ 245 mm.
+
+**In review**
+
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): on-board motor ignition through
+  pyro 1, triggered by an authenticated radio command from a laptop.
 
 **Next**
 
@@ -212,8 +212,8 @@ radio telemetry to the ground, servo control and a pyro channel that fired a tes
    the order by effort are in the [test plan](docs/experiments/Versuchsplan_2026-12-06.md) (German).
    **E02 is on hold until the gimbal has been replaced:** assemble gimbal v2 first (printed 7 Dec), following the
    [guide](docs/Bauanleitung_Kardan_v2.md) (German): weigh the parts, fit the servos, get steel wire and screws;
-   decide whether tube A gets shorter (new tube) or the gimbal sits lower (old tube; moment arm 218 or about
-   245 mm), then re-trim the window with the current guard. Then E02 run 2 with the 64 g motor dummy, runs 3/4
+   tube A stays the old one (125 mm), gimbal v2 sits at its lower edge, moment arm ≈ 245 mm (decided 7 Dec,
+   PR #26), then re-trim the window with the current guard. Then E02 run 2 with the 64 g motor dummy, runs 3/4
    with full and low battery, run 5 at 100 and 250 Hz, then the servo ratio in `Config.h` and `ServoParams`.
 5. ***Kartonaut 1*: controlled ascent on one motor, parachute recovery**, in at most 3 m/s wind according
    to the simulation.

@@ -159,9 +159,10 @@ neueren Chips:
   misst jetzt ±2000 °/s und ±16 g (±4 g waren übersteuert).
 - **Schlitten mit Spant gedruckt** (Halterung der Platine, 07.12.), ebenso die drei Teile von Kardan v2 aus PETG
   ([PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24)).
-
-**Wartet auf Review und Merge**
-
+- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **Versuchsplan** mit allen offenen Versuchen an
+  der Platine (V02–V12, E02 Läufe 2–6, CO₂-Ausstoß, Funkreichweite, Prüfstand, später E05) und dem Material,
+  das jeweils bereitliegen muss, dazu eine Beschaffungsliste und eine Reihenfolge nach Aufwand. Dazu die
+  Werkbank-Sitzung vom 6.12. in [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 - [PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24): **Kardan v2 für den Nachdruck** (06.12.), nachdem ein blockierender Servo die
   PLA-Halterung aufgeweicht hatte ([Notiz](docs/Kardan_v2_2026-12-06.md)). PETG, M3-Schrauben als Achsen,
   Drehpunkt 80 mm über der Düse, passend für das spätere Magazin mit zwei Motoren; Rohr A endet 8 mm darunter.
@@ -176,12 +177,6 @@ neueren Chips:
   mit Messskizze, zwei Probestücken für die Servos und
   [1:1-Bohrschablone](docs/bauanleitung/Kardan_v2_Bohrschablone_1zu1.pdf) für Rohr A; das ganze Modell zusammengebaut
   zum Drehen im 3D-Viewer: [GLB](cad/export/kardan_v2/Kardan_v2_Baugruppe.glb), STEP daneben. **Gedruckt** (Jan, 07.12.), noch nicht zusammengebaut.
-- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
-  ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
-- [PR #23](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/23): **Versuchsplan** mit allen offenen Versuchen an
-  der Platine (V02–V12, E02 Läufe 2–6, CO₂-Ausstoß, Funkreichweite, Prüfstand, später E05) und dem Material,
-  das jeweils bereitliegen muss, dazu eine Beschaffungsliste und eine Reihenfolge nach Aufwand. Dazu die
-  Werkbank-Sitzung vom 6.12. in [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
 - [PR #25](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/25): **Liste aller Druckteile**
   ([Bild](docs/img/cad/druckteile_2026-12-07.png), [Liste](docs/Druckteile_2026-12-07.md)): offen sind die
   Kuppler-Proberinge, jetzt K69.8 / K70.0 / K70.2 (die Reihe ab 69,4 lag zu tief), untere Scheibe und Schraubring
@@ -191,6 +186,11 @@ neueren Chips:
   (Stand 3, mit Kardan v2): 12 Kapitel in Bauordnung, jedes mit Prüfkasten. Die Anleitung ersetzt die alte von
   Stand 2. Entschieden (Jan, 07.12.): Rohr A bleibt das alte mit 125 mm, Kardan v2 sitzt an der Unterkante,
   der Hebelarm wird ≈ 245 mm.
+
+**Wartet auf Review und Merge**
+
+- [PR #8](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/8): Motorzündung an Bord über Pyro 1,
+  ausgelöst durch einen gesicherten Funkbefehl vom Laptop.
 
 **Als Nächstes**
 
@@ -216,8 +216,8 @@ neueren Chips:
    die Reihenfolge nach Aufwand stehen im [Versuchsplan](docs/experiments/Versuchsplan_2026-12-06.md).
    **E02 ist zurückgestellt, bis der Kardan getauscht ist:** Kardan v2 zusammenbauen (gedruckt 07.12.), nach der
    [Bauanleitung](docs/Bauanleitung_Kardan_v2.md): Teile wiegen, Servos einpassen, Stahldraht und Schrauben
-   besorgen; entscheiden, ob Rohr A gekürzt wird (neues Rohr) oder der Kardan tiefer sitzt (altes Rohr; Hebelarm
-   218 oder etwa 245 mm), dann das Fenster mit dem Stromwächter neu trimmen. Danach E02 Lauf 2 mit Motor-Dummy
+   besorgen; Rohr A bleibt das alte (125 mm), Kardan v2 sitzt an der Unterkante, Hebelarm ≈ 245 mm (entschieden
+   07.12., PR #26), dann das Fenster mit dem Stromwächter neu trimmen. Danach E02 Lauf 2 mit Motor-Dummy
    64 g, Lauf 3/4 voller und leerer Akku, Lauf 5 mit 100 und 250 Hz, dann die Servo-Umrechnung in `Config.h`
    und `ServoParams`.
 5. ***Kartonaut 1*: geregelter Aufstieg mit einem Motor, Bergung am Fallschirm**, nach der Simulation bei

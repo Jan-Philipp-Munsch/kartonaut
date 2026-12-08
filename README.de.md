@@ -146,6 +146,8 @@ neueren Chips:
   PLA-Halterung auf. Seitdem haben `tvc move` und `tvc run` einen Stromwächter (bricht bei Blockieren ab),
   die CSV enthält den 2S-Strom, und die Fenster sind dort, wo der Haltestrom stieg, 3–4° enger. Die externe IMU
   misst jetzt ±2000 °/s und ±16 g (±4 g waren übersteuert).
+- **Schlitten mit Spant gedruckt** (Halterung der Platine, 07.12.), ebenso die drei Teile von Kardan v2 aus PETG
+  ([PR #24](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/24)).
 
 **Wartet auf Review und Merge**
 
@@ -169,6 +171,11 @@ neueren Chips:
   der Platine (V02–V12, E02 Läufe 2–6, CO₂-Ausstoß, Funkreichweite, Prüfstand, später E05) und dem Material,
   das jeweils bereitliegen muss, dazu eine Beschaffungsliste und eine Reihenfolge nach Aufwand. Dazu die
   Werkbank-Sitzung vom 6.12. in [docs/BUILD.md](docs/BUILD.md) (§3a, §5, §6).
+- [PR #25](https://github.com/Jan-Philipp-Munsch/kartonaut/pull/25): **Liste aller Druckteile**
+  ([Bild](docs/img/cad/druckteile_2026-12-07.png), [Liste](docs/Druckteile_2026-12-07.md)): offen sind die
+  Kuppler-Proberinge, jetzt K69.8 / K70.0 / K70.2 (die Reihe ab 69,4 lag zu tief), untere Scheibe und Schraubring
+  (vorab mit Kuppler 70,0 exportiert) und die Funkbrücke. Das Schalterbrett wartet auf die Kaufteile, der
+  Prüfstand muss an Kardan v2 angepasst werden. Kardan v2 bleibt 4–5 mm unter dem Kuppler J1.
 
 **Als Nächstes**
 
@@ -180,10 +187,10 @@ neueren Chips:
    `Config.h`, dort stehen noch SG90-Zahlen. Kabel:
    keine Crimpzange da, also fertige JST-PH- und XH-Kabelsätze (oder eine Zange), ein JST-GH-Kabel fürs GPS und
    zwei U.FL-Pigtails für die [LoRa-Antenne](docs/Bauanleitung_LoRa_Antenne.md).
-2. Schlitten mit Spant drucken und wiegen (Zapfen Ø 72,4, der Probering passt) und die Kuppler-Proberinge
-   K69.4, K69.6, K69.8 drucken (`python cad/proberinge.py kuppler 69.4 69.6 69.8`); passendes Kupplermaß
-   eintragen, dann untere Scheibe und Schraubring drucken. Schlitten (seit 04.12. mit Klammern fürs CO₂-Modul; Zapfen C aufs Bett, **Stützen nur vom Bett**,
-   [Bild](docs/img/cad/schlitten_drucklage.png)). Das Schalterbrett kommt als
+2. Schlitten wiegen. Kuppler-Proberinge K69.8, K70.0, K70.2 drucken; passt K70.0, gleich untere Scheibe und
+   Schraubring drucken, sonst das passende Maß als `COUPLER_ID` eintragen und neu exportieren. Funkbrücke
+   drucken ([Druckliste](docs/Druckteile_2026-12-07.md)). Kaufen: 2 × 2S-Akku 450 mAh, XT30-Stecker für J1 und
+   Kleinteile fürs Schalterbrett ([Einkaufsliste](docs/Einkauf_2026-12-07.md), Reichelt-Korb liegt bereit). Das Schalterbrett kommt als
    Lochraster mit stehenden Bauteilen in einen Rastrahmen, sobald die Teile gekauft und gemessen sind. Dann Rakete nach der
    [Explosionszeichnung](docs/img/bauanleitung/explosion.png) zusammenbauen, Schwerpunkt austarieren.
 3. Firmware: die Korrekturen aus der Code-Durchsicht vom 14.11. (CO₂-Auslösung, Pyro-Puls, Flug-Log,

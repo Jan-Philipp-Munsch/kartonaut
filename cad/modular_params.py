@@ -68,7 +68,7 @@ PUSHROD = dict(d=2.0, l=(29.0, 30.0))   # [Jan]
 # Stoß J1: Kuppler in B verklebt, 4 × M3 durch Rohr A und Kuppler in einen Schraubring im Kuppler
 J1_SCREW_Z = TUBE_A[1] - 15.0    # 110: 15 mm unter der Oberkante von A
 J1_RING = dict(z=(J1_SCREW_Z - 5.0, J1_SCREW_Z + 5.0), od=P.COUPLER_ID - 0.4, id=66.0)   # gedruckt, im Kuppler verklebt (Stand 2d:
-#   69,8 statt 70,0, Kuppler noch nicht nachgemessen; 0,2 mm Klebespalt je Seite für Epoxid);
+#   Kuppler − 0,4, also 0,2 mm Klebespalt je Seite für Epoxid; ab 07.12.2026 mit COUPLER_ID 70,0 vorläufig 69,6);
 #   Stand 2c (Leichtbau): Wand 2 mm statt 6 mm, 10 statt 12 mm hoch; die vier Augen tragen die Muttern, der Ring nur die Lage
 
 # --------------------------------------------------------------------------- Rohr B: Avionik-Schlitten

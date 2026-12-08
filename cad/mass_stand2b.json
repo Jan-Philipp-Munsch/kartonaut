@@ -8,144 +8,144 @@
  "configurations": {
   "liftoff": {
    "label": "Start, voller Motor",
-   "mass_kg": 0.7053,
-   "cg_from_nozzle_m": 0.2596,
+   "mass_kg": 0.705,
+   "cg_from_nozzle_m": 0.2597,
    "cg_lateral_m": [
     -6e-05,
     -0.00137
    ],
    "inertia_kgm2": {
-    "Ixx": 0.02109,
-    "Iyy": 0.021106,
+    "Ixx": 0.021083,
+    "Iyy": 0.021099,
     "Izz": 0.000469,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000133
    },
-   "lever_arm_m": 0.2181
+   "lever_arm_m": 0.2182
   },
   "burnout": {
    "label": "Brennschluss, Treibstoff verbraucht",
-   "mass_kg": 0.6773,
-   "cg_from_nozzle_m": 0.2689,
+   "mass_kg": 0.677,
+   "cg_from_nozzle_m": 0.269,
    "cg_lateral_m": [
     -6e-05,
     -0.00142
    ],
    "inertia_kgm2": {
-    "Ixx": 0.019612,
-    "Iyy": 0.019628,
-    "Izz": 0.000468,
+    "Ixx": 0.019604,
+    "Iyy": 0.019621,
+    "Izz": 0.000467,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000142
    },
-   "lever_arm_m": 0.2274
+   "lever_arm_m": 0.2275
   },
   "no_motor": {
    "label": "Ohne Motor (Adapter bleibt)",
-   "mass_kg": 0.6413,
-   "cg_from_nozzle_m": 0.2814,
+   "mass_kg": 0.641,
+   "cg_from_nozzle_m": 0.2815,
    "cg_lateral_m": [
     -6e-05,
     -0.0015
    ],
    "inertia_kgm2": {
-    "Ixx": 0.017703,
-    "Iyy": 0.017719,
+    "Ixx": 0.017694,
+    "Iyy": 0.01771,
     "Izz": 0.000463,
     "Ixy": -1e-06,
     "Ixz": -9e-06,
     "Iyz": -0.000154
    },
-   "lever_arm_m": 0.2399
+   "lever_arm_m": 0.24
   }
  },
  "levers": {
   "base": {
    "label": "Stand 2d (Druckteile Leichtbau, GPS NEO-6M), Ausgangslage",
-   "mass_kg": 0.7053,
-   "cg_from_nozzle_m": 0.2596,
+   "mass_kg": 0.705,
+   "cg_from_nozzle_m": 0.2597,
    "cg_lateral_m": [
     -6e-05,
     -0.00137
    ],
    "inertia_kgm2": {
-    "Ixx": 0.02109,
-    "Iyy": 0.021106,
+    "Ixx": 0.021083,
+    "Iyy": 0.021099,
     "Izz": 0.000469,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000133
    },
-   "lever_arm_m": 0.2181
+   "lever_arm_m": 0.2182
   },
   "akku300": {
    "label": "2S-Akku 300 statt 450 mAh (ca. 20 statt 29 g) [Annahme]",
-   "mass_kg": 0.6963,
-   "cg_from_nozzle_m": 0.2604,
+   "mass_kg": 0.696,
+   "cg_from_nozzle_m": 0.2605,
    "cg_lateral_m": [
     -6e-05,
     -0.00126
    ],
    "inertia_kgm2": {
-    "Ixx": 0.021055,
-    "Iyy": 0.021071,
-    "Izz": 0.000468,
+    "Ixx": 0.021048,
+    "Iyy": 0.021064,
+    "Izz": 0.000467,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000129
    },
-   "lever_arm_m": 0.2189
+   "lever_arm_m": 0.219
   },
   "adapter": {
    "label": "Motoradapter 29→24 als drei Ringe statt Vollrohr (7 statt 15 g) [Annahme]",
-   "mass_kg": 0.6973,
-   "cg_from_nozzle_m": 0.262,
+   "mass_kg": 0.697,
+   "cg_from_nozzle_m": 0.2621,
    "cg_lateral_m": [
     -6e-05,
     -0.00138
    ],
    "inertia_kgm2": {
-    "Ixx": 0.02073,
-    "Iyy": 0.020747,
-    "Izz": 0.000468,
+    "Ixx": 0.020723,
+    "Iyy": 0.02074,
+    "Izz": 0.000467,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000136
    },
-   "lever_arm_m": 0.2205
+   "lever_arm_m": 0.2206
   },
   "mikroservo": {
    "label": "Mikroservo 4,5 g statt SG90 (9 g) für die CO₂-Auslösung [Annahme]",
-   "mass_kg": 0.7008,
-   "cg_from_nozzle_m": 0.2591,
+   "mass_kg": 0.7005,
+   "cg_from_nozzle_m": 0.2592,
    "cg_lateral_m": [
     -6e-05,
     -0.00149
    ],
    "inertia_kgm2": {
-    "Ixx": 0.021063,
-    "Iyy": 0.021081,
-    "Izz": 0.000468,
+    "Ixx": 0.021056,
+    "Iyy": 0.021074,
+    "Izz": 0.000467,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000127
    },
-   "lever_arm_m": 0.2176
+   "lever_arm_m": 0.2177
   },
   "kuppler50": {
    "label": "Spitzen-Kuppler 50 statt 75 mm (25 in der Spitze, 25 in Rohr C), Rohr C 170 statt 195 mm",
-   "mass_kg": 0.6937,
+   "mass_kg": 0.6934,
    "cg_from_nozzle_m": 0.2524,
    "cg_lateral_m": [
     -6e-05,
     -0.00139
    ],
    "inertia_kgm2": {
-    "Ixx": 0.019041,
-    "Iyy": 0.019057,
-    "Izz": 0.000454,
+    "Ixx": 0.019035,
+    "Iyy": 0.019051,
+    "Izz": 0.000453,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000126
@@ -154,34 +154,34 @@
   },
   "schirm100": {
    "label": "Fallschirm 100 statt 125 cm (ca. 35 statt 50 g, gepackt 80 statt 100 mm) [Annahme]",
-   "mass_kg": 0.6855,
-   "cg_from_nozzle_m": 0.252,
+   "mass_kg": 0.6852,
+   "cg_from_nozzle_m": 0.2521,
    "cg_lateral_m": [
     -6e-05,
     -0.00141
    ],
    "inertia_kgm2": {
-    "Ixx": 0.01931,
-    "Iyy": 0.019326,
-    "Izz": 0.000454,
+    "Ixx": 0.019304,
+    "Iyy": 0.01932,
+    "Izz": 0.000453,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000126
    },
-   "lever_arm_m": 0.2105
+   "lever_arm_m": 0.2106
   },
   "feder": {
    "label": "Federausstoß mit Servoriegel statt CO₂ (Feder 5 g + Riegel 3 g + Mikroservo 4,5 g statt 44 g) [Konzept]",
-   "mass_kg": 0.6739,
+   "mass_kg": 0.6735,
    "cg_from_nozzle_m": 0.2562,
    "cg_lateral_m": [
     -6e-05,
     -0.00155
    ],
    "inertia_kgm2": {
-    "Ixx": 0.020906,
-    "Iyy": 0.020914,
-    "Izz": 0.000458,
+    "Ixx": 0.020899,
+    "Iyy": 0.020908,
+    "Izz": 0.000457,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000124
@@ -190,51 +190,51 @@
   },
   "spitze_druck": {
    "label": "Spitze gedruckt, dünnwandig (45 statt 83 g) [Annahme]",
-   "mass_kg": 0.6673,
-   "cg_from_nozzle_m": 0.2415,
+   "mass_kg": 0.667,
+   "cg_from_nozzle_m": 0.2416,
    "cg_lateral_m": [
     -6e-05,
-    -0.00144
+    -0.00145
    ],
    "inertia_kgm2": {
-    "Ixx": 0.016902,
-    "Iyy": 0.016919,
-    "Izz": 0.000443,
+    "Ixx": 0.016897,
+    "Iyy": 0.016913,
+    "Izz": 0.000442,
     "Ixy": -1e-06,
     "Ixz": -7e-06,
     "Iyz": -0.000116
    },
-   "lever_arm_m": 0.2
+   "lever_arm_m": 0.2001
   },
   "P1": {
    "label": "ohne Konzeptänderung: Akku, Adapter, Mikroservo, kurzer Spitzen-Kuppler",
-   "mass_kg": 0.6722,
-   "cg_from_nozzle_m": 0.2549,
+   "mass_kg": 0.6719,
+   "cg_from_nozzle_m": 0.255,
    "cg_lateral_m": [
     -6e-05,
     -0.00143
    ],
    "inertia_kgm2": {
-    "Ixx": 0.018646,
-    "Iyy": 0.018664,
+    "Ixx": 0.01864,
+    "Iyy": 0.018658,
     "Izz": 0.000449,
     "Ixy": -1e-06,
     "Ixz": -8e-06,
     "Iyz": -0.000118
    },
-   "lever_arm_m": 0.2134
+   "lever_arm_m": 0.2135
   },
   "P2": {
    "label": "P1 + Federausstoß + 100-cm-Schirm",
-   "mass_kg": 0.6314,
+   "mass_kg": 0.6311,
    "cg_from_nozzle_m": 0.2456,
    "cg_lateral_m": [
     -7e-05,
     -0.00152
    ],
    "inertia_kgm2": {
-    "Ixx": 0.017109,
-    "Iyy": 0.017118,
+    "Ixx": 0.017103,
+    "Iyy": 0.017112,
     "Izz": 0.000432,
     "Ixy": -1e-06,
     "Ixz": -7e-06,
@@ -244,15 +244,15 @@
   },
   "P3": {
    "label": "P2 + gedruckte Spitze",
-   "mass_kg": 0.5934,
+   "mass_kg": 0.5931,
    "cg_from_nozzle_m": 0.2272,
    "cg_lateral_m": [
     -7e-05,
     -0.00162
    ],
    "inertia_kgm2": {
-    "Ixx": 0.013651,
-    "Iyy": 0.01366,
+    "Ixx": 0.013646,
+    "Iyy": 0.013655,
     "Izz": 0.000405,
     "Ixy": -1e-06,
     "Ixz": -7e-06,

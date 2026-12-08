@@ -10,7 +10,7 @@
   {
    "teil": "Untere Scheibe",
    "datei": "cad/export/modular/Untere_Scheibe.stl",
-   "cm3": 5.8,
+   "cm3": 5.7,
    "g_75": 5.5,
    "g": 7.3
   },
@@ -24,17 +24,17 @@
   {
    "teil": "Schraubring J1",
    "datei": "cad/export/modular/Schraubring_J1.stl",
-   "cm3": 4.3,
-   "g_75": 4.1,
-   "g": 5.5
+   "cm3": 4.1,
+   "g_75": 3.9,
+   "g": 5.2
   }
  ],
- "druckteile_g": 74.3,
+ "druckteile_g": 74.0,
  "rohre_g": {
   "A": 30.0,
   "B": 42.2,
   "C": 46.8
  },
- "start_g": 665.3,
+ "start_g": 665.0,
  "laenge_mm": 731.0
 }

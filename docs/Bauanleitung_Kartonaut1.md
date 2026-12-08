@@ -162,9 +162,11 @@ Scheibe 0,6 darunter) und `cad/modular.py` neu laufen lassen, erst dann den Schl
 **Ergebnis 04.12.2026 (Jan): Zapfen Ø 72,4 passt perfekt** (72,6 zu stramm, 72,1 zu klein). Eingetragen als
 `SPIGOT_OD = 72.4`; das ist das konstruierte Maß, der Drucker gibt es so aus, dass es sitzt. `Schlitten_mit_Spant.stl`
 ist damit neu exportiert (Zapfen B und C Ø 72,4, Kollisionsprüfung frei) und **jetzt druckbar**. Das Kupplermaß
-braucht der Schlitten nicht; `COUPLER_ID` bleibt vorerst 70,2 (Jan hält 70,0 für richtig). Entschieden wird mit den
-Kuppler-Proberingen **K69.4, K69.6, K69.8** (`python cad/proberinge.py kuppler 69.4 69.6 69.8`; Schraubring = Maß
-− 0,4, Scheibe = Maß − 0,6).
+braucht der Schlitten nicht. **Stand 07.12.2026:** Schlitten gedruckt. `COUPLER_ID` steht vorläufig auf 70,0 (Jan),
+untere Scheibe (Ø 69,4) und Schraubring (Ø 69,6) sind damit schon exportiert. Entschieden wird mit den
+Kuppler-Proberingen **K69.8, K70.0, K70.2** (`python cad/proberinge.py kuppler 69.8 70.0 70.2`; die erste Reihe ab
+69,4 lag zu tief; Schraubring = Maß − 0,4, Scheibe = Maß − 0,6). Passt K70.0, Scheibe und Schraubring direkt
+drucken, sonst das Maß eintragen und neu exportieren. Alle Druckteile mit Status: [Druckteile_2026-12-07.md](Druckteile_2026-12-07.md).
 
 **Stand 2e (04.12.2026): CO₂-Modul in Klammern.** Das CO₂-Modul (außen Ø 13, einige Zentimeter lang, Jan) liegt quer
 direkt auf dem Spant im Zapfen C und rastet in zwei C-Klammern, die mit dem Schlitten gedruckt werden (bei x = ±16,
@@ -187,6 +189,9 @@ Stand nach deiner Durchsicht vom 22.10.2026 abends. Bei den Händlern geprüft a
 Verfügbarkeit ändert sich.
 
 ### 3.1 Bestellen
+
+**Aktueller Stand: [Einkauf_2026-12-07.md](Einkauf_2026-12-07.md)** (Bestand vom 07.12.2026, Reichelt-Korb). Die Liste
+unten ist der Stand vom 22.10.2026.
 
 **Reichelt**
 
@@ -263,11 +268,11 @@ den USA), Balancer-Verlängerung (JST-XH 3 hast du), Crimpzange, JST-Sortiment, 
 | ✓ | Teil | Datei | Material |
 |---|---|---|---|
 | ✓ | Proberinge Zapfen (72,1 / 72,4 / 72,6): **Ø 72,4 passt**, eingetragen (Jan 04.12.2026) | `cad/export/proberinge/` | PETG, 8 mm hoch |
-| ☐ | Kuppler-Proberinge K69.4, K69.6, K69.8 (vor Schraubring und Scheibe) | `cad/export/proberinge/Probering_Kuppler_D69-*.stl` | PETG, 8 mm hoch |
-| ☐ | Schlitten mit Spant mit CO₂-Klammern, **jetzt druckbar** (Zapfen Ø 72,4, exportiert 04.12.2026) | `Schlitten_mit_Spant.stl` | PETG, mit Stützen vom Bett (§4) |
-| ☐ | Untere Scheibe | `Untere_Scheibe.stl` | PETG |
+| ☐ | Kuppler-Proberinge K69.8, K70.0, K70.2 (vor Schraubring und Scheibe) | `cad/export/proberinge/Probering_Kuppler_D*.stl` | PETG, 8 mm hoch |
+| ✓ | Schlitten mit Spant mit CO₂-Klammern, **gedruckt 07.12.2026** (Zapfen Ø 72,4, exportiert 04.12.2026); wiegen | `Schlitten_mit_Spant.stl` | PETG, mit Stützen vom Bett (§4) |
+| ☐ | Untere Scheibe (vorab Ø 69,4 für Kuppler 70,0; drucken, wenn K70.0 passt) | `Untere_Scheibe.stl` | PETG |
 | ☐ | Schalterbrett | `Schalterbrett.stl` | PETG (erst wenn Schalter und USB-C-Platine da sind) |
-| ☐ | Schraubring J1 (erst nach den Kuppler-Proberingen) | `Schraubring_J1.stl` | PETG |
+| ☐ | Schraubring J1 (vorab Ø 69,6 für Kuppler 70,0; drucken, wenn K70.0 passt) | `Schraubring_J1.stl` | PETG |
 | ☐ | CO₂-Modul (deine Konstruktion, außen Ø 13) | – | PETG (PLA wird am kalten CO₂ spröde); hält in den Klammern am Spant |
 
 ### 3.4 Prüfen statt neu drucken

@@ -24,3 +24,5 @@ __pycache__/
 !export/proberinge/
 # Kardan v2 (cad/kardan_v2.py): Druckteile und Prüfergebnis
 !export/kardan_v2/
+# Schlüsselanhänger Weihnachten 2026 (nicht Teil der Rakete, außerhalb des Repos erzeugt)
+!export/schluesselanhaenger_2026/

@@ -21,6 +21,7 @@ PLATE_TOP = 2.4
 TOP = 3.6
 X0, X1 = -35.6, 28.4          # Platz für die Schrift (alte Schrift: -35.6 .. 28.5, Ring ab 30.1)
 GAP = 0.6                      # Mindestabstand zwischen Buchstaben
+RING_GAP = 0.8                 # Abstand vom M im Ring zum Ring
 
 # Buchstaben in einem Raster mit Höhe 10: (Außenflächen, Löcher)
 GLYPHS = {
@@ -143,8 +144,28 @@ def main():
     base = Manifold(Mesh(vert_properties=np.asarray(old.vertices, np.float32),
                          tri_verts=np.asarray(old.faces, np.uint32)))
     base = base - Manifold.cube((X1 - X0 + 1.4, 30, 5)).translate((X0 - 0.6, -15, PLATE_TOP))
+    # M wie auf Marios Mütze mittig in den Ring, so groß wie es mit RING_GAP Abstand passt
+    ring = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
+    inner = CrossSection([ccw(q) for q in ring.to_polygons() if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0])
+    ib = inner.bounds()
+    centre = ((ib[0] + ib[2]) / 2, (ib[1] + ib[3]) / 2)
+    room = inner.offset(-RING_GAP, JoinType.Round)
+    mg = glyph("M")
+    b = mg.bounds()
+    mg = mg.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2))
+    lo_s, hi_s = 0.1, 2.0
+    for _ in range(30):
+        mid = (lo_s + hi_s) / 2
+        if (mg.scale((mid, mid)).translate(centre) - room).area() > 1e-6:
+            hi_s = mid
+        else:
+            lo_s = mid
+    ring_m = mg.scale((lo_s, lo_s)).translate(centre)
+    rb_ = ring_m.bounds()
+    print(f"M im Ring: {rb_[2] - rb_[0]:.1f} x {rb_[3] - rb_[1]:.1f} mm, Innendurchmesser Ring {ib[2] - ib[0]:.1f} mm")
+
     body = base
-    for cs in placed:
+    for cs in placed + [ring_m]:
         lower = cs.extrude(TOP - 0.2 - (PLATE_TOP - 0.1)).translate((0, 0, PLATE_TOP - 0.1))
         upper = cs.offset(-0.25, JoinType.Round).extrude(0.2).translate((0, 0, TOP - 0.2))
         body = body + lower + upper
@@ -171,7 +192,7 @@ def main():
                 print(f"Innenraum in {TEXT[i]}: etwa {w:.1f} mm breit")
     res.export(out)
     if len(sys.argv) > 3:
-        preview(placed, base, sys.argv[3])
+        preview(placed + [ring_m], base, sys.argv[3])
 
 
 def preview(placed, base, png):
@@ -179,7 +200,7 @@ def preview(placed, base, png):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon
-    logo = ["#049cd8", "#fbd000", "#e52521", "#43b047", "#fbd000", "#e52521", "#43b047", "#fbd000", "#049cd8", "#43b047"]
+    logo = ["#049cd8", "#fbd000", "#e52521", "#43b047", "#fbd000", "#e52521", "#43b047", "#fbd000", "#049cd8", "#43b047", "#e52521"]
     sl = base.slice(PLATE_TOP - 0.05)
     ring = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
     fig, ax = plt.subplots(figsize=(10, 2.6))
@@ -187,10 +208,11 @@ def preview(placed, base, png):
         a = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
         ax.add_patch(Polygon(poly, fc="#151515" if a > 0 else "#e9e6df", ec="none", zorder=1 if a > 0 else 1.5))
     # to_polygons liefert Außenkonturen gegen und Löcher im Uhrzeigersinn: Löcher schwarz darüber
-    for c, col in [(ring, "#fbd000")] + list(zip(placed, logo)):
+    for k, (c, col) in enumerate([(ring, "#fbd000")] + list(zip(placed, logo))):
+        z = 2 if k == 0 else 4      # Ring zuerst, sein Innenraum darf das M im Ring nicht verdecken
         for poly in c.to_polygons():
             a = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
-            ax.add_patch(Polygon(poly, fc=col if a > 0 else "#151515", ec="none", zorder=3 if a < 0 else 2))
+            ax.add_patch(Polygon(poly, fc=col if a > 0 else "#151515", ec="none", zorder=z + (1 if a < 0 else 0)))
     rb = np.array([p for poly in sl.to_polygons() for p in poly])
     ax.set_xlim(rb[:, 0].min() - 1, rb[:, 0].max() + 1)
     ax.set_ylim(rb[:, 1].min() - 1, rb[:, 1].max() + 1)

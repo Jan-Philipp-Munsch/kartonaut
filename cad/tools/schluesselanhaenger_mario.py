@@ -1,118 +1,204 @@
-"""Supermario_frei mit Schrift im Stil des Mario-Logos (eine Zeile, Arial Black, Buchstaben gekippt).
+"""Supermario_frei mit Schrift im Stil des Mario-Logos (eine Zeile, eigene eckige Buchstaben).
+
+Die Buchstaben sind von Hand als Polygone gezeichnet, nach dem Vorbild des Logos: blockig, eckiges S,
+kaum parallele Kanten, kleine eckige Innenräume. Jeder Buchstabe wird leicht gekippt und versetzt.
 
 Nimmt Platte und Ring aus dem bestehenden STL, entfernt die alte Schrift oberhalb der Plattenoberkante
-(z = 2,4 mm) und setzt neue Buchstaben auf (2,4 -> 3,6 mm, oben 0,2 mm abgesetzt wie eine Fase).
-Jeder Buchstabe ist ein eigenes Teil mit mindestens 0,6 mm Abstand, damit er sich einzeln bemalen laesst.
+(z = 2,4 mm) und setzt die neuen Buchstaben auf (2,4 -> 3,6 mm, oben 0,2 mm abgesetzt wie eine Fase).
+Jeder Buchstabe ist ein eigenes Teil mit mindestens 0,6 mm Abstand, damit er sich einzeln bemalen lässt.
 
-Aufruf (braucht manifold3d und trimesh, Schrift Arial Black aus Windows):
-    python cad/tools/schluesselanhaenger_mario.py \
-        cad/export/schluesselanhaenger_2026/Supermario_frei.stl \
-        cad/export/schluesselanhaenger_2026/Supermario_frei_Logo.stl
+Aufruf (braucht manifold3d und trimesh):
+    python cad/tools/schluesselanhaenger_mario.py \\
+        cad/export/schluesselanhaenger_2026/Supermario_frei.stl \\
+        cad/export/schluesselanhaenger_2026/Supermario_frei_Logo.stl [vorschau.png]
 """
 import sys
 import numpy as np
 import trimesh
 from manifold3d import Manifold, Mesh, CrossSection, JoinType
-from matplotlib.font_manager import FontProperties
-from matplotlib.textpath import TextPath
-from matplotlib.transforms import Affine2D
-
-src, out = sys.argv[1], sys.argv[2]
 
 PLATE_TOP = 2.4
 TOP = 3.6
-X0, X1 = -35.6, 28.4          # Platz fuer die Schrift (alte Schrift: -35.6 .. 28.5, Ring ab 30.1)
-GAP = 0.6
-XSCALE = 0.74
+X0, X1 = -35.6, 28.4          # Platz für die Schrift (alte Schrift: -35.6 .. 28.5, Ring ab 30.1)
+GAP = 0.6                      # Mindestabstand zwischen Buchstaben
+
+# Buchstaben in einem Raster mit Höhe 10: (Außenflächen, Löcher)
+GLYPHS = {
+    "S": ([
+        [(0.6, 9.9), (8.2, 10.1), (8.0, 7.8), (3.5, 7.8), (3.5, 6.3), (7.9, 5.9), (8.5, 5.2), (8.4, 0.6),
+         (7.6, 0.0), (0.2, 0.3), (0.4, 2.4), (5.0, 2.3), (5.0, 3.7), (1.0, 4.0), (0.3, 4.8), (0.4, 9.2)],
+    ], []),
+    "U": ([
+        [(0.0, 10.1), (3.0, 9.9), (3.1, 2.0), (0.3, 2.0)],
+        [(4.9, 9.8), (7.9, 10.1), (7.5, 2.0), (4.8, 2.2)],
+        [(0.3, 3.2), (1.0, 0.2), (6.9, 0.0), (7.6, 3.2)],
+    ], []),
+    "P": ([
+        [(0.0, 0.0), (0.2, 10.0), (3.4, 10.1), (3.2, 0.2)],
+        [(0.2, 10.0), (6.0, 10.3), (7.4, 8.6), (7.0, 4.8), (5.6, 3.7), (0.2, 3.6)],
+    ], [
+        [(3.3, 8.5), (5.1, 8.4), (5.4, 6.4), (3.3, 5.6)],
+    ]),
+    "E": ([
+        [(0.0, 0.2), (0.4, 10.0), (3.2, 9.9), (3.0, 0.0)],
+        [(0.4, 10.0), (6.6, 10.2), (6.3, 7.9), (0.4, 7.6)],
+        [(0.4, 6.3), (5.9, 6.5), (5.6, 4.0), (0.4, 3.9)],
+        [(0.0, 0.2), (6.9, 0.0), (7.1, 2.5), (0.2, 2.7)],
+    ], []),
+    "R": ([
+        [(0.0, 0.0), (0.3, 10.1), (3.3, 10.0), (3.1, 0.2)],
+        [(0.3, 10.1), (6.1, 10.2), (7.4, 8.7), (7.0, 5.4), (5.6, 4.3), (0.3, 4.2)],
+        [(3.4, 4.6), (5.6, 5.1), (7.9, 0.3), (4.7, 0.0)],
+    ], [
+        [(3.3, 8.6), (5.0, 8.5), (5.2, 6.7), (3.3, 6.0)],
+    ]),
+    "M": ([
+        [(0.0, 0.0), (0.8, 10.1), (3.4, 10.1), (4.9, 6.3), (6.4, 10.1), (9.0, 10.1), (9.8, 0.2), (7.1, 0.0),
+         (6.9, 5.2), (5.6, 2.6), (4.1, 2.6), (2.9, 5.2), (2.7, 0.1)],
+    ], []),
+    "A": ([
+        [(0.0, 0.0), (2.6, 10.1), (5.9, 10.2), (8.5, 0.2), (5.6, 0.0), (5.3, 1.7), (3.2, 1.8), (2.9, 0.1)],
+    ], [
+        [(3.5, 3.5), (4.3, 7.6), (5.2, 3.5)],
+    ]),
+    "I": ([
+        [(0.0, 0.2), (0.4, 10.1), (3.3, 10.0), (3.0, 0.0)],
+    ], []),
+    "O": ([
+        [(1.0, 1.0), (0.0, 5.4), (1.4, 9.2), (4.9, 10.3), (8.2, 9.0), (9.2, 5.0), (7.8, 1.0), (4.3, -0.1)],
+    ], [
+        [(3.7, 3.6), (3.3, 6.0), (4.7, 7.1), (6.1, 6.0), (5.8, 3.7)],
+    ]),
+}
+
 TEXT = "SUPERMARIO"
-ROTS = [8, -5, 4, -6, 5, -7, 4, -5, 6, -4]
-DYS = [0.5, -0.35, 0.25, -0.4, 0.4, -0.25, 0.4, -0.35, 0.25, -0.4]   # in mm
-
-fp = FontProperties(fname="C:/Windows/Fonts/ariblk.ttf")
-
-
-def letter_polys(ch, size):
-    p = TextPath((0, 0), ch, size=size, prop=fp)
-    polys = [np.asarray(q, float) for q in p.to_polygons(closed_only=True)]
-    def sa(q):
-        return 0.5 * np.sum(q[:-1, 0] * q[1:, 1] - q[1:, 0] * q[:-1, 1]) + 0.5 * (q[-1, 0] * q[0, 1] - q[0, 0] * q[-1, 1])
-    big = max(polys, key=lambda q: abs(sa(q)))
-    if sa(big) < 0:
-        polys = [q[::-1] for q in polys]
-    return polys
+ROTS = [7, -5, 4, -6, 5, -6, 4, -5, 6, -4]
+DYS = [0.45, -0.35, 0.25, -0.4, 0.35, -0.25, 0.4, -0.3, 0.25, -0.35]   # in Einheiten der Höhe 10
+XSQUEEZE = 0.88               # Buchstaben etwas schmaler, damit sie höher werden
+SIZES = [1.0, 0.95, 1.0, 0.95, 1.0, 1.04, 0.97, 1.0, 0.95, 1.04]
 
 
-def make_text(size):
-    """Liefert Liste (polys je Buchstabe) bereits positioniert, und Gesamtbreite."""
-    letters = []
+def ccw(p):
+    p = np.asarray(p, float)
+    a = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
+    return p if a > 0 else p[::-1]
+
+
+def glyph(ch):
+    outers, holes = GLYPHS[ch]
+    cs = CrossSection()
+    for o in outers:
+        cs = cs + CrossSection([ccw(o)])
+    for h in holes:
+        cs = cs - CrossSection([ccw(h)])
+    return cs
+
+
+def make_text(scale):
+    placed, prev, prev_right = [], None, 0.0
     for i, ch in enumerate(TEXT):
-        polys = letter_polys(ch, size)
-        allp = np.vstack(polys)
-        cx, cy = (allp[:, 0].min() + allp[:, 0].max()) / 2, (allp[:, 1].min() + allp[:, 1].max()) / 2
-        t = Affine2D().translate(-cx, -cy).scale(XSCALE, 1).rotate_deg(ROTS[i]).translate(0, DYS[i])
-        polys = [t.transform(q) for q in polys]
-        letters.append(polys)
-    # nebeneinander setzen mit GAP zwischen den tatsaechlichen Umrissen
-    placed = []
-    x = 0.0
-    prev = None
-    for polys in letters:
-        cs = CrossSection(polys)
+        cs = glyph(ch)
+        b = cs.bounds()
+        cs = cs.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2))
+        s = scale * SIZES[i]
+        cs = cs.scale((s * XSQUEEZE, s)).rotate(ROTS[i]).translate((0, DYS[i] * scale))
+        b = cs.bounds()
         if prev is None:
-            b = cs.bounds()
             shift = -b[0]
         else:
-            # kleinste Verschiebung, bei der der Abstand zum Vorgaenger >= GAP ist
-            b = cs.bounds()
-            lo, hi = prev_right - b[2] , prev_right - b[0] + GAP + 0.01
+            lo, hi = prev_right - b[2], prev_right - b[0] + GAP + 0.01
+            grown = prev.offset(GAP, JoinType.Round)
             for _ in range(40):
                 mid = (lo + hi) / 2
-                if (prev.offset(GAP, JoinType.Round) ^ cs.translate((mid, 0))).area() > 1e-6:
+                if (grown ^ cs.translate((mid, 0))).area() > 1e-6:
                     lo = mid
                 else:
                     hi = mid
             shift = hi
         cs = cs.translate((shift, 0))
         placed.append(cs)
-        prev = cs
-        prev_right = cs.bounds()[2]
-    width = prev_right - placed[0].bounds()[0]
-    return placed, width
+        prev, prev_right = cs, cs.bounds()[2]
+    return placed, prev_right - placed[0].bounds()[0]
 
 
-# Groesse so waehlen, dass die Zeile genau in den Platz passt
-lo, hi = 4.0, 20.0
-for _ in range(25):
-    mid = (lo + hi) / 2
-    _, w = make_text(mid)
-    if w > X1 - X0:
-        hi = mid
-    else:
-        lo = mid
-placed, w = make_text(lo)
-allb = np.array([c.bounds() for c in placed])
-dx = X0 - allb[:, 0].min()
-dy = -(allb[:, 1].min() + allb[:, 3].max()) / 2
-placed = [c.translate((dx, dy)) for c in placed]
-allb = np.array([c.bounds() for c in placed])
-print(f"Schriftgroesse {lo:.2f} mm, Zeile {allb[:,0].min():.2f}..{allb[:,2].max():.2f} x {allb[:,1].min():.2f}..{allb[:,3].max():.2f} mm")
+def main():
+    src, out = sys.argv[1], sys.argv[2]
+    lo, hi = 0.3, 3.0
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if make_text(mid)[1] > X1 - X0:
+            hi = mid
+        else:
+            lo = mid
+    placed, _ = make_text(lo)
+    allb = np.array([c.bounds() for c in placed])
+    dx = X0 - allb[:, 0].min()
+    dy = -(allb[:, 1].min() + allb[:, 3].max()) / 2
+    placed = [c.translate((dx, dy)) for c in placed]
+    allb = np.array([c.bounds() for c in placed])
+    print(f"Buchstabenhöhe {10 * lo:.2f} mm, Zeile {allb[:, 0].min():.2f}..{allb[:, 2].max():.2f} x "
+          f"{allb[:, 1].min():.2f}..{allb[:, 3].max():.2f} mm")
 
-# Platte + Ring aus dem alten STL, alte Schrift weg
-old = trimesh.load(src)
-base = Manifold(Mesh(vert_properties=np.asarray(old.vertices, np.float32), tri_verts=np.asarray(old.faces, np.uint32)))
-cut = Manifold.cube((X1 - X0 + 1.4, 30, 5)).translate((X0 - 0.6, -15, PLATE_TOP))
-base = base - cut
+    old = trimesh.load(src)
+    base = Manifold(Mesh(vert_properties=np.asarray(old.vertices, np.float32),
+                         tri_verts=np.asarray(old.faces, np.uint32)))
+    base = base - Manifold.cube((X1 - X0 + 1.4, 30, 5)).translate((X0 - 0.6, -15, PLATE_TOP))
+    body = base
+    for cs in placed:
+        lower = cs.extrude(TOP - 0.2 - (PLATE_TOP - 0.1)).translate((0, 0, PLATE_TOP - 0.1))
+        upper = cs.offset(-0.25, JoinType.Round).extrude(0.2).translate((0, 0, TOP - 0.2))
+        body = body + lower + upper
+    m = body.to_mesh()
+    res = trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=True)
+    print("geschlossen", res.is_watertight, "Maße", res.bounds.round(2).tolist())
+    # kleinste Strichstärke und kleinster Innenraum: was verschwindet beim Schrumpfen?
+    for d in (0.4, 0.5, 0.6):
+        thin = [TEXT[i] for i, c in enumerate(placed) if c.offset(-d, JoinType.Round).offset(d, JoinType.Round).area() < 0.97 * c.area()]
+        print(f"Stellen schmaler als {2 * d:.1f} mm in:", thin or "keine")
+    for i, c in enumerate(placed):
+        b = c.bounds()
+        box = CrossSection.square((b[2] - b[0] + 2, b[3] - b[1] + 2)).translate((b[0] - 1, b[1] - 1))
+        holes = box - c
+        # Löcher = Teile von holes, die den Rand nicht berühren
+        for part in holes.decompose():
+            pb = part.bounds()
+            if pb[0] > b[0] - 0.5 and pb[2] < b[2] + 0.5 and pb[1] > b[1] - 0.5 and pb[3] < b[3] + 0.5:
+                w = 0.0
+                for d in np.arange(0.05, 2, 0.05):
+                    if part.offset(-d, JoinType.Round).area() < 1e-6:
+                        w = 2 * d
+                        break
+                print(f"Innenraum in {TEXT[i]}: etwa {w:.1f} mm breit")
+    res.export(out)
+    if len(sys.argv) > 3:
+        preview(placed, base, sys.argv[3])
 
-body = base
-for cs in placed:
-    lower = cs.extrude(TOP - 0.2 - (PLATE_TOP - 0.1)).translate((0, 0, PLATE_TOP - 0.1))
-    upper = cs.offset(-0.25, JoinType.Round).extrude(0.2).translate((0, 0, TOP - 0.2))
-    body = body + lower + upper
 
-m = body.to_mesh()
-res = trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=True)
-print("watertight", res.is_watertight, "bounds", res.bounds.round(2).tolist(), "vol", round(res.volume, 1))
-# kleinste Strichstaerke grob: kleinster Abstand zwischen Buchstaben
-gaps = [((placed[i].offset(GAP - 0.05, JoinType.Round)) ^ placed[i + 1]).area() for i in range(len(placed) - 1)]
-print("Ueberlappung bei GAP-0.05 (soll ~0):", [round(g, 3) for g in gaps])
-res.export(out)
+def preview(placed, base, png):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Polygon
+    logo = ["#049cd8", "#fbd000", "#e52521", "#43b047", "#fbd000", "#e52521", "#43b047", "#fbd000", "#049cd8", "#43b047"]
+    sl = base.slice(PLATE_TOP - 0.05)
+    ring = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
+    fig, ax = plt.subplots(figsize=(10, 2.6))
+    for poly in sl.to_polygons():
+        a = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
+        ax.add_patch(Polygon(poly, fc="#151515" if a > 0 else "#e9e6df", ec="none", zorder=1 if a > 0 else 1.5))
+    # to_polygons liefert Außenkonturen gegen und Löcher im Uhrzeigersinn: Löcher schwarz darüber
+    for c, col in [(ring, "#fbd000")] + list(zip(placed, logo)):
+        for poly in c.to_polygons():
+            a = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
+            ax.add_patch(Polygon(poly, fc=col if a > 0 else "#151515", ec="none", zorder=3 if a < 0 else 2))
+    rb = np.array([p for poly in sl.to_polygons() for p in poly])
+    ax.set_xlim(rb[:, 0].min() - 1, rb[:, 0].max() + 1)
+    ax.set_ylim(rb[:, 1].min() - 1, rb[:, 1].max() + 1)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.tight_layout()
+    plt.savefig(png, dpi=140, facecolor="#e9e6df")
+
+
+if __name__ == "__main__":
+    main()

@@ -3,8 +3,8 @@
 Die Buchstaben sind von Hand als Polygone gezeichnet, nach dem Vorbild des Logos: blockig, eckiges S,
 kaum parallele Kanten, kleine eckige Innenräume. Jeder Buchstabe wird leicht gekippt und versetzt.
 
-Nimmt Platte und Ring aus dem bestehenden STL, entfernt die alte Schrift oberhalb der Plattenoberkante
-(z = 2,4 mm) und setzt die neuen Buchstaben auf (2,4 -> 3,6 mm, oben 0,2 mm abgesetzt wie eine Fase).
+Nimmt die Platte aus dem bestehenden STL, entfernt alte Schrift und alten Ring oberhalb der Plattenoberkante
+(z = 2,4 mm), setzt einen etwas kleineren Ring (RING_D) mit einem M darin und die neuen Buchstaben auf (2,4 -> 3,6 mm, oben 0,2 mm abgesetzt wie eine Fase).
 Jeder Buchstabe ist ein eigenes Teil mit mindestens 0,6 mm Abstand, damit er sich einzeln bemalen lässt.
 
 Aufruf (braucht manifold3d und trimesh):
@@ -19,7 +19,9 @@ from manifold3d import Manifold, Mesh, CrossSection, JoinType
 
 PLATE_TOP = 2.4
 TOP = 3.6
-X0, X1 = -35.6, 28.4          # Platz für die Schrift (alte Schrift: -35.6 .. 28.5, Ring ab 30.1)
+X0 = -35.6                     # linker Rand der Schrift wie bisher
+RING_D = 13.5                  # Außendurchmesser des neuen Rings (alter Ring: 16,1 mm)
+RING_TEXT_GAP = 1.6            # Abstand Schrift zum Ring wie im alten Modell
 GAP = 0.6                      # Mindestabstand zwischen Buchstaben
 RING_GAP = 0.8                 # Abstand vom M im Ring zum Ring
 
@@ -125,10 +127,29 @@ def make_text(scale):
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
+    old = trimesh.load(src)
+    base = Manifold(Mesh(vert_properties=np.asarray(old.vertices, np.float32),
+                         tri_verts=np.asarray(old.faces, np.uint32)))
+    # alten Ring vermessen: alles oberhalb der Platte rechts der alten Schrift
+    above = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
+    old_ring = above ^ CrossSection.square((40, 40)).translate((29.5, -20))
+    ob = old_ring.bounds()
+    inner_old = [q for q in old_ring.to_polygons() if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0]
+    iq = inner_old[0]
+    ring_w = ((ob[2] - ob[0]) - (iq[:, 0].max() - iq[:, 0].min())) / 2
+    # neuer Ring: rechter Rand bleibt, wo er war; Breite wie beim alten
+    r_out = RING_D / 2
+    centre = (ob[2] - r_out, (ob[1] + ob[3]) / 2)
+    ring = (CrossSection.circle(r_out, 128) - CrossSection.circle(r_out - ring_w, 128)).translate(centre)
+    x1 = centre[0] - r_out - RING_TEXT_GAP
+    print(f"Ring alt {ob[2] - ob[0]:.1f} mm, neu {RING_D:.1f} mm, Breite {ring_w:.2f} mm; Schrift bis x = {x1:.1f}")
+    # alles oberhalb der Platte weg (alte Schrift und alter Ring)
+    base = base - Manifold.cube((110, 30, 5)).translate((-55, -15, PLATE_TOP))
+
     lo, hi = 0.3, 3.0
     for _ in range(30):
         mid = (lo + hi) / 2
-        if make_text(mid)[1] > X1 - X0:
+        if make_text(mid)[1] > x1 - X0:
             hi = mid
         else:
             lo = mid
@@ -141,15 +162,9 @@ def main():
     print(f"Buchstabenhöhe {10 * lo:.2f} mm, Zeile {allb[:, 0].min():.2f}..{allb[:, 2].max():.2f} x "
           f"{allb[:, 1].min():.2f}..{allb[:, 3].max():.2f} mm")
 
-    old = trimesh.load(src)
-    base = Manifold(Mesh(vert_properties=np.asarray(old.vertices, np.float32),
-                         tri_verts=np.asarray(old.faces, np.uint32)))
-    base = base - Manifold.cube((X1 - X0 + 1.4, 30, 5)).translate((X0 - 0.6, -15, PLATE_TOP))
     # M wie auf Marios Mütze mittig in den Ring, so groß wie es mit RING_GAP Abstand passt
-    ring = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
     inner = CrossSection([ccw(q) for q in ring.to_polygons() if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0])
     ib = inner.bounds()
-    centre = ((ib[0] + ib[2]) / 2, (ib[1] + ib[3]) / 2)
     room = inner.offset(-RING_GAP, JoinType.Round)
     mg = glyph("M")
     b = mg.bounds()
@@ -166,7 +181,7 @@ def main():
     print(f"M im Ring: {rb_[2] - rb_[0]:.1f} x {rb_[3] - rb_[1]:.1f} mm, Innendurchmesser Ring {ib[2] - ib[0]:.1f} mm")
 
     body = base
-    for cs in placed + [ring_m]:
+    for cs in placed + [ring_m, ring]:
         lower = cs.extrude(TOP - 0.2 - (PLATE_TOP - 0.1)).translate((0, 0, PLATE_TOP - 0.1))
         upper = cs.offset(-0.25, JoinType.Round).extrude(0.2).translate((0, 0, TOP - 0.2))
         body = body + lower + upper
@@ -193,17 +208,16 @@ def main():
                 print(f"Innenraum in {TEXT[i]}: etwa {w:.1f} mm breit")
     res.export(out)
     if len(sys.argv) > 3:
-        preview(placed + [ring_m], base, sys.argv[3])
+        preview(placed + [ring_m], ring, base, sys.argv[3])
 
 
-def preview(placed, base, png):
+def preview(placed, ring, base, png):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon
     logo = ["#049cd8", "#fbd000", "#e52521", "#43b047", "#fbd000", "#e52521", "#43b047", "#fbd000", "#049cd8", "#43b047", "#e52521"]
     sl = base.slice(PLATE_TOP - 0.05)
-    ring = base.trim_by_plane((0, 0, 1), PLATE_TOP + 0.05).project()
     fig, ax = plt.subplots(figsize=(10, 2.6))
     for poly in sl.to_polygons():
         a = np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
